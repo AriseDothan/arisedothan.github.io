@@ -1,8 +1,20 @@
+<style>
+  /* In the app this is a screen, not the website's landing page: drop the
+     full-bleed photo hero for a compact navy header that continues the app
+     back-bar, so Say hello feels like Baptism/Abide — not the marketing site.
+     Scoped to html.in-app; only the hero chrome changes — the contact form
+     below (live GoHighLevel webhook) is untouched. */
+  html.in-app #main.hero{min-height:0;background:linear-gradient(160deg,#1B4C81 0%,#163f69 70%,#11314f 100%);padding:1.25rem 0 1.5rem}
+  html.in-app #main.hero .hero__bg,html.in-app #main.hero .hero__overlay{display:none !important}
+  html.in-app #main.hero .hero__inner{text-align:left;padding:0}
+  html.in-app #main.hero .tg{background:none;-webkit-text-fill-color:#f3d27c;color:#f3d27c}
+  html.in-app #main.hero h1{font-size:1.72rem;line-height:1.16;margin:.3rem 0 .55rem}
+  html.in-app #main.hero .hero__sub{font-size:1.01rem;line-height:1.5;margin:0 0 1.05rem}
+</style>
+{{> app-topbar title="Say hello" hub="/app-home/" hublabel="Church 13:8 app home"}}
 <section class="hero" id="main">
   <img class="hero__bg" data-parallax src="/images/wide-1.webp" alt="" aria-hidden="true">
   <div class="hero__overlay"></div>
-  <div class="hero__sun"></div>
-  <div class="ember-field" aria-hidden="true"></div>
   <div class="container">
     <div class="hero__inner">
       <span class="eyebrow">{{cro.connect.eyebrow}}</span>
@@ -79,7 +91,7 @@
           <h2 style="margin-top:.2rem">Send a <span class="ti">message</span></h2>
           <p>No texting, no phone call, no walk-in. Write it here and hit send, it comes straight to Pastor Brian and he'll get back to you personally.</p>
 
-          <form data-arise-form data-endpoint="{{integrations.contact_endpoint}}" data-phone="{{business.phone}}" class="stack" style="gap:1rem" novalidate>
+          <form data-c138-form data-endpoint="{{integrations.contact_endpoint}}" data-phone="{{business.phone}}" class="stack" style="gap:1rem" novalidate>
             <input type="text" name="company" class="newsletter-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
             <input type="hidden" name="source" value="arisedothan.com connect form">
 
@@ -144,6 +156,6 @@
   </div>
 </section>
 
-<script>window.ARISE_PLAN = { pastorSms: "{{integrations.pastor_sms}}" };</script>
+<script>window.CHURCH138_PLAN = { pastorSms: "{{integrations.pastor_sms}}" };</script>
 <script src="/js/plan-visit.js?v={{cachebust}}"></script>
 <script src="/js/form-handler.js?v={{cachebust}}"></script>

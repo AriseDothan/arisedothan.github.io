@@ -5,10 +5,10 @@ published_at: "2026-08-25"
 draft: false
 author: "Pastor Brian"
 category: "Spiritual Life"
-excerpt: "Prayer isn't the warm-up act at Arise, it's the engine. Here's how we actually pray in the power of the Spirit, from praying for one another to intercession and standing firm against the enemy."
+excerpt: "Prayer isn't the warm-up act at Church 13:8, it's the engine. Here's how we actually pray in the power of the Spirit, from praying for one another to intercession and standing firm against the enemy."
 ---
 
-If you spend time with us, you'll notice we pray a lot, and not as a formality to bookend the "real" content. Prayer is the engine of everything we do at Arise, because prayer is where we meet God and lean on his Spirit to do what we never could on our own. Let me tell you how we actually pray, and why it matters so much to us.
+If you spend time with us, you'll notice we pray a lot, and not as a formality to bookend the "real" content. Prayer is the engine of everything we do at Church 13:8, because prayer is where we meet God and lean on his Spirit to do what we never could on our own. Let me tell you how we actually pray, and why it matters so much to us.
 
 ## Prayer in the power of the Spirit
 

@@ -1,4 +1,4 @@
-/* Arise Dothan, main.js : header + mobile nav */
+/* Church 13:8, main.js : header + mobile nav */
 (function () {
   "use strict";
 

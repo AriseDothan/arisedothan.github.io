@@ -1,4 +1,4 @@
-/* Arise Dothan, form-handler.js
+/* Church 13:8, form-handler.js
    Handles contact / prayer / connect forms.
    Posts JSON to the form's data-endpoint (Supabase Edge Function or
    email relay). If no endpoint is configured yet, it validates and
@@ -85,5 +85,5 @@
     });
   }
 
-  document.querySelectorAll("form[data-arise-form]").forEach(bind);
+  document.querySelectorAll("form[data-c138-form]").forEach(bind);
 })();

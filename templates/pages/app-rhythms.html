@@ -1,0 +1,788 @@
+<!-- Abide — a space for ordinary disciples to stay close to Jesus.
+     The disciple-facing counterpart to the pastor-only Rule of Life (/rule/):
+     SHORT daily offices (Morning / Midday / Evening, ~2-3 min each), an
+     accessible Lectio Divina (a short passage to pray, Read·Think·Pray·Live),
+     and a Sabbath rhythm shaped for busy lives (Stop · Rest · Delight · Worship).
+     Built for a stay-at-home or working parent, a single parent, a tired
+     worker — meaty but doable, Spirit-filled and Scripture-centered, carrying
+     Church 13:8's vision (Jesus Christ, the same yesterday, today & forever /
+     Follow · Become · Do / Move Up · In · Out) and the Foursquare heart.
+     NOT account-gated — anyone can use it, in-app or by link. Progress is kept
+     on-device (localStorage); prays fully OFFLINE. Office Scripture is embedded
+     public-domain text (Berean Standard Bible); longer Lectio passages are also the
+     public-domain Berean Standard Bible fetched from bible-api.com, with the
+     2011 NIV one tap away on BibleGateway (the whole NIV is never embedded). -->
+<style>
+  :root{
+    --ab-navy:#1B4C81; --ab-navy2:#163f69; --ab-ink:#17324e; --ab-gold:#D7B448;
+    --ab-goldd:#8a6a16; --ab-cream:#fbf7ef; --ab-card:#ffffff; --ab-line:#e8e0cf;
+    --ab-muted:#6b6256; --ab-muted2:#857a64; --ab-yes:#3C9A5F; --ab-soft:#f3ecdc;
+    --ab-serif:var(--font-heading,"Fraunces",Georgia,serif);
+    --ab-sans:var(--font-body,"Jost",-apple-system,system-ui,sans-serif);
+  }
+  .ab{max-width:660px;margin:0 auto;padding:0 0 3rem;color:var(--ab-ink);font-family:var(--ab-sans)}
+  .ab *{box-sizing:border-box}
+  .ab a{color:var(--ab-navy)}
+  /* hero */
+  .ab-hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#1B4C81 0%,#163f69 62%,#11314f 100%);color:#fff;border-radius:0 0 26px 26px;padding:2rem 1.25rem 2.2rem;text-align:center}
+  .ab-hero__orb{position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(215,180,72,.55),rgba(215,180,72,0) 70%);top:-46px;right:-30px;pointer-events:none}
+  .ab-hero .eb{position:relative;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--ab-gold)}
+  .ab-hero h1{position:relative;font-family:var(--ab-serif);font-weight:600;font-size:2.5rem;line-height:1.04;margin:.35rem 0 .3rem;letter-spacing:.01em;text-shadow:0 0 22px rgba(215,180,72,.78),0 0 46px rgba(215,180,72,.42),0 1px 1px rgba(0,0,0,.28)}
+  .ab-hero p{position:relative;color:#d7e3f2;max-width:34ch;margin:.1rem auto 0;line-height:1.5;font-size:1rem}
+  .ab-hero .vine{position:relative;display:inline-block;margin-top:.8rem;font-size:.74rem;letter-spacing:.02em;color:#bcd0e8;font-style:italic;font-family:var(--ab-serif)}
+  /* segmented control */
+  .ab-seg{position:sticky;top:0;z-index:40;display:flex;gap:.3rem;background:var(--ab-cream);padding:.55rem .6rem;margin:0 .6rem;border-radius:0 0 14px 14px;box-shadow:0 6px 16px rgba(23,50,78,.06)}
+  .ab-segb{flex:1 1 0;background:transparent;border:none;color:var(--ab-muted2);font-weight:800;font-size:.8rem;letter-spacing:.01em;padding:.6rem .2rem;border-radius:10px;cursor:pointer;font-family:var(--ab-sans);transition:background .15s,color .15s}
+  .ab-segb.on{background:var(--ab-navy);color:#fff}
+  .ab-wrap{padding:1rem .95rem 0}
+  /* greeting + streak */
+  .ab-date{text-align:center;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--ab-goldd);margin:.2rem 0 .1rem}
+  .ab-lead{text-align:center;color:var(--ab-muted);max-width:40ch;margin:0 auto 1rem;line-height:1.5;font-size:.95rem}
+  .ab-streak{display:flex;align-items:center;justify-content:center;gap:.45rem;color:var(--ab-muted);font-size:.86rem;margin:.1rem 0 1rem}
+  .ab-streak b{color:var(--ab-goldd);font-family:var(--ab-serif);font-size:1.05rem}
+  /* cards */
+  .ab-card{background:var(--ab-card);border:1px solid var(--ab-line);border-radius:16px;padding:1rem 1.05rem;margin:0 0 .85rem;box-shadow:0 2px 14px rgba(23,50,78,.05)}
+  .ab-eb{font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:var(--ab-goldd)}
+  .ab-muted{color:var(--ab-muted)} .ab-tiny{font-size:.82rem} .ab-center{text-align:center}
+  /* office cards */
+  .ab-off{display:flex;align-items:center;gap:.85rem;background:var(--ab-card);border:1px solid var(--ab-line);border-radius:16px;padding:.9rem 1rem;margin:0 0 .7rem;cursor:pointer;box-shadow:0 2px 14px rgba(23,50,78,.05);transition:border-color .2s,box-shadow .2s,transform .1s;text-align:left;width:100%;font-family:inherit;color:inherit}
+  .ab-off:hover{border-color:var(--ab-gold)}
+  .ab-off:active{transform:scale(.995)}
+  .ab-off.now{border-color:var(--ab-gold);box-shadow:0 4px 18px rgba(215,180,72,.22)}
+  .ab-off__ic{flex:0 0 48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1.45rem;background:var(--ab-soft)}
+  .ab-off__tx{flex:1 1 auto;min-width:0}
+  .ab-off__tx b{font-family:var(--ab-serif);font-weight:600;font-size:1.14rem;display:block;line-height:1.2}
+  .ab-off__tx>span{font-size:.82rem;color:var(--ab-muted);display:block;margin-top:.12rem;line-height:1.35}
+  .ab-off__ck{flex:0 0 auto;width:27px;height:27px;border-radius:50%;border:2px solid var(--ab-line);display:grid;place-items:center;color:#fff;font-size:.9rem}
+  .ab-off__ck.done{background:var(--ab-yes);border-color:var(--ab-yes)}
+  .ab-nowtag{display:inline-block;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#3a2d00;background:var(--ab-gold);border-radius:999px;padding:.12rem .5rem;margin-left:.4rem;vertical-align:middle}
+  /* buttons */
+  .abtn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:999px;font-weight:800;font-size:.95rem;padding:.72rem 1.1rem;cursor:pointer;text-decoration:none;font-family:var(--ab-sans);line-height:1.1}
+  .abtn--gold{background:var(--ab-gold);color:#3a2d00} .abtn--navy{background:var(--ab-navy);color:#fff}
+  .abtn--ghost{background:transparent;color:var(--ab-navy);border:1.5px solid var(--ab-navy)}
+  .abtn--soft{background:var(--ab-soft);color:var(--ab-goldd)}
+  .abtn--block{display:flex;width:100%} .abtn--sm{padding:.5rem .8rem;font-size:.85rem}
+  .ab-bar{height:9px;background:#ece4d2;border-radius:6px;overflow:hidden;margin:.5rem 0}
+  .ab-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ab-gold),var(--ab-goldd));border-radius:6px;transition:width .4s}
+  /* "my one" */
+  .ab-one{background:linear-gradient(135deg,#faf4e6,#fffdf7);border:1px solid var(--ab-line)}
+  .ab-one input{width:100%;border:1.5px solid var(--ab-line);border-radius:10px;padding:.55rem .7rem;font-size:1rem;font-family:inherit;background:#fff;color:var(--ab-ink);margin:.3rem 0}
+  /* word (embedded Scripture) */
+  .ab-word{background:var(--ab-cream);border:1px solid var(--ab-line);border-radius:14px;padding:.95rem 1rem;margin:.3rem 0 .6rem}
+  .ab-word__ref{font-family:var(--ab-serif);font-weight:600;color:var(--ab-navy);font-size:.98rem;margin-bottom:.25rem}
+  .ab-word__text{font-family:var(--ab-serif);font-size:1.22rem;line-height:1.7;color:#213a52}
+  .ab-word__src{font-size:.72rem;color:var(--ab-muted2);font-style:italic;margin-top:.5rem}
+  /* The Word (Lectio) */
+  .ab-today{background:linear-gradient(150deg,#1B4C81,#163f69);color:#eef4fb;border:0}
+  .ab-today .ab-eb{color:var(--ab-gold)}
+  .ab-today h2{font-family:var(--ab-serif);font-weight:600;color:#fff;font-size:1.55rem;line-height:1.2;margin:.3rem 0 .15rem}
+  .ab-today .ref{font-family:var(--ab-serif);color:#cfe0f2;font-size:1.02rem;margin:0 0 .9rem}
+  .ab-grp{margin:0 0 .5rem}
+  .ab-grp__h{font-family:var(--ab-serif);font-weight:600;font-size:1.05rem;color:var(--ab-ink);margin:1.1rem 0 .4rem;display:flex;align-items:center;gap:.5rem}
+  .ab-grp__h .dot{width:8px;height:8px;border-radius:50%;background:var(--ab-gold)}
+  .ab-pass{display:flex;align-items:center;gap:.6rem;background:var(--ab-card);border:1px solid var(--ab-line);border-radius:12px;padding:.65rem .8rem;margin:0 0 .45rem;cursor:pointer;width:100%;text-align:left;font-family:inherit;color:inherit;transition:border-color .15s}
+  .ab-pass:hover{border-color:var(--ab-gold)}
+  .ab-pass__ck{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--ab-line);display:grid;place-items:center;color:#fff;font-size:.68rem}
+  .ab-pass__ck.done{background:var(--ab-yes);border-color:var(--ab-yes)}
+  .ab-pass__tx{flex:1 1 auto;min-width:0}
+  .ab-pass__tx b{font-weight:700;font-size:.95rem;display:block;line-height:1.25}
+  .ab-pass__tx span{font-size:.78rem;color:var(--ab-muted);display:block}
+  .ab-pass__go{flex:0 0 auto;color:var(--ab-goldd);font-size:1.1rem}
+  /* Sabbath */
+  .ab-sab{background:linear-gradient(150deg,#163f69,#0e2e4f);color:#eaf1fa;border-radius:18px;padding:1.5rem 1.2rem;text-align:center;margin:0 0 1rem}
+  .ab-sab .ab-eb{color:var(--ab-gold)}
+  .ab-sab h2{font-family:var(--ab-serif);font-weight:600;color:#fff;font-size:1.55rem;margin:.3rem 0 .25rem}
+  .ab-sab p{color:#cfe0f2;margin:.15rem auto 0;max-width:38ch;line-height:1.55;font-size:.95rem}
+  .ab-rhythm{display:flex;gap:.8rem;padding:.75rem .2rem;border-top:1px solid var(--ab-line)}
+  .ab-rhythm:first-child{border-top:none}
+  .ab-rhythm__ic{flex:0 0 40px;height:40px;border-radius:12px;background:var(--ab-soft);display:grid;place-items:center;font-size:1.25rem}
+  .ab-rhythm__tx b{font-family:var(--ab-serif);font-weight:600;font-size:1.08rem;display:block}
+  .ab-rhythm__tx span{font-size:.86rem;color:var(--ab-muted);line-height:1.45;display:block;margin-top:.1rem}
+  .ab-day{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0 .2rem}
+  .ab-dayb{flex:1 1 calc(100%/7 - .35rem);min-width:40px;background:var(--ab-soft);border:1.5px solid transparent;border-radius:10px;padding:.5rem .1rem;font-weight:800;font-size:.78rem;color:var(--ab-goldd);cursor:pointer;font-family:inherit}
+  .ab-dayb.on{background:var(--ab-navy);color:#fff;border-color:var(--ab-navy)}
+  .ab-in{width:100%;border:1.5px solid var(--ab-line);border-radius:10px;padding:.6rem .7rem;font-size:1rem;font-family:inherit;background:#fff;color:var(--ab-ink);margin:.15rem 0 .4rem}
+  .ab-quick{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+  .ab-qk{background:var(--ab-soft);border:1px solid var(--ab-line);border-radius:999px;font-weight:600;font-size:.82rem;padding:.35rem .7rem;cursor:pointer;color:var(--ab-goldd)}
+  .ab-sp{display:flex;align-items:center;gap:.6rem;padding:.55rem .3rem;border-top:1px solid var(--ab-line)}
+  .ab-sp:first-child{border-top:none}
+  .ab-sp__ck{flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid var(--ab-line);display:grid;place-items:center;color:#fff;font-size:.8rem;cursor:pointer}
+  .ab-sp__ck.done{background:var(--ab-yes);border-color:var(--ab-yes)}
+  .ab-sp__tx{flex:1 1 auto;min-width:0}
+  .ab-sp__tx b{font-size:.95rem;font-weight:700}
+  .ab-sp__tx b.done{text-decoration:line-through;color:var(--ab-muted)}
+  .ab-sp__x{flex:0 0 auto;background:none;border:none;color:var(--ab-muted2);font-size:1.1rem;cursor:pointer;opacity:.6}
+  /* reading flow overlay */
+  .ab-flow{position:fixed;inset:0;z-index:2000;background:var(--ab-cream);display:none;flex-direction:column}
+  .ab-flow.open{display:flex}
+  .ab-flow__top{display:flex;align-items:center;gap:.6rem;padding:.65rem .9rem;border-bottom:1px solid var(--ab-line);background:#fffdf8}
+  .ab-flow__x{background:none;border:none;color:var(--ab-muted);font-size:1.6rem;line-height:1;cursor:pointer;width:36px;height:36px;border-radius:50%}
+  .ab-flow__ttl{flex:1 1 auto;font-family:var(--ab-serif);font-weight:600;font-size:1rem;color:var(--ab-ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ab-flow__prog{flex:0 0 auto;font-size:.74rem;font-weight:800;color:var(--ab-goldd);min-width:42px;text-align:right}
+  .ab-flow__body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .ab-flow__inner{max-width:600px;margin:0 auto;padding:1.5rem 1.3rem 2.4rem}
+  .ab-movt{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--ab-goldd);text-align:center}
+  .ab-movh{font-family:var(--ab-serif);font-weight:600;font-size:1.5rem;line-height:1.22;text-align:center;margin:.35rem 0 1.3rem;color:var(--ab-ink)}
+  .ab-blk{margin:0 0 1.1rem}
+  .ab-blk.p{font-family:var(--ab-serif);font-size:1.16rem;line-height:1.9;color:#213a52}
+  .ab-blk.r{font-size:.96rem;line-height:1.6;color:var(--ab-muted);font-style:italic;border-left:2px solid var(--ab-gold);padding:.1rem 0 .1rem .85rem;background:linear-gradient(90deg,rgba(215,180,72,.08),transparent)}
+  .ab-blk.v{font-family:var(--ab-serif);font-size:1.18rem;line-height:1.7;text-align:center;color:var(--ab-navy);white-space:pre-line;padding:.3rem 0}
+  .ab-blk a{color:var(--ab-goldd);font-weight:600}
+  .ab-flow__foot{flex:0 0 auto;display:flex;gap:.6rem;align-items:center;padding:.7rem .9rem calc(.7rem + env(safe-area-inset-bottom));border-top:1px solid var(--ab-line);background:#fffdf8}
+  .ab-flow__foot .abtn{flex:1 1 0}
+  .ab-prev{flex:0 0 auto !important;background:transparent;color:var(--ab-muted);border:1.5px solid var(--ab-line)}
+  /* silence / breathing */
+  .ab-sil{text-align:center;padding:.8rem 0 .3rem}
+  .ab-breath{width:116px;height:116px;border-radius:50%;margin:.4rem auto;background:radial-gradient(circle at 50% 42%,rgba(215,180,72,.42),rgba(27,76,129,.2));display:grid;place-items:center;color:var(--ab-goldd);font-weight:700;font-size:.8rem;animation:abbr 10s ease-in-out infinite}
+  @keyframes abbr{0%,100%{transform:scale(.72);opacity:.72}50%{transform:scale(1);opacity:1}}
+  .ab-silt{font-family:var(--ab-serif);font-size:1.5rem;color:var(--ab-navy);margin:.2rem 0}
+  /* passage box (lectio BSB) */
+  .ab-pbox{background:#fffdf8;border:1px solid var(--ab-line);border-radius:12px;padding:.85rem .9rem;max-height:46vh;overflow-y:auto;margin:.3rem 0 .6rem}
+  .ab-pbox .v{font-family:var(--ab-serif);font-size:1.07rem;line-height:1.85;color:#213a52}
+  .ab-pbox .v sup{color:var(--ab-goldd);font-weight:700;font-size:.66em;padding-right:.15em;vertical-align:super}
+  .ab-pbox__src{font-size:.72rem;color:var(--ab-muted2);margin-top:.5rem;font-style:italic}
+  .ab-ta{width:100%;border:1.5px solid var(--ab-line);border-radius:12px;padding:.7rem .8rem;font-size:1.02rem;font-family:var(--ab-serif);line-height:1.6;background:#fff;color:var(--ab-ink);min-height:110px;resize:vertical}
+  .ab-label{display:block;font-weight:700;font-size:.8rem;margin:.6rem 0 .2rem;color:var(--ab-ink);font-family:var(--ab-sans)}
+  .ab-spin{display:inline-block;width:18px;height:18px;border:2px solid var(--ab-line);border-top-color:var(--ab-navy);border-radius:50%;animation:absp .8s linear infinite;vertical-align:middle}
+  @keyframes absp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ .ab-breath{animation:none} }
+</style>
+
+{{> app-topbar title="Abide"}}
+<div class="ab" id="ab">
+  <div class="ab-hero">
+    <div class="ab-hero__orb" aria-hidden="true"></div>
+    <div class="eb">Church 13:8 · Abide</div>
+    <h1>Abide</h1>
+    <p>A few unhurried minutes with Jesus — morning, midday, and evening. Short enough for a real life, deep enough to change one.</p>
+    <span class="vine">“Remain in me, and I will remain in you.” — John 15:4</span>
+  </div>
+
+  <div class="ab-seg" id="ab-seg">
+    <button class="ab-segb on" data-seg="pray">Daily Prayer</button>
+    <button class="ab-segb" data-seg="word">The Word</button>
+    <button class="ab-segb" data-seg="sabbath">Sabbath</button>
+  </div>
+
+  <div class="ab-wrap" id="ab-dyn"></div>
+</div>
+
+<div class="ab-flow" id="ab-flow">
+  <div class="ab-flow__top"><button class="ab-flow__x" id="ab-flow-x" aria-label="Close">×</button><span class="ab-flow__ttl" id="ab-flow-ttl"></span><span class="ab-flow__prog" id="ab-flow-prog"></span></div>
+  <div class="ab-flow__body" id="ab-flow-body"><div class="ab-flow__inner" id="ab-flow-inner"></div></div>
+  <div class="ab-flow__foot" id="ab-flow-foot"></div>
+</div>
+
+<script>
+/* ======================================================================
+   Abide — all content + logic in one file (static, cached, works offline).
+   Divine pronouns are lowercased (he/him/his) except at the start of a
+   sentence, per the site's style. Embedded Scripture is the public-domain
+   Berean Standard Bible; longer Lectio passages are fetched (public-domain
+   Berean Standard Bible) with the 2011 NIV one tap away.
+   ====================================================================== */
+(function(){
+  var root=document.getElementById('ab'); if(!root) return;
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function lget(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+  function lset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function dayCount(){ var d=new Date(); var g=new Date(d.getFullYear(),d.getMonth(),d.getDate()); return Math.round((g-new Date(2026,0,1))/86400000); }
+  var DAYNM=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var DAYAB=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var MONTHNM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var LANG=(function(){ try{ return localStorage.getItem('c138_lang')||'en'; }catch(e){ return 'en'; } })();
+  // English -> Spanish book names, for RV1909 (bible-api) + NVI (BibleGateway) when Spanish is active
+  var BOOKMAP={'Genesis':'Génesis','Exodus':'Éxodo','Leviticus':'Levítico','Numbers':'Números','Deuteronomy':'Deuteronomio','Joshua':'Josué','Judges':'Jueces','Ruth':'Rut','1 Samuel':'1 Samuel','2 Samuel':'2 Samuel','1 Kings':'1 Reyes','2 Kings':'2 Reyes','1 Chronicles':'1 Crónicas','2 Chronicles':'2 Crónicas','Ezra':'Esdras','Nehemiah':'Nehemías','Esther':'Ester','Job':'Job','Psalm':'Salmos','Psalms':'Salmos','Proverbs':'Proverbios','Ecclesiastes':'Eclesiastés','Song of Solomon':'Cantares','Isaiah':'Isaías','Jeremiah':'Jeremías','Lamentations':'Lamentaciones','Ezekiel':'Ezequiel','Daniel':'Daniel','Hosea':'Oseas','Joel':'Joel','Amos':'Amós','Obadiah':'Abdías','Jonah':'Jonás','Micah':'Miqueas','Nahum':'Nahúm','Habakkuk':'Habacuc','Zephaniah':'Sofonías','Haggai':'Hageo','Zechariah':'Zacarías','Malachi':'Malaquías','Matthew':'Mateo','Mark':'Marcos','Luke':'Lucas','John':'Juan','Acts':'Hechos','Romans':'Romanos','1 Corinthians':'1 Corintios','2 Corinthians':'2 Corintios','Galatians':'Gálatas','Ephesians':'Efesios','Philippians':'Filipenses','Colossians':'Colosenses','1 Thessalonians':'1 Tesalonicenses','2 Thessalonians':'2 Tesalonicenses','1 Timothy':'1 Timoteo','2 Timothy':'2 Timoteo','Titus':'Tito','Philemon':'Filemón','Hebrews':'Hebreos','James':'Santiago','1 Peter':'1 Pedro','2 Peter':'2 Pedro','1 John':'1 Juan','2 John':'2 Juan','3 John':'3 Juan','Jude':'Judas','Revelation':'Apocalipsis'};
+  function esRefName(ref){ if(LANG!=='es') return ref; return ref.replace(/^((?:[123]\s)?[A-Za-z][A-Za-z ]*?)(\s*\d)/,function(_,bk,rest){ bk=bk.trim(); return (BOOKMAP[bk]||bk)+rest; }); }
+  function nivUrl(ref){ var v=(LANG==='es')?'NVI':'NIV'; return 'https://www.biblegateway.com/passage/?search='+encodeURIComponent(esRefName(ref))+'&version='+v; }
+  var DAYNM_ES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  var MONTHNM_ES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+  var OFF_ES={ morning:{nt:'Mañana · Despierta con Jesús',bl:'Comienza el día con él · unos 3 minutos'}, midday:{nt:'Mediodía · Una pausa de un minuto',bl:'Vuelve a Jesús · cerca de 1 minuto'}, evening:{nt:'Noche · Descansa con Jesús',bl:'Mira atrás con Dios y descansa · unos 3 minutos'} };
+  var GREET_ES={ morning:'Buenos días', afternoon:'Buenas tardes', evening:'Buenas noches' };
+
+  var KLOG='c138_rhythm_log', KLEC='c138_rhythm_lectio', KSAB='c138_rhythm_sabbath', KONE='c138_rhythm_one';
+  var SEG='pray';
+
+  /* ---------------- embedded Scripture for the offices (Berean Standard Bible, public domain) ---------------- */
+  var MORNING_WORDS=[
+    {ref:'Lamentations 3:22-23',text:'Because of the loving devotion of the LORD we are not consumed, for his mercies never fail. They are new every morning; great is your faithfulness!'},
+    {ref:'Psalm 118:24',text:'This is the day that the LORD has made; we will rejoice and be glad in it.'},
+    {ref:'Psalm 143:8',text:'Let me hear your loving devotion in the morning, for I have put my trust in you. Teach me the way I should walk, for to you I lift up my soul.'},
+    {ref:'John 15:5',text:'I am the vine and you are the branches. The one who remains in me, and I in him, will bear much fruit. For apart from me you can do nothing.'},
+    {ref:'Zephaniah 3:17',text:'The LORD your God is among you; he is mighty to save. He will rejoice over you with gladness; he will quiet you with his love; he will rejoice over you with singing.'},
+    {ref:'Isaiah 40:31',text:'But those who wait upon the LORD will renew their strength; they will mount up with wings like eagles; they will run and not grow weary, they will walk and not faint.'},
+    {ref:'Matthew 11:28',text:'Come to me, all you who are weary and burdened, and I will give you rest.'},
+    {ref:'Proverbs 3:5-6',text:'Trust in the LORD with all your heart, and lean not on your own understanding; in all your ways acknowledge him, and he will make your paths straight.'},
+    {ref:'Psalm 90:14',text:'Satisfy us in the morning with your loving devotion, that we may sing for joy and be glad all our days.'},
+    {ref:'Deuteronomy 31:8',text:'The LORD himself goes before you; he will be with you. He will never leave you nor forsake you. Do not be afraid or discouraged.'},
+    {ref:'Psalm 23:1-3',text:'The LORD is my shepherd; I shall not want. He makes me lie down in green pastures; he leads me beside quiet waters. He restores my soul; he guides me in the paths of righteousness for the sake of his name.'},
+    {ref:'Galatians 2:20',text:'I have been crucified with Christ, and I no longer live, but Christ lives in me. The life I live in the body, I live by faith in the Son of God, who loved me and gave himself up for me.'},
+    {ref:'Psalm 46:10',text:'Be still and know that I am God.'},
+    {ref:'Joshua 1:9',text:'Have I not commanded you to be strong and courageous? Do not be afraid; do not be discouraged, for the LORD your God is with you wherever you go.'}
+  ];
+  var MIDDAY_WORDS=[
+    {ref:'Isaiah 26:3',text:'You will keep in perfect peace the steadfast of mind, because he trusts in you.'},
+    {ref:'Psalm 46:1',text:'God is our refuge and strength, an ever-present help in times of trouble.'},
+    {ref:'Matthew 11:29',text:'Take my yoke upon you and learn from me; for I am gentle and humble in heart, and you will find rest for your souls.'},
+    {ref:'Psalm 16:8',text:'I have set the LORD always before me. Because he is at my right hand, I will not be shaken.'},
+    {ref:'2 Corinthians 12:9',text:'My grace is sufficient for you, for my power is perfected in weakness.'},
+    {ref:'Nehemiah 8:10',text:'Do not grieve, for the joy of the LORD is your strength.'},
+    {ref:'Psalm 55:22',text:'Cast your burden upon the LORD and he will sustain you; he will never let the righteous be shaken.'},
+    {ref:'John 14:27',text:'Peace I leave with you; my peace I give to you. I do not give to you as the world gives. Do not let your hearts be troubled; do not be afraid.'},
+    {ref:'Isaiah 41:10',text:'Do not fear, for I am with you; do not be afraid, for I am your God. I will strengthen you; I will surely help you; I will uphold you with my right hand of righteousness.'},
+    {ref:'Philippians 4:6-7',text:'Be anxious for nothing, but in everything, by prayer and petition, with thanksgiving, present your requests to God. And the peace of God, which surpasses all understanding, will guard your hearts and your minds in Christ Jesus.'}
+  ];
+  var MORNING_WORDS_ES=[
+    {ref:"Lamentaciones 3:22-23",text:"Es por la misericordia de Jehová que no somos consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad."},
+    {ref:"Salmos 118:24",text:"Este es el día que hizo Jehová: nos gozaremos y alegraremos en él."},
+    {ref:"Salmos 143:8",text:"Hazme oir por la mañana tu misericordia, porque en ti he confiado: hazme saber el camino por donde ande, porque á ti he alzado mi alma."},
+    {ref:"Juan 15:5",text:"Yo soy la vid, vosotros los pámpanos: el que está en mí, y yo en él, éste lleva mucho fruto; porque sin mí nada podéis hacer."},
+    {ref:"Sofonías 3:17",text:"Jehová en medio de ti, poderoso, él salvará; gozaráse sobre ti con alegría, callará de amor, se regocijará sobre ti con cantar."},
+    {ref:"Isaías 40:31",text:"Mas los que esperan á Jehová tendrán nuevas fuerzas; levantarán las alas como águilas; correrán, y no se cansarán; caminarán, y no se fatigarán."},
+    {ref:"Mateo 11:28",text:"Venid á mí todos los que estáis trabajados y cargados, que yo os haré descansar."},
+    {ref:"Proverbios 3:5-6",text:"Fíate de Jehová de todo tu corazón, y no estribes en tu prudencia. Reconócelo en todos tus caminos, y él enderezará tus veredas."},
+    {ref:"Salmos 90:14",text:"Sácianos presto de tu misericordia: y cantaremos y nos alegraremos todos nuestros días."},
+    {ref:"Deuteronomio 31:8",text:"Y Jehová es el que va delante de ti; él será contigo, no te dejará, ni te desamparará; no temas, ni te intimides."},
+    {ref:"Salmos 23:1-3",text:"JEHOVÁ es mi pastor; nada me faltará. En lugares de delicados pastos me hará yacer: junto á aguas de reposo me pastoreará. Confortará mi alma; guiaráme por sendas de justicia por amor de su nombre."},
+    {ref:"Gálatas 2:20",text:"Con Cristo estoy juntamente crucificado, y vivo, no ya yo, mas vive Cristo en mí: y lo que ahora vivo en la carne, lo vivo en la fe del Hijo de Dios, el cual me amó, y se entregó á sí mismo por mí."},
+    {ref:"Salmos 46:10",text:"Estad quietos, y conoced que yo soy Dios."},
+    {ref:"Josué 1:9",text:"Mira que te mando que te esfuerces y seas valiente: no temas ni desmayes, porque Jehová tu Dios será contigo en donde quiera que fueres."}
+  ];
+  var MIDDAY_WORDS_ES=[
+    {ref:"Isaías 26:3",text:"Tú le guardarás en completa paz, cuyo pensamiento en ti persevera; porque en ti se ha confiado."},
+    {ref:"Salmos 46:1",text:"Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones."},
+    {ref:"Mateo 11:29",text:"Llevad mi yugo sobre vosotros, y aprended de mí, que soy manso y humilde de corazón; y hallaréis descanso para vuestras almas."},
+    {ref:"Salmos 16:8",text:"A Jehová he puesto siempre delante de mí: porque está á mi diestra no seré conmovido."},
+    {ref:"2 Corintios 12:9",text:"Y me ha dicho: Bástate mi gracia; porque mi potencia en la flaqueza se perfecciona. Por tanto, de buena gana me gloriaré más bien en mis flaquezas, porque habite en mí la potencia de Cristo."},
+    {ref:"Nehemías 8:10",text:"No os entristezcáis, porque el gozo de Jehová es vuestra fortaleza."},
+    {ref:"Salmos 55:22",text:"Echa sobre Jehová tu carga, y él te sustentará; no dejará para siempre caído al justo."},
+    {ref:"Juan 14:27",text:"La paz os dejo, mi paz os doy: no como el mundo la da, yo os la doy. No se turbe vuestro corazón, ni tenga miedo."},
+    {ref:"Isaías 41:10",text:"No temas, que yo soy contigo; no desmayes, que yo soy tu Dios que te esfuerzo: siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia."},
+    {ref:"Filipenses 4:6-7",text:"Por nada estéis afanosos; sino sean notorias vuestras peticiones delante de Dios en toda oración y ruego, con hacimiento de gracias. Y la paz de Dios, que sobrepuja todo entendimiento, guardará vuestros corazones y vuestros entendimientos en Cristo Jesús."}
+  ];
+  function wordOf(pool){ return pool[((dayCount()%pool.length)+pool.length)%pool.length]; }
+  function wordHtml(w){
+    return '<div class="ab-word"><div class="ab-word__ref">'+esc(w.ref)+'</div><div class="ab-word__text">“'+esc(w.text)+'”</div><div class="ab-word__src">'+(LANG==='es'?'Reina-Valera 1909 · dominio público':'Berean Standard Bible · public domain')+'</div></div>'+
+      '<a class="abtn abtn--ghost abtn--sm abtn--block" href="'+nivUrl(w.ref)+'" target="_blank" rel="noopener" style="margin-top:.1rem">Read it in the NIV 2011 →</a>';
+  }
+
+  /* ---------------- the three short offices ---------------- */
+  // Each movement: {eye,title, blocks:[[kind,text]...], word:'morning'|'midday', silence:secs}
+  // Tokens: [one] = the person you're praying toward Jesus (from "My One").
+  var OFFICES_EN={
+    morning:{ key:'morning', ic:'☀️', name:'Morning', tag:'Wake with Jesus', blurb:'Begin the day with him · about 3 minutes',
+      movements:[
+        { eye:'Be still', title:'Before the day begins', silence:120, blocks:[
+          ['r','Before your feet hit the floor, before the noise starts — stop. Take three slow breaths. You are not walking into this day alone.'],
+          ['p','Good morning, Father. Before I do anything, I am yours. Thank you for this new day — I receive it as a gift from your hand.'],
+          ['p','Jesus, I want to stay close to you today. Holy Spirit, fill me, lead me, and make me aware of you in the ordinary hours.'] ]},
+        { eye:'A word for today', title:'Hear him speak', word:'morning', blocks:[
+          ['r','Read it slowly, twice. Let one word or phrase catch your attention — that is often where he is speaking.'],
+          ['word'],
+          ['r','What might God be saying to you in this, right now?'] ]},
+        { eye:'Give him the day', title:'Hand it over', blocks:[
+          ['p','Lord, I give you this day before it gets away from me — my work, my worries, the people I’ll meet, the things I can’t control. I don’t have to carry it all. You do.'],
+          ['p','Keep me from hurry and from fear. When I forget you today, gently bring me back. Let my life look a little more like Jesus before the sun goes down.'] ]},
+        { eye:'Pray & go', title:'Your one, and out the door', blocks:[
+          ['r','Bring to mind your one — the person you’re praying toward Jesus.'],
+          ['p','Father, bring [one] closer to you today. And if there’s a way for me to show your love, make me ready and willing.'],
+          ['r','Now go — you are sent. Carry him with you into this day.'] ]}
+      ] },
+    midday:{ key:'midday', ic:'🕊️', name:'Midday', tag:'A one-minute pause', blurb:'Come back to Jesus · about 1 minute',
+      movements:[
+        { eye:'Stop', title:'Come back to him', silence:60, blocks:[
+          ['r','Wherever you are — in the car, at the sink, between tasks — pause. One slow breath.'],
+          ['p','Jesus, I come back to you. In the middle of everything, you are here. I’m listening.'] ]},
+        { eye:'A word', title:'Let it steady you', word:'midday', blocks:[
+          ['word'],
+          ['r','Carry this into the rest of your day.'] ]},
+        { eye:'A quick prayer', title:'Strength for the afternoon', blocks:[
+          ['p','Thank you, Lord, for carrying me this far today. Give me strength and patience for what’s left, and help me love the people right in front of me.'],
+          ['p','I lift up [one] to you again. Back to it now — but not alone.'] ]}
+      ] },
+    evening:{ key:'evening', ic:'🌙', name:'Evening', tag:'Rest with Jesus', blurb:'Look back with God & rest · about 3 minutes',
+      movements:[
+        { eye:'Settle', title:'The day is done', silence:120, blocks:[
+          ['r','Let your shoulders drop. You don’t have to earn this rest.'],
+          ['p','Father, thank you for being with me today — even in the moments I forgot you were there.'] ]},
+        { eye:'Look back', title:'Where did I see God?', blocks:[
+          ['r','Walk slowly back through your day with God. Where did you see his goodness — a kindness, a provision, a small grace, a moment of joy?'],
+          ['p','Thank you, Lord, for these gifts. I see your hand in them. You were with me all along.'] ]},
+        { eye:'An honest heart', title:'Nothing hidden', blocks:[
+          ['r','Where did you fall short today — a sharp word, a worry you clung to, a love you withheld? Name it honestly. There is no hiding, and no condemnation here.'],
+          ['p','Father, forgive me. Thank you that your mercy is new every morning. I let this go into your hands.'],
+          ['v','“If we confess our sins, he is faithful and righteous to forgive us the sins, and to cleanse us from all unrighteousness.” — 1 John 1:9'] ]},
+        { eye:'Rest', title:'Sleep in peace', blocks:[
+          ['p','Lord, I give you tomorrow before it comes. The things left undone, the things I’m anxious about — they’re yours tonight, not mine. I will sleep, because you never do.'],
+          ['v','“In peace I will both lie down and sleep, for you, Lord alone, make me live in safety.” — Psalm 4:8'],
+          ['r','Goodnight. You are loved. You are his.'] ]}
+      ] }
+  };
+  var OFFICES_ES={
+    morning:{ key:'morning', ic:'☀️', name:'Mañana', tag:'Despierta con Jesús', blurb:'Comienza el día con él · unos 3 minutos',
+      movements:[
+        { eye:'Aquiétate', title:'Antes de que empiece el día', silence:120, blocks:[
+          ['r','Antes de poner los pies en el suelo, antes de que empiece el ruido — detente. Respira hondo tres veces. No entras a este día solo.'],
+          ['p','Buenos días, Padre. Antes de hacer cualquier cosa, soy tuyo. Gracias por este nuevo día — lo recibo como un regalo de tu mano.'],
+          ['p','Jesús, quiero quedarme cerca de ti hoy. Espíritu Santo, lléname, guíame y hazme consciente de ti en las horas ordinarias.'] ]},
+        { eye:'Una palabra para hoy', title:'Escúchalo hablar', word:'morning', blocks:[
+          ['r','Léelo despacio, dos veces. Deja que una palabra o frase capte tu atención — ahí suele estar hablando él.'],
+          ['word'],
+          ['r','¿Qué podría estarte diciendo Dios en esto, ahora mismo?'] ]},
+        { eye:'Entrégale el día', title:'Ponlo en sus manos', blocks:[
+          ['p','Señor, te entrego este día antes de que se me escape — mi trabajo, mis preocupaciones, las personas que encontraré, lo que no puedo controlar. No tengo que cargarlo todo. Tú sí.'],
+          ['p','Guárdame de la prisa y del miedo. Cuando te olvide hoy, tráeme de regreso con ternura. Que mi vida se parezca un poco más a Jesús antes de que caiga el sol.'] ]},
+        { eye:'Ora y ve', title:'Tu persona, y a la calle', blocks:[
+          ['r','Trae a tu mente a tu persona — aquella por quien estás orando hacia Jesús.'],
+          ['p','Padre, acerca a [one] más a ti hoy. Y si hay una manera de mostrar tu amor, hazme pronto y dispuesto.'],
+          ['r','Ahora ve — eres enviado. Llévalo contigo a este día.'] ]}
+      ] },
+    midday:{ key:'midday', ic:'🕊️', name:'Mediodía', tag:'Una pausa de un minuto', blurb:'Vuelve a Jesús · cerca de 1 minuto',
+      movements:[
+        { eye:'Detente', title:'Vuelve a él', silence:60, blocks:[
+          ['r','Dondequiera que estés — en el auto, en el fregadero, entre tareas — haz una pausa. Una respiración lenta.'],
+          ['p','Jesús, vuelvo a ti. En medio de todo, tú estás aquí. Te escucho.'] ]},
+        { eye:'Una palabra', title:'Que te afirme', word:'midday', blocks:[
+          ['word'],
+          ['r','Lleva esto al resto de tu día.'] ]},
+        { eye:'Una oración breve', title:'Fuerza para la tarde', blocks:[
+          ['p','Gracias, Señor, por traerme hasta aquí hoy. Dame fuerza y paciencia para lo que falta, y ayúdame a amar a las personas que tengo delante.'],
+          ['p','Levanto a [one] ante ti otra vez. De vuelta al trabajo — pero no solo.'] ]}
+      ] },
+    evening:{ key:'evening', ic:'🌙', name:'Noche', tag:'Descansa con Jesús', blurb:'Mira atrás con Dios y descansa · unos 3 minutos',
+      movements:[
+        { eye:'Acomódate', title:'El día terminó', silence:120, blocks:[
+          ['r','Deja caer los hombros. No tienes que ganarte este descanso.'],
+          ['p','Padre, gracias por estar conmigo hoy — aun en los momentos en que olvidé que estabas ahí.'] ]},
+        { eye:'Mira atrás', title:'¿Dónde vi a Dios?', blocks:[
+          ['r','Recorre despacio tu día con Dios. ¿Dónde viste su bondad — una amabilidad, una provisión, una pequeña gracia, un momento de alegría?'],
+          ['p','Gracias, Señor, por estos regalos. Veo tu mano en ellos. Estuviste conmigo todo el tiempo.'] ]},
+        { eye:'Un corazón sincero', title:'Nada escondido', blocks:[
+          ['r','¿Dónde fallaste hoy — una palabra áspera, una preocupación a la que te aferraste, un amor que retuviste? Nómbralo con sinceridad. Aquí no hay nada que esconder, y no hay condenación.'],
+          ['p','Padre, perdóname. Gracias porque tu misericordia es nueva cada mañana. Suelto esto en tus manos.'],
+          ['v','“Si confesamos nuestros pecados, él es fiel y justo para perdonar nuestros pecados, y limpiarnos de toda maldad.” — 1 Juan 1:9'] ]},
+        { eye:'Descansa', title:'Duerme en paz', blocks:[
+          ['p','Señor, te entrego el mañana antes de que llegue. Lo que quedó sin hacer, lo que me inquieta — son tuyos esta noche, no míos. Dormiré, porque tú nunca duermes.'],
+          ['v','“En paz me acostaré, y asimismo dormiré; porque solo tú, Jehová, me haces vivir confiado.” — Salmo 4:8'],
+          ['r','Buenas noches. Eres amado. Eres suyo.'] ]}
+      ] }
+  };
+  var OFFICES=(LANG==='es')?OFFICES_ES:OFFICES_EN;
+
+  /* ---------------- Lectio Divina — an accessible library of short passages ---------------- */
+  // {ref, theme, g (group key), read, think, pray, live}
+  var GROUPS_EN=[
+    ['meet','Meet Jesus','Walk into the Gospels and watch what he’s like.'],
+    ['weary','When you’re weary','For the days you have little left to give.'],
+    ['spirit','Filled with the Spirit','Receive the Helper Jesus promised.'],
+    ['promise','Promises to stand on','Truths to plant your feet on when it’s hard.'],
+    ['pray','Learning to pray','Let Jesus and the Psalms teach you.'],
+    ['become','Becoming like him','The shape of a life being changed.']
+  ];
+  var GROUPS_ES=[
+    ['meet','Conoce a Jesús','Entra en los Evangelios y observa cómo es él.'],
+    ['weary','Cuando estás cansado','Para los días en que te queda poco para dar.'],
+    ['spirit','Lleno del Espíritu','Recibe al Ayudador que Jesús prometió.'],
+    ['promise','Promesas para sostenerte','Verdades sobre las cuales plantar los pies cuando es difícil.'],
+    ['pray','Aprender a orar','Deja que Jesús y los Salmos te enseñen.'],
+    ['become','Transformarte en él','La forma de una vida que está siendo cambiada.']
+  ];
+  var GROUPS=(LANG==='es')?GROUPS_ES:GROUPS_EN;
+  var LECTIO_EN=[
+    // Meet Jesus
+    {ref:'John 1:35-42',theme:'Come and see',g:'meet',read:'Watch Jesus turn, look at the ones following, and ask, “What are you looking for?”',think:'If he asked you that today, how would you answer honestly?',pray:'Tell him plainly what you’re looking for — and ask to come and see.',live:'Invite one person to “come and see” something of Jesus with you.'},
+    {ref:'Luke 15:11-24',theme:'The father runs',g:'meet',read:'Watch the father spot his wasteful son far off — and run.',think:'Which son are you right now: the runaway, or the one standing at the edge of the party?',pray:'Let yourself be the one the father runs toward, and receive his welcome.',live:'Offer someone today the welcome you’ve been given.'},
+    {ref:'John 8:2-11',theme:'Neither do I condemn you',g:'meet',read:'Watch Jesus kneel and write in the dust while the accusers drift away.',think:'What accusation are you still hearing spoken over yourself?',pray:'Hear Jesus say it to you: “Neither do I condemn you. Go, and sin no more.”',live:'Set down one stone you’ve been holding against someone.'},
+    {ref:'Mark 4:35-41',theme:'Peace, be still',g:'meet',read:'Feel the boat filling with water while Jesus sleeps in the stern.',think:'What storm has you asking, “Lord, don’t you care?”',pray:'Ask him into the boat with you, and let him speak his peace over it.',live:'Face one fear today trusting that he is in the boat.'},
+    {ref:'Luke 19:1-10',theme:'Zacchaeus',g:'meet',read:'See Jesus stop under the tree and call a hated cheat by name.',think:'Where do you quietly assume you’re too far gone for Jesus to want you?',pray:'Let him call your name and invite himself into your house today.',live:'Go out of your way for one overlooked person.'},
+    {ref:'Matthew 14:22-33',theme:'On the water',g:'meet',read:'Watch Peter step out of the boat, then start to sink when he sees the wind.',think:'Where are you sinking because you’re staring at the waves instead of Jesus?',pray:'Cry out with Peter, “Lord, save me” — and feel his hand catch you.',live:'Take one step today that only makes sense if Jesus is real.'},
+    {ref:'John 11:32-44',theme:'Lazarus, come out',g:'meet',read:'See Jesus weep at the tomb, then call a dead man out by name.',think:'What in your life feels four-days-dead and past hoping for?',pray:'Ask the resurrection and the life to breathe over it.',live:'Say one hope out loud about something you’d given up on.'},
+    {ref:'Luke 7:36-50',theme:'She loved much',g:'meet',read:'Watch a woman wash Jesus’ feet with her tears while a religious man judges her.',think:'Have you forgotten how much you’ve been forgiven?',pray:'Pour out love to Jesus for the debt he has cancelled for you.',live:'Forgive one small debt someone owes you.'},
+    {ref:'Mark 10:46-52',theme:'What do you want?',g:'meet',read:'Hear blind Bartimaeus shout louder when the crowd tells him to be quiet.',think:'What are you afraid to ask Jesus for plainly?',pray:'Answer his question honestly: “What do you want me to do for you?”',live:'Ask him boldly for one specific thing today.'},
+    {ref:'John 20:19-29',theme:'My Lord and my God',g:'meet',read:'Watch Jesus walk through locked doors to reach his doubting friend.',think:'Where do you need him to meet your doubt with his own wounds?',pray:'Say with Thomas, “My Lord and my God.”',live:'Bring one honest doubt to him instead of hiding it.'},
+    // When you're weary
+    {ref:'Matthew 11:28-30',theme:'Come to me',g:'weary',read:'Hear the invitation: come to me, all who are weary, and I will give you rest.',think:'What heavy yoke are you wearing that Jesus never asked you to carry?',pray:'Hand him the weight by name, and take up his easy yoke instead.',live:'Do today at his pace, not the world’s.'},
+    {ref:'Psalm 23',theme:'My shepherd',g:'weary',read:'Let the shepherd lead you slowly through green pastures and still waters.',think:'Where do you need him to restore your soul right now?',pray:'Pray the psalm back to him, line by line, as your own.',live:'Lie down somewhere today and simply let yourself be led.'},
+    {ref:'Isaiah 40:28-31',theme:'They will soar',g:'weary',read:'Remember the God who does not grow tired, who gives strength to the weary.',think:'Where have you been running on your own strength until it ran out?',pray:'Wait on the Lord and ask him to renew your strength today.',live:'Trade one anxious hurry for one patient wait.'},
+    {ref:'Psalm 42:1-8',theme:'Why so downcast?',g:'weary',read:'Hear the honest ache: my soul thirsts for God, like a deer for water.',think:'What is your soul actually thirsty for underneath the tiredness?',pray:'Be honest with God about your downcast soul — then preach hope back to it.',live:'Name your hope in God out loud, even if you don’t feel it yet.'},
+    {ref:'Matthew 6:25-34',theme:'Do not worry',g:'weary',read:'Watch Jesus point to birds and flowers your Father already feeds and clothes.',think:'What tomorrow are you trying to live in today?',pray:'Seek first his kingdom, and give him one worry you’ve been feeding.',live:'Do the next right thing today, and leave tomorrow to God.'},
+    {ref:'2 Corinthians 4:16-18',theme:'Do not lose heart',g:'weary',read:'Though the outer self wastes away, the inner self is renewed day by day.',think:'What light, momentary trouble is feeling heavy and endless right now?',pray:'Ask God to fix your eyes on what is unseen and eternal.',live:'Look past one frustration today to what will outlast it.'},
+    {ref:'Psalm 121',theme:'I lift my eyes',g:'weary',read:'Lift your eyes to the hills — your help comes from the Maker of heaven and earth.',think:'Where are you looking for help that cannot actually keep you?',pray:'Entrust your coming and going to the One who neither slumbers nor sleeps.',live:'Each time you leave or arrive today, remember he is keeping you.'},
+    // Filled with the Spirit
+    {ref:'John 14:15-27',theme:'Another Helper',g:'spirit',read:'Hear Jesus promise he will not leave you as orphans — he sends the Helper.',think:'Where do you need the Spirit of truth to comfort or counsel you?',pray:'Welcome the Holy Spirit as your Helper, not a stranger.',live:'Make one decision today by asking the Spirit first.'},
+    {ref:'Acts 2:1-21',theme:'Pentecost',g:'spirit',read:'Feel the wind and fire fall on ordinary people who then spoke of Jesus.',think:'What would change if you expected the Spirit to fill you too?',pray:'Ask Jesus, the one who baptizes with the Holy Spirit, to fill you afresh.',live:'Say something of Jesus to one person today in the Spirit’s boldness.'},
+    {ref:'Romans 8:1-11',theme:'Life in the Spirit',g:'spirit',read:'There is now no condemnation — the Spirit of life has set you free.',think:'Are you living by the flesh’s fear or the Spirit’s freedom today?',pray:'Thank God that his Spirit lives in you, and ask to be led by him.',live:'Set your mind on the Spirit in one situation that usually trips you.'},
+    {ref:'Galatians 5:16-26',theme:'The fruit of the Spirit',g:'spirit',read:'Read the fruit slowly: love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, self-control.',think:'Which one fruit is the Spirit wanting to grow in you this season?',pray:'Ask the Spirit to produce that fruit in you — you can’t manufacture it.',live:'Cooperate with that one fruit in a hard moment today.'},
+    {ref:'Ephesians 3:14-21',theme:'Filled to his fullness',g:'spirit',read:'Hear Paul kneel and pray that you’d be strengthened with power through the Spirit.',think:'How wide, long, high, and deep do you really believe his love for you is?',pray:'Pray this prayer for yourself and for your one.',live:'Live today as someone filled to all the fullness of God.'},
+    {ref:'Luke 11:9-13',theme:'How much more',g:'spirit',read:'Ask, seek, knock — then hear: how much more will the Father give the Holy Spirit.',think:'Have you stopped asking for the Spirit, assuming the answer is no?',pray:'Simply ask your good Father to give you the Holy Spirit.',live:'Keep asking today, like a child who trusts a good dad.'},
+    {ref:'Acts 4:23-31',theme:'The place was shaken',g:'spirit',read:'Watch believers pray for boldness — and the room shakes with the Spirit.',think:'What would you dare to pray if you believed God still answers like this?',pray:'Ask for boldness to speak and live for Jesus where you are.',live:'Do one bold, loving thing for Jesus today.'},
+    // Promises to stand on
+    {ref:'Romans 8:31-39',theme:'Nothing can separate',g:'promise',read:'If God is for us, who can be against us? Read to the end — nothing separates you from his love.',think:'What are you afraid could cut you off from God’s love?',pray:'Preach this promise back to your own fear, out loud.',live:'Face that fear today as someone nothing can separate from Christ.'},
+    {ref:'Joshua 1:1-9',theme:'Be strong and courageous',g:'promise',read:'Three times God tells Joshua: be strong and courageous, for I am with you.',think:'Where do you need courage because God is sending you, not because it’s safe?',pray:'Receive his command and his promise: he is with you wherever you go.',live:'Take one courageous step today, knowing you’re not alone.'},
+    {ref:'Isaiah 43:1-7',theme:'I have called you by name',g:'promise',read:'Hear God say: I have redeemed you; I have called you by name; you are mine.',think:'Do you live like someone who belongs to God — called by name?',pray:'Let him say over you, “You are mine,” and rest there.',live:'When fear rises today, remember whose you are.'},
+    {ref:'Lamentations 3:19-26',theme:'New every morning',g:'promise',read:'In the middle of grief, hope returns: his mercies are new every morning.',think:'What ended yesterday that his mercy makes new again today?',pray:'Thank him that his faithfulness is great, even here.',live:'Begin today as a fresh gift of mercy, not a continuation of yesterday’s failure.'},
+    {ref:'Philippians 4:4-9',theme:'The peace of God',g:'promise',read:'Rejoice, don’t be anxious, pray with thanks — and his peace will guard you.',think:'What request have you been carrying but never actually handed to God?',pray:'Make your requests known with thanksgiving, and receive his peace.',live:'Think on whatever is true and lovely today instead of the worst case.'},
+    {ref:'2 Timothy 1:6-10',theme:'Not a spirit of fear',g:'promise',read:'God gave you not a spirit of fear, but of power, love, and a sound mind.',think:'What gift or calling have you let fear talk you out of?',pray:'Ask God to fan into flame the gift he’s placed in you.',live:'Stir up one gift today instead of shrinking back.'},
+    // Learning to pray
+    {ref:'Matthew 6:5-15',theme:'Teach us to pray',g:'pray',read:'Let Jesus teach you to pray — not to impress, but to a Father who knows.',think:'Which line of the Lord’s Prayer does your heart need most today?',pray:'Pray the Lord’s Prayer slowly, pausing on each line to make it your own.',live:'Forgive today as you’ve asked to be forgiven.'},
+    {ref:'Luke 11:1-13',theme:'Ask, seek, knock',g:'pray',read:'Hear Jesus’ confidence: ask and it’s given, seek and you find, knock and it opens.',think:'Where have you stopped asking because the door stayed shut?',pray:'Bring the request again, like a persistent friend at midnight.',live:'Keep knocking on one thing today instead of giving up.'},
+    {ref:'Luke 18:1-8',theme:'Keep asking',g:'pray',read:'Watch a widow wear down an unjust judge — how much more your just, loving Father.',think:'Are you losing heart in a prayer God has told you to keep praying?',pray:'Ask again, and ask God for faith that doesn’t quit.',live:'Pray once more today for the thing you almost stopped praying for.'},
+    {ref:'Psalm 51:1-12',theme:'A clean heart',g:'pray',read:'Pray David’s honest repentance: create in me a clean heart, O God.',think:'What do you need to bring into the light and let God wash?',pray:'Ask for a clean heart and the joy of his salvation restored.',live:'Walk today in the freedom of being truly forgiven.'},
+    {ref:'Psalm 103:1-14',theme:'Bless the Lord',g:'pray',read:'Preach to your own soul: bless the Lord, and forget not all his benefits.',think:'What benefits of his have you been forgetting lately?',pray:'Bless the Lord out loud for who he is and what he’s done.',live:'Thank God today for three things before you ask him for anything.'},
+    // Becoming like him
+    {ref:'John 15:1-11',theme:'Abide in me',g:'become',read:'Hear it again: remain in me — apart from me you can do nothing.',think:'What are you trying to produce out of your own strength?',pray:'Ask Jesus to help you simply stay connected to him today.',live:'Return to him briefly through the day, like a branch to the vine.'},
+    {ref:'John 13:1-17',theme:'He washed their feet',g:'become',read:'Watch the Lord of all kneel with a towel and wash feet, Judas’ included.',think:'Whose feet is Jesus asking you to stoop and wash?',pray:'Ask for the humble heart of a servant like his.',live:'Do one hidden, humble act of service today.'},
+    {ref:'1 Corinthians 13:1-13',theme:'The way of love',g:'become',read:'Read love’s portrait slowly — patient, kind, not proud, not easily angered.',think:'Put your own name in place of “love.” Where does it stop being true?',pray:'Ask the Spirit to love through you where you can’t love on your own.',live:'Be patient and kind with one difficult person today.'},
+    {ref:'Colossians 3:1-17',theme:'Clothe yourselves',g:'become',read:'You died and your life is hidden with Christ — so take off the old, put on the new.',think:'What old garment are you still wearing out of habit?',pray:'Ask to be clothed with compassion, kindness, humility, gentleness, and patience.',live:'Put on one of those today, on purpose, like a coat.'},
+    {ref:'Matthew 5:1-12',theme:'Blessed are',g:'become',read:'Hear Jesus call the poor in spirit, the mourning, the meek — blessed.',think:'Where does Jesus call blessed what the world calls weak?',pray:'Ask for the upside-down heart of his kingdom.',live:'Value today what Jesus values, not what the room values.'},
+    {ref:'Micah 6:6-8',theme:'Act justly, love mercy',g:'become',read:'What does the Lord require? To act justly, love mercy, and walk humbly with your God.',think:'Which of the three is God pressing on you right now?',pray:'Ask God to make these three the shape of your everyday life.',live:'Do justice, show mercy, or walk humbly in one concrete way today.'},
+    {ref:'Romans 12:1-13',theme:'A living sacrifice',g:'become',read:'Offer your body as a living sacrifice; don’t be conformed, but transformed.',think:'Where is the world quietly squeezing you into its mold?',pray:'Offer yourself fresh to God and ask for a renewed mind.',live:'Let God, not the feed, shape one choice today.'},
+    {ref:'Philippians 2:1-11',theme:'The mind of Christ',g:'become',read:'Have the mind of Christ, who emptied himself and took the form of a servant.',think:'Where is pride or self-protection keeping you from serving?',pray:'Ask for the humble, self-giving mind of Jesus.',live:'Put someone else’s interest ahead of your own once today.'}
+  ];
+  var LECTIO_ES=[
+    // Conoce a Jesús
+    {ref:'John 1:35-42',theme:'Ven y ve',g:'meet',read:'Observa a Jesús volverse, mirar a los que lo siguen, y preguntar: “¿Qué buscáis?”',think:'Si él te lo preguntara hoy, ¿cómo responderías con sinceridad?',pray:'Dile con franqueza qué estás buscando — y pide venir y ver.',live:'Invita a una persona a “venir y ver” algo de Jesús contigo.'},
+    {ref:'Luke 15:11-24',theme:'El padre corre',g:'meet',read:'Observa al padre divisar de lejos a su hijo derrochador — y correr.',think:'¿Cuál hijo eres ahora mismo: el que huyó, o el que está parado al borde de la fiesta?',pray:'Permítete ser aquel hacia quien el padre corre, y recibe su bienvenida.',live:'Ofrécele hoy a alguien la bienvenida que tú has recibido.'},
+    {ref:'John 8:2-11',theme:'Ni yo te condeno',g:'meet',read:'Observa a Jesús arrodillarse y escribir en el polvo mientras los acusadores se van.',think:'¿Qué acusación sigues oyendo pronunciada sobre ti mismo?',pray:'Oye a Jesús decírtelo: “Ni yo te condeno. Vete, y no peques más.”',live:'Suelta una piedra que has estado sosteniendo contra alguien.'},
+    {ref:'Mark 4:35-41',theme:'Calla, enmudece',g:'meet',read:'Siente la barca llenándose de agua mientras Jesús duerme en la popa.',think:'¿Qué tormenta te tiene preguntando: “Señor, ¿no te importa?”',pray:'Pídele que entre en la barca contigo, y deja que pronuncie su paz sobre ella.',live:'Enfrenta hoy un temor confiando en que él está en la barca.'},
+    {ref:'Luke 19:1-10',theme:'Zaqueo',g:'meet',read:'Mira a Jesús detenerse bajo el árbol y llamar por su nombre a un estafador odiado.',think:'¿Dónde das por sentado en silencio que estás demasiado perdido para que Jesús te quiera?',pray:'Deja que él te llame por tu nombre y se invite a tu casa hoy.',live:'Haz un esfuerzo extra por una persona a quien nadie toma en cuenta.'},
+    {ref:'Matthew 14:22-33',theme:'Sobre el agua',g:'meet',read:'Observa a Pedro salir de la barca, y luego empezar a hundirse al ver el viento.',think:'¿Dónde te estás hundiendo por mirar las olas en vez de a Jesús?',pray:'Clama con Pedro: “¡Señor, sálvame!” — y siente su mano sostenerte.',live:'Da hoy un paso que solo tiene sentido si Jesús es real.'},
+    {ref:'John 11:32-44',theme:'Lázaro, ven fuera',g:'meet',read:'Mira a Jesús llorar ante la tumba, y luego llamar por su nombre a un muerto para que salga.',think:'¿Qué en tu vida se siente muerto desde hace cuatro días y sin esperanza?',pray:'Pídele a la resurrección y la vida que sople sobre ello.',live:'Di en voz alta una esperanza sobre algo que habías dado por perdido.'},
+    {ref:'Luke 7:36-50',theme:'Amó mucho',g:'meet',read:'Observa a una mujer lavar los pies de Jesús con sus lágrimas mientras un hombre religioso la juzga.',think:'¿Has olvidado cuánto se te ha perdonado?',pray:'Derrama amor a Jesús por la deuda que él te ha cancelado.',live:'Perdona una pequeña deuda que alguien te debe.'},
+    {ref:'Mark 10:46-52',theme:'¿Qué quieres?',g:'meet',read:'Oye al ciego Bartimeo gritar más fuerte cuando la multitud le dice que calle.',think:'¿Qué tienes miedo de pedirle a Jesús con franqueza?',pray:'Responde con sinceridad a su pregunta: “¿Qué quieres que te haga?”',live:'Pídele hoy con valentía una cosa concreta.'},
+    {ref:'John 20:19-29',theme:'Señor mío y Dios mío',g:'meet',read:'Observa a Jesús atravesar puertas cerradas para alcanzar a su amigo que dudaba.',think:'¿Dónde necesitas que él responda a tu duda con sus propias heridas?',pray:'Di con Tomás: “Señor mío, y Dios mío.”',live:'Lleva a él una duda sincera en vez de esconderla.'},
+    // Cuando estás cansado
+    {ref:'Matthew 11:28-30',theme:'Venid a mí',g:'weary',read:'Oye la invitación: venid a mí todos los que estáis cansados, y yo os haré descansar.',think:'¿Qué yugo pesado llevas que Jesús nunca te pidió cargar?',pray:'Entrégale el peso por su nombre, y toma en cambio su yugo fácil.',live:'Vive el día de hoy a su ritmo, no al del mundo.'},
+    {ref:'Psalm 23',theme:'Mi pastor',g:'weary',read:'Deja que el pastor te guíe despacio por verdes pastos y aguas tranquilas.',think:'¿Dónde necesitas que él restaure tu alma ahora mismo?',pray:'Órale el salmo de vuelta, línea por línea, como tuyo.',live:'Recuéstate hoy en algún lugar y simplemente déjate guiar.'},
+    {ref:'Isaiah 40:28-31',theme:'Levantarán alas',g:'weary',read:'Recuerda al Dios que no se cansa, que da fuerzas al cansado.',think:'¿Dónde has estado corriendo con tus propias fuerzas hasta agotarlas?',pray:'Espera en el Señor y pídele que renueve hoy tus fuerzas.',live:'Cambia una prisa ansiosa por una espera paciente.'},
+    {ref:'Psalm 42:1-8',theme:'¿Por qué te abates?',g:'weary',read:'Oye el dolor sincero: mi alma tiene sed de Dios, como el ciervo por las aguas.',think:'¿De qué tiene sed tu alma en realidad debajo del cansancio?',pray:'Sé sincero con Dios acerca de tu alma abatida — luego predícale esperanza de vuelta.',live:'Di en voz alta tu esperanza en Dios, aunque aún no la sientas.'},
+    {ref:'Matthew 6:25-34',theme:'No os angustiéis',g:'weary',read:'Observa a Jesús señalar las aves y las flores que tu Padre ya alimenta y viste.',think:'¿Qué mañana estás intentando vivir hoy?',pray:'Busca primero su reino, y dale una preocupación que has estado alimentando.',live:'Haz hoy lo siguiente correcto, y deja el mañana a Dios.'},
+    {ref:'2 Corinthians 4:16-18',theme:'No desmayamos',g:'weary',read:'Aunque el hombre exterior se va desgastando, el interior se renueva de día en día.',think:'¿Qué tribulación leve y momentánea se siente pesada e interminable ahora mismo?',pray:'Pídele a Dios que fije tus ojos en lo que no se ve y es eterno.',live:'Mira hoy más allá de una frustración, a lo que la sobrevivirá.'},
+    {ref:'Psalm 121',theme:'Alzo mis ojos',g:'weary',read:'Alza tus ojos a los montes — tu ayuda viene del Hacedor del cielo y la tierra.',think:'¿Dónde buscas ayuda que en realidad no puede sostenerte?',pray:'Confía tu salida y tu entrada al que no se adormece ni duerme.',live:'Cada vez que salgas o llegues hoy, recuerda que él te guarda.'},
+    // Lleno del Espíritu
+    {ref:'John 14:15-27',theme:'Otro Ayudador',g:'spirit',read:'Oye a Jesús prometer que no te dejará huérfano — envía al Ayudador.',think:'¿Dónde necesitas que el Espíritu de verdad te consuele o te aconseje?',pray:'Da la bienvenida al Espíritu Santo como tu Ayudador, no como un extraño.',live:'Toma hoy una decisión preguntándole primero al Espíritu.'},
+    {ref:'Acts 2:1-21',theme:'Pentecostés',g:'spirit',read:'Siente el viento y el fuego caer sobre personas comunes que luego hablaron de Jesús.',think:'¿Qué cambiaría si esperaras que el Espíritu también te llene a ti?',pray:'Pídele a Jesús, el que bautiza con el Espíritu Santo, que te llene de nuevo.',live:'Dile algo de Jesús a una persona hoy, con la valentía del Espíritu.'},
+    {ref:'Romans 8:1-11',theme:'Vida en el Espíritu',g:'spirit',read:'Ya no hay condenación — el Espíritu de vida te ha hecho libre.',think:'¿Vives hoy por el temor de la carne o por la libertad del Espíritu?',pray:'Dale gracias a Dios porque su Espíritu vive en ti, y pide ser guiado por él.',live:'Pon tu mente en el Espíritu en una situación que suele hacerte tropezar.'},
+    {ref:'Galatians 5:16-26',theme:'El fruto del Espíritu',g:'spirit',read:'Lee el fruto despacio: amor, gozo, paz, paciencia, benignidad, bondad, fe, mansedumbre, templanza.',think:'¿Cuál fruto quiere el Espíritu hacer crecer en ti esta temporada?',pray:'Pídele al Espíritu que produzca ese fruto en ti — no puedes fabricarlo.',live:'Coopera hoy con ese fruto en un momento difícil.'},
+    {ref:'Ephesians 3:14-21',theme:'Llenos de su plenitud',g:'spirit',read:'Oye a Pablo arrodillarse y orar para que seas fortalecido con poder por su Espíritu.',think:'¿Cuán ancho, largo, alto y profundo crees de verdad que es su amor por ti?',pray:'Ora esta oración por ti mismo y por tu persona.',live:'Vive hoy como alguien lleno de toda la plenitud de Dios.'},
+    {ref:'Luke 11:9-13',theme:'Cuánto más',g:'spirit',read:'Pide, busca, llama — luego oye: cuánto más dará el Padre el Espíritu Santo.',think:'¿Has dejado de pedir el Espíritu, dando por hecho que la respuesta es no?',pray:'Simplemente pídele a tu buen Padre que te dé el Espíritu Santo.',live:'Sigue pidiendo hoy, como un niño que confía en un buen papá.'},
+    {ref:'Acts 4:23-31',theme:'El lugar tembló',g:'spirit',read:'Observa a los creyentes orar por valentía — y el cuarto tiembla con el Espíritu.',think:'¿Qué te atreverías a orar si creyeras que Dios todavía responde así?',pray:'Pide valentía para hablar y vivir para Jesús donde estás.',live:'Haz hoy una cosa valiente y amorosa por Jesús.'},
+    // Promesas para sostenerte
+    {ref:'Romans 8:31-39',theme:'Nada puede separarnos',g:'promise',read:'Si Dios es por nosotros, ¿quién contra nosotros? Lee hasta el final — nada te separa de su amor.',think:'¿Qué temes que pudiera cortarte del amor de Dios?',pray:'Predícale esta promesa de vuelta a tu propio temor, en voz alta.',live:'Enfrenta hoy ese temor como alguien a quien nada puede separar de Cristo.'},
+    {ref:'Joshua 1:1-9',theme:'Esfuérzate y sé valiente',g:'promise',read:'Tres veces Dios le dice a Josué: esfuérzate y sé valiente, porque yo estoy contigo.',think:'¿Dónde necesitas valor porque Dios te envía, no porque sea seguro?',pray:'Recibe su mandato y su promesa: él está contigo dondequiera que vayas.',live:'Da hoy un paso valiente, sabiendo que no estás solo.'},
+    {ref:'Isaiah 43:1-7',theme:'Te he llamado por tu nombre',g:'promise',read:'Oye a Dios decir: te he redimido; te he llamado por tu nombre; mío eres tú.',think:'¿Vives como alguien que pertenece a Dios — llamado por su nombre?',pray:'Deja que él diga sobre ti: “Mío eres tú,” y descansa ahí.',live:'Cuando surja el temor hoy, recuerda de quién eres.'},
+    {ref:'Lamentations 3:19-26',theme:'Nuevas cada mañana',g:'promise',read:'En medio del dolor vuelve la esperanza: sus misericordias son nuevas cada mañana.',think:'¿Qué terminó ayer que su misericordia hace nuevo otra vez hoy?',pray:'Dale gracias porque su fidelidad es grande, aun aquí.',live:'Comienza hoy como un don fresco de misericordia, no como la continuación del fracaso de ayer.'},
+    {ref:'Philippians 4:4-9',theme:'La paz de Dios',g:'promise',read:'Regocíjate, no te angusties, ora con gracias — y su paz te guardará.',think:'¿Qué petición has estado cargando pero nunca le entregaste de verdad a Dios?',pray:'Da a conocer tus peticiones con acción de gracias, y recibe su paz.',live:'Piensa hoy en lo verdadero y lo amable en vez del peor escenario.'},
+    {ref:'2 Timothy 1:6-10',theme:'No un espíritu de temor',g:'promise',read:'Dios te dio no un espíritu de temor, sino de poder, de amor y de dominio propio.',think:'¿Qué don o llamado has dejado que el temor te convenza de abandonar?',pray:'Pídele a Dios que avive el don que ha puesto en ti.',live:'Aviva hoy un don en vez de encogerte.'},
+    // Aprender a orar
+    {ref:'Matthew 6:5-15',theme:'Enséñanos a orar',g:'pray',read:'Deja que Jesús te enseñe a orar — no para impresionar, sino a un Padre que conoce.',think:'¿Cuál línea del Padrenuestro necesita más tu corazón hoy?',pray:'Ora el Padrenuestro despacio, deteniéndote en cada línea para hacerla tuya.',live:'Perdona hoy como has pedido ser perdonado.'},
+    {ref:'Luke 11:1-13',theme:'Pide, busca, llama',g:'pray',read:'Oye la confianza de Jesús: pide y se te dará, busca y hallarás, llama y se te abrirá.',think:'¿Dónde dejaste de pedir porque la puerta siguió cerrada?',pray:'Trae la petición de nuevo, como un amigo insistente a medianoche.',live:'Sigue llamando hoy a una puerta en vez de darte por vencido.'},
+    {ref:'Luke 18:1-8',theme:'Sigue pidiendo',g:'pray',read:'Observa a una viuda cansar a un juez injusto — cuánto más tu Padre justo y amoroso.',think:'¿Estás perdiendo el ánimo en una oración que Dios te ha dicho que sigas orando?',pray:'Pide otra vez, y pídele a Dios una fe que no se rinda.',live:'Ora una vez más hoy por aquello que casi dejaste de orar.'},
+    {ref:'Psalm 51:1-12',theme:'Un corazón limpio',g:'pray',read:'Ora el arrepentimiento sincero de David: crea en mí, oh Dios, un corazón limpio.',think:'¿Qué necesitas traer a la luz y dejar que Dios lave?',pray:'Pide un corazón limpio y el gozo de su salvación restaurado.',live:'Camina hoy en la libertad de ser verdaderamente perdonado.'},
+    {ref:'Psalm 103:1-14',theme:'Bendice al Señor',g:'pray',read:'Predícale a tu propia alma: bendice al Señor, y no olvides ninguno de sus beneficios.',think:'¿Qué beneficios suyos has estado olvidando últimamente?',pray:'Bendice al Señor en voz alta por quién es y por lo que ha hecho.',live:'Dale gracias a Dios hoy por tres cosas antes de pedirle nada.'},
+    // Transformarte en él
+    {ref:'John 15:1-11',theme:'Permaneced en mí',g:'become',read:'Óyelo de nuevo: permaneced en mí — separados de mí nada podéis hacer.',think:'¿Qué estás intentando producir con tus propias fuerzas?',pray:'Pídele a Jesús que te ayude simplemente a permanecer conectado a él hoy.',live:'Vuelve a él brevemente a lo largo del día, como una rama a la vid.'},
+    {ref:'John 13:1-17',theme:'Les lavó los pies',g:'become',read:'Observa al Señor de todo arrodillarse con una toalla y lavar pies, incluidos los de Judas.',think:'¿A quién te pide Jesús que te inclines a lavarle los pies?',pray:'Pide el corazón humilde de un siervo como el suyo.',live:'Haz hoy un acto de servicio oculto y humilde.'},
+    {ref:'1 Corinthians 13:1-13',theme:'El camino del amor',g:'become',read:'Lee despacio el retrato del amor — paciente, bondadoso, no orgulloso, no se enoja fácilmente.',think:'Pon tu propio nombre en lugar de “el amor.” ¿Dónde deja de ser verdad?',pray:'Pídele al Espíritu que ame a través de ti donde tú no puedes amar por tu cuenta.',live:'Sé paciente y bondadoso hoy con una persona difícil.'},
+    {ref:'Colossians 3:1-17',theme:'Vestíos',g:'become',read:'Moriste y tu vida está escondida con Cristo — así que quítate lo viejo, vístete de lo nuevo.',think:'¿Qué prenda vieja sigues usando por costumbre?',pray:'Pide ser vestido de compasión, bondad, humildad, mansedumbre y paciencia.',live:'Vístete hoy de una de ellas, a propósito, como un abrigo.'},
+    {ref:'Matthew 5:1-12',theme:'Bienaventurados',g:'become',read:'Oye a Jesús llamar bienaventurados a los pobres en espíritu, a los que lloran, a los mansos.',think:'¿Dónde llama Jesús bienaventurado lo que el mundo llama débil?',pray:'Pide el corazón al revés de su reino.',live:'Valora hoy lo que Jesús valora, no lo que valora la sala.'},
+    {ref:'Micah 6:6-8',theme:'Haz justicia, ama misericordia',g:'become',read:'¿Qué pide el Señor? Hacer justicia, amar misericordia, y caminar humildemente con tu Dios.',think:'¿Cuál de las tres te está apretando Dios ahora mismo?',pray:'Pídele a Dios que haga de estas tres la forma de tu vida diaria.',live:'Haz justicia, muestra misericordia, o camina humildemente de una manera concreta hoy.'},
+    {ref:'Romans 12:1-13',theme:'Un sacrificio vivo',g:'become',read:'Ofrece tu cuerpo como sacrificio vivo; no te conformes, sino transfórmate.',think:'¿Dónde te está apretando el mundo en silencio para meterte en su molde?',pray:'Ofrécete de nuevo a Dios y pide una mente renovada.',live:'Deja que Dios, y no el feed, moldee una decisión hoy.'},
+    {ref:'Philippians 2:1-11',theme:'La mente de Cristo',g:'become',read:'Ten la mente de Cristo, que se despojó a sí mismo y tomó forma de siervo.',think:'¿Dónde el orgullo o la autoprotección te impide servir?',pray:'Pide la mente humilde y abnegada de Jesús.',live:'Pon hoy el interés de otra persona por delante del tuyo una vez.'}
+  ];
+  var LECTIO=(LANG==='es')?LECTIO_ES:LECTIO_EN;
+  function lectioToday(){ return LECTIO[((dayCount()%LECTIO.length)+LECTIO.length)%LECTIO.length]; }
+
+  /* ---------------- "My One" ---------------- */
+  function oneName(){ return (lget(KONE,'')||'').trim(); }
+  function fillOne(blocks){
+    var name=oneName()||'the one person I’m praying toward you';
+    return blocks.map(function(b){ return [b[0], String(b[1]).replace(/\[one\]/g,name)]; });
+  }
+
+  /* ---------------- streak ---------------- */
+  function kept(day){ return !!(day&&(day.morning||day.midday||day.evening)); }
+  function streakDays(){
+    var log=lget(KLOG,{}), n=0, d=new Date();
+    for(var i=0;i<400;i++){ var k=ymd(d);
+      if(kept(log[k])) n++; else if(i>0) break;
+      d.setDate(d.getDate()-1);
+    }
+    return n;
+  }
+
+  /* ================= render ================= */
+  function render(){
+    [].forEach.call(document.querySelectorAll('.ab-segb'),function(b){ b.classList.toggle('on', b.getAttribute('data-seg')===SEG); });
+    if(SEG==='pray') renderPray();
+    else if(SEG==='word') renderWord();
+    else renderSabbath();
+    try{ window.scrollTo({top:0,behavior:'instant'}); }catch(_){ try{window.scrollTo(0,0);}catch(e){} }
+  }
+
+  // ----- Daily Prayer -----
+  function greetPart(h){ return h<12?'morning':(h<17?'afternoon':'evening'); }
+  function suggestOffice(h){ if(h<11) return 'morning'; if(h<16) return 'midday'; return 'evening'; }
+  function renderPray(){
+    var now=new Date(), today=ymd(now), tl=(lget(KLOG,{})[today])||{}, sug=suggestOffice(now.getHours());
+    var h='<div class="ab-date">'+(LANG==='es'?esc(cap(DAYNM_ES[now.getDay()])+' · '+now.getDate()+' de '+MONTHNM_ES[now.getMonth()]):esc(DAYNM[now.getDay()])+' · '+esc(MONTHNM[now.getMonth()])+' '+now.getDate())+'</div>';
+    h+=(LANG==='es'
+        ? '<p class="ab-lead">'+GREET_ES[greetPart(now.getHours())]+'. Ven a Jesús por unos minutos — mañana, mediodía y noche. Retoma la que estés viviendo.</p>'
+        : '<p class="ab-lead">Good '+greetPart(now.getHours())+'. Come to Jesus for a few minutes — morning, midday, and evening. Pick up whichever one you’re in.</p>');
+    var st=streakDays(); if(st>0) h+='<div class="ab-streak">🕯️ <span>'+(LANG==='es'?'<b>'+st+'</b> día'+(st===1?'':'s')+' con Jesús':'<b>'+st+'</b> day'+(st===1?'':'s')+' with Jesus')+'</span></div>';
+    ['morning','midday','evening'].forEach(function(k){
+      var o=OFFICES[k], isnow=(k===sug), done=!!tl[k];
+      h+='<button class="ab-off'+(isnow?' now':'')+'" data-off="'+k+'">'+
+        '<span class="ab-off__ic">'+o.ic+'</span>'+
+        '<span class="ab-off__tx"><b>'+(LANG==='es'?OFF_ES[k].nt:esc(o.name)+' · '+esc(o.tag))+(isnow?'<span class="ab-nowtag">'+(LANG==='es'?'ahora':'now')+'</span>':'')+'</b><span>'+(LANG==='es'?OFF_ES[k].bl:esc(o.blurb))+'</span></span>'+
+        '<span class="ab-off__ck'+(done?' done':'')+'">'+(done?'✓':'')+'</span></button>';
+    });
+    // My One
+    var one=oneName();
+    var esO=(LANG==='es');
+    h+='<div class="ab-card ab-one"><span class="ab-eb">'+(esO?'Tu persona':'Your one')+'</span>'+
+      '<p class="ab-tiny ab-muted" style="margin:.2rem 0 0;line-height:1.5">'+(esO?'Nombra a una persona que aún no sigue a Jesús — alguien de tu mundo cotidiano. Orarás por ella en las oraciones de la mañana y del mediodía.':'Name one person who isn’t following Jesus yet — someone in your everyday world. You’ll pray for them in the morning and midday prayers.')+'</p>'+
+      '<input id="ab-one-in" maxlength="40" placeholder="'+(esO?'Un nombre…':'A first name…')+'" value="'+esc(one)+'">'+
+      '<div class="ab-tiny ab-muted" id="ab-one-note">'+(one?(esO?'Orando hacia Jesús: ':'Praying toward Jesus: ')+'<b style="color:var(--ab-goldd)">'+esc(one)+'</b>':(esO?'Guardado solo en este dispositivo.':'Kept only on this device.'))+'</div></div>';
+    h+='<p class="ab-tiny ab-muted ab-center" style="line-height:1.5;margin-top:.3rem">'+(esO?'Guardado en tu dispositivo · funciona sin conexión · solo tuyo.':'Kept on your device · works offline · yours alone.')+'</p>';
+    $('ab-dyn').innerHTML=h;
+    [].forEach.call(document.querySelectorAll('[data-off]'),function(b){ b.onclick=function(){ prayOffice(b.getAttribute('data-off')); }; });
+    var inp=$('ab-one-in'); if(inp) inp.onchange=function(){ lset(KONE,inp.value.trim()); var n=$('ab-one-note'); if(n) n.innerHTML=inp.value.trim()?(esO?'Orando hacia Jesús: ':'Praying toward Jesus: ')+'<b style="color:var(--ab-goldd)">'+esc(inp.value.trim())+'</b>':(esO?'Guardado solo en este dispositivo.':'Kept only on this device.'); };
+  }
+  function markOffice(key){ var t=ymd(new Date()), log=lget(KLOG,{}); log[t]=log[t]||{}; log[t][key]=Date.now(); lset(KLOG,log); }
+  function prayOffice(key){
+    var o=OFFICES[key]; if(!o) return;
+    var steps=o.movements.map(function(mv,i){
+      var blocks=mv.blocks.slice();
+      if(mv.word){ var w=wordOf(mv.word==='midday'?(LANG==='es'?MIDDAY_WORDS_ES:MIDDAY_WORDS):(LANG==='es'?MORNING_WORDS_ES:MORNING_WORDS));
+        blocks=blocks.map(function(b){ return b[0]==='word'?['_html',wordHtml(w)]:b; }); }
+      blocks=fillOne(blocks);
+      var body=(mv.silence?silenceHtml(mv.silence):'')+blocksHtml(blocks);
+      return { eyebrow:mv.eye, title:esc(mv.title), html:body, onShow:wireSilence };
+    });
+    openFlow(o.name+' · '+o.tag, steps, function(){ markOffice(key); closeFlow(); renderPray(); });
+  }
+
+  // ----- The Word (Lectio) -----
+  function lrec(){ var l=lget(KLEC,null); if(!l){ l={done:{},notes:{}}; lset(KLEC,l); } if(!l.done) l.done={}; if(!l.notes) l.notes={}; return l; }
+  function renderWord(){
+    var esW=(LANG==='es');
+    var L=lrec(), t=lectioToday(), doneN=Object.keys(L.done).length;
+    var h='<div class="ab-date">'+(esW?'Un pasaje para hoy':'A passage for today')+'</div>';
+    h+='<p class="ab-lead" style="margin-bottom:.35rem">'+(esW?'Una forma antigua y sin prisa de orar la Escritura llamada Lectio Divina':'An old, unhurried way of praying Scripture called Lectio Divina')+'<button class="gloss" data-gloss="lectio-divina" type="button"></button></p>';
+    h+='<p class="ab-lead">'+(esW?'Un pasaje corto, orado despacio en cuatro pasos sencillos — <b>Lee</b>, <b>Piensa</b>, <b>Ora</b>, <b>Vive</b>. Sin ponerse al día, sin quedarse atrás.':'One short passage, prayed slowly in four simple steps — <b>Read</b>, <b>Think</b>, <b>Pray</b>, <b>Live</b>. No catching up, no falling behind.')+'</p>';
+    // today's passage
+    h+='<div class="ab-card ab-today"><span class="ab-eb">'+(esW?'Hoy':'Today')+'</span>'+
+       '<h2>'+esc(t.theme)+'</h2><div class="ref">'+esc(esRefName(t.ref))+'</div>'+
+       '<button class="abtn abtn--gold abtn--block" id="ab-today-go">'+(esW?'Ora este pasaje →':'Pray this passage →')+'</button>'+
+       '<a class="abtn abtn--ghost abtn--block abtn--sm" href="'+nivUrl(t.ref)+'" target="_blank" rel="noopener" style="margin-top:.5rem;color:#eef4fb;border-color:rgba(255,255,255,.5)">'+(esW?'Léelo en la NVI →':'Read it in the NIV 2011 →')+'</a></div>';
+    if(doneN>0) h+='<p class="ab-tiny ab-muted ab-center" style="margin:-.2rem 0 .6rem">'+(esW?'🌱 '+doneN+' pasaje'+(doneN===1?'':'s')+' orado'+(doneN===1?'':'s')+' hasta ahora':'🌱 '+doneN+' passage'+(doneN===1?'':'s')+' prayed so far')+'</p>';
+    // library
+    h+='<p class="ab-eb" style="margin:1.1rem 0 0">'+(esW?'O elige lo que necesitas':'Or choose what you need')+'</p>';
+    GROUPS.forEach(function(gr){
+      var items=LECTIO.filter(function(p){ return p.g===gr[0]; });
+      h+='<div class="ab-grp"><div class="ab-grp__h"><span class="dot"></span>'+esc(gr[1])+'</div>'+
+         '<p class="ab-tiny ab-muted" style="margin:-.25rem 0 .5rem">'+esc(gr[2])+'</p>';
+      items.forEach(function(p){ var idx=LECTIO.indexOf(p), done=!!L.done[p.ref];
+        h+='<button class="ab-pass" data-lec="'+idx+'"><span class="ab-pass__ck'+(done?' done':'')+'">'+(done?'✓':'')+'</span>'+
+           '<span class="ab-pass__tx"><b>'+esc(p.theme)+'</b><span>'+esc(esRefName(p.ref))+'</span></span><span class="ab-pass__go">›</span></button>';
+      });
+      h+='</div>';
+    });
+    $('ab-dyn').innerHTML=h;
+    if($('ab-today-go')) $('ab-today-go').onclick=function(){ beginLectio(LECTIO.indexOf(t)); };
+    [].forEach.call(document.querySelectorAll('[data-lec]'),function(b){ b.onclick=function(){ beginLectio(+b.getAttribute('data-lec')); }; });
+  }
+  function beginLectio(idx){
+    var p=LECTIO[idx]; if(!p) return; var L=lrec(), nk=p.ref;
+    var esL=(LANG==='es'), rd=esRefName(p.ref), nivT=esL?'Léelo en la NVI →':'Read it in the NIV 2011 →';
+    var steps=[
+      { eyebrow:esL?'Lee':'Read', title:esc(p.theme), html:silenceHtml(60)+
+        '<div class="ab-blk p">'+(esL?'Aquieta tu corazón. Deja a un lado tu prisa. Ora: “Habla, Señor — tu siervo escucha.”':'Quiet your heart. Set your hurry aside. Pray: “Speak, Lord — your servant is listening.”')+'</div>'+
+        '<div class="ab-blk r">'+esc(rd)+(esL?' — léelo despacio, en voz alta si puedes. ':' — read it slowly, aloud if you can. ')+esc(p.read)+'</div>'+
+        '<div id="ab-pass"><div class="ab-center" style="padding:1rem"><span class="ab-spin"></span></div></div>'+
+        '<a class="abtn abtn--ghost abtn--block abtn--sm" href="'+nivUrl(p.ref)+'" target="_blank" rel="noopener" style="margin-top:.3rem">'+nivT+'</a>',
+        onShow:function(c){ wireSilence(c); loadPassage(p.ref, c.querySelector('#ab-pass')); } },
+      { eyebrow:esL?'Piensa':'Think', title:esL?'¿Qué dice Dios?':'What is God saying?', html:
+        '<div class="ab-blk p">'+(esL?'Léelo una vez más. Nota la palabra, frase o imagen que resalta — la parte que parece para ti hoy.':'Read it once more. Notice the word, phrase, or picture that stands out — the part that seems meant for you today.')+'</div>'+
+        '<div id="ab-pass2"><div class="ab-center" style="padding:1rem"><span class="ab-spin"></span></div></div>'+
+        '<a class="abtn abtn--ghost abtn--block abtn--sm" href="'+nivUrl(p.ref)+'" target="_blank" rel="noopener" style="margin-top:.3rem">'+nivT+'</a>'+
+        '<div class="ab-blk r">'+esc(p.think)+'</div>',
+        onShow:function(c){ loadPassage(p.ref, c.querySelector('#ab-pass2')); } },
+      { eyebrow:esL?'Ora':'Pray', title:esL?'Órala de vuelta a él':'Pray it back to him', html:
+        '<div class="ab-blk r">'+esc(p.pray)+'</div>'+
+        '<label class="ab-label">'+(esL?'Tu oración, o lo que escuchaste (opcional)':'Your prayer, or what you heard (optional)')+'</label>'+
+        '<textarea class="ab-ta" id="ab-note" placeholder="'+(esL?'Escríbele libremente al Señor…':'Write freely to the Lord…')+'">'+esc(L.notes[nk]||'')+'</textarea>',
+        onShow:function(c){ var ta=c.querySelector('#ab-note'); if(ta) ta.oninput=function(){ var l=lrec(); l.notes[nk]=ta.value; lset(KLEC,l); }; },
+        onLeave:function(c){ var ta=c.querySelector('#ab-note'); if(ta){ var l=lrec(); l.notes[nk]=ta.value; lset(KLEC,l); } } },
+      { eyebrow:esL?'Vive':'Live', title:esL?'Llévala a tu día':'Carry it into your day', html:
+        '<div class="ab-blk p">'+(esL?'Descansa un momento en su presencia — no tienes que producir un sentimiento. Simplemente está con él.':'Rest a moment in his presence — you don’t have to produce a feeling. Simply be with him.')+'</div>'+
+        '<div class="ab-blk r">'+esc(p.live)+'</div>' }
+    ];
+    openFlow('Lectio · '+rd, steps, function(){ var l=lrec(); l.done[p.ref]=Date.now(); lset(KLEC,l); closeFlow(); renderWord(); });
+  }
+  function loadPassage(ref, box){ if(!box) return;
+    var es=(LANG==='es');
+    var trans=es?'rv1909':'bsb';
+    var src=es?'Reina-Valera 1909 (dominio público) · la NVI está a un toque abajo':'Berean Standard Bible (public domain) · the 2011 NIV is one tap below';
+    var offOpen=es?'Abre tu Biblia en '+esc(ref)+', o toca “Léelo en la NVI” abajo.':'Open your Bible to '+esc(ref)+', or tap “Read it in the NIV 2011” below.';
+    var offNet=es?'Estás sin conexión — toca “Léelo en la NVI” abajo cuando vuelvas, o quédate con el pasaje y ora.':'You’re offline — tap “Read it in the NIV 2011” below when you’re back, or sit with the reference and pray it.';
+    fetch('https://bible-api.com/'+encodeURIComponent(esRefName(ref))+'?translation='+trans,{headers:{'accept':'application/json'}})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ var vs=(d.verses||[]);
+        if(!vs.length){ box.innerHTML='<p class="ab-tiny ab-muted">'+offOpen+'</p>'; return; }
+        box.innerHTML='<div class="ab-pbox"><div class="v">'+vs.map(function(v){ return '<sup>'+v.verse+'</sup>'+esc(String(v.text||'').replace(/\s+/g,' ').trim())+' '; }).join('')+'</div><div class="ab-pbox__src">'+src+'</div></div>';
+      })
+      .catch(function(){ box.innerHTML='<p class="ab-tiny ab-muted">'+offNet+'</p>'; });
+  }
+
+  // ----- Sabbath -----
+  var SAB_RHYTHMS = (LANG==='es') ? [
+    ['🛑','Alto','Suelta el trabajo — cierra la laptop, silencia las notificaciones. La lista de pendientes esperará. Por un día no eres tú quien sostiene el mundo.'],
+    ['😴','Descansa','Duerme hasta tarde. Toma una siesta sin culpa. Ve más lento. Deja que tu cuerpo alcance el descanso que tu alma ya tiene en Jesús.'],
+    ['🎁','Deléitate','Haz lo que te alegra y da gracias — una caminata, una buena comida, tiempo con quienes amas, algo hermoso. El deleite es santo.'],
+    ['🙌','Adora','Vuelve tu corazón a Jesús — una reunión, música de adoración, un Salmo, gratitud en la mesa. Recuerda quién sostiene todo de verdad. (No eres tú.)']
+  ] : [
+    ['🛑','Stop','Put the work down — close the laptop, silence the notifications. The to-do list will keep. For one day you are not the one holding the world together.'],
+    ['😴','Rest','Sleep in. Nap without guilt. Move slower. Let your body catch up to the rest your soul already has in Jesus.'],
+    ['🎁','Delight','Do what makes you glad and gives thanks — a walk, a good meal, time with people you love, something beautiful. Delight is holy.'],
+    ['🙌','Worship','Turn your heart to Jesus — a gathering, worship music, a Psalm, gratitude at the table. Remember who actually holds it all. (It’s not you.)']
+  ];
+  var SAB_IDEAS = (LANG==='es')
+    ? ['Los teléfonos en una canasta','Un desayuno sin prisa','Una caminata al aire libre','Una siesta sin culpa','Música de adoración','Leer la Escritura sin prisa','Jugar con los niños','Compartir una comida con alguien','Sin correo del trabajo','Decir por qué estás agradecido','Hacer algo que te deleite','Sentarte y no hacer nada']
+    : ['Phones in a basket','A slow breakfast','A walk outside','Nap without guilt','Worship music on','Read Scripture unhurried','Play with the kids','Share a meal with someone','No work email','Say what you’re thankful for','Do something that delights you','Sit and do nothing'];
+  function sabDay(){ var s=lget(KSAB,{}); return (s && typeof s.day==='number')?s.day:null; }
+  function nextSabDate(day){ var now=new Date(), d=new Date(now.getFullYear(),now.getMonth(),now.getDate()); var diff=((day-now.getDay())+7)%7; d.setDate(d.getDate()+diff); return d; }
+  function sabKey(){ var day=sabDay(); return day==null?'open':ymd(nextSabDate(day)); }
+  function sabStore(){ var s=lget(KSAB,{}); if(!s.weeks) s.weeks={}; return s; }
+  function renderSabbath(){
+    var es=(LANG==='es');
+    var day=sabDay(), key=sabKey(), s=sabStore(), wk=s.weeks[key]||{intention:'',items:[]};
+    var h='<div class="ab-sab"><span class="ab-eb">'+(es?'El día de reposo':'The Sabbath')+'</span><h2>'+(es?'Un día para detenerte y ser amado':'One day to stop and be loved')+'</h2>'+
+      '<p>'+(es?'Dios trabajó, luego descansó — y te invita a hacer lo mismo. No porque lo hayas ganado, sino porque eres suyo. Un día a la semana para dejar de esforzarte y recordar: él es Dios, y tú no.':'God worked, then rested — and he invites you to do the same. Not because you’ve earned it, but because you’re his. One day a week to stop striving and remember: he is God, and you are not.')+'</p></div>';
+    // choose a day
+    h+='<div class="ab-card"><span class="ab-eb">'+(es?'Elige tu día':'Choose your day')+'</span>'+
+      '<p class="ab-tiny ab-muted" style="margin:.2rem 0 .1rem;line-height:1.5">'+(es?'Elige el día que se ajuste a tu vida — no tiene que ser domingo. Protégelo como una cita con Jesús, porque lo es.':'Pick the day that fits your life — it doesn’t have to be Sunday. Protect it like an appointment with Jesus, because it is one.')+'</p>'+
+      '<div class="ab-day" id="ab-days">'+DAYAB.map(function(d,i){ return '<button class="ab-dayb'+(i===day?' on':'')+'" data-day="'+i+'">'+d+'</button>'; }).join('')+'</div>'+
+      (day!=null?'<p class="ab-tiny ab-muted" style="margin:.2rem 0 0">'+(LANG==='es'
+        ? 'Tu día de reposo: <b style="color:var(--ab-goldd)">'+DAYNM_ES[day]+'</b> · el próximo '+nextSabDate(day).getDate()+' de '+MONTHNM_ES[nextSabDate(day).getMonth()]
+        : 'Your Sabbath: <b style="color:var(--ab-goldd)">'+DAYNM[day]+'</b> · next one '+MONTHNM[nextSabDate(day).getMonth()]+' '+nextSabDate(day).getDate())+'</p>':'')+'</div>';
+    // begin flow
+    h+='<div class="ab-card"><span class="ab-eb">'+(es?'Entra bien en él':'Enter it well')+'</span><h3 style="font-family:var(--ab-serif);font-weight:600;margin:.25rem 0 .2rem">'+(es?'Una forma breve de comenzar tu día de reposo':'A short way to begin your Sabbath')+'</h3>'+
+      '<p class="ab-tiny ab-muted" style="line-height:1.55;margin-bottom:.6rem">'+(es?'Una bendición de dos minutos para apartar el día, y luego cuatro ritmos suaves para vivirlo.':'A two-minute blessing to set the day apart, then four gentle rhythms to live it by.')+'</p>'+
+      '<button class="abtn abtn--gold abtn--block" id="ab-sab-begin">'+(es?'Comienza tu día de reposo →':'Begin your Sabbath →')+'</button></div>';
+    // the four rhythms
+    h+='<div class="ab-card"><span class="ab-eb">'+(es?'Cuatro ritmos de descanso':'Four rhythms of rest')+'</span>';
+    SAB_RHYTHMS.forEach(function(r){ h+='<div class="ab-rhythm"><span class="ab-rhythm__ic">'+r[0]+'</span><span class="ab-rhythm__tx"><b>'+esc(r[1])+'</b><span>'+esc(r[2])+'</span></span></div>'; });
+    h+='</div>';
+    // planner
+    h+='<div class="ab-card"><span class="ab-eb">'+(es?'Planea este día de reposo':'Plan this Sabbath')+'</span>'+
+      '<label class="ab-label">'+(es?'Una intención para tu descanso':'An intention for your rest')+' <span class="ab-muted" style="font-weight:400">'+(es?'(opcional)':'(optional)')+'</span></label>'+
+      '<input class="ab-in" id="ab-sab-int" maxlength="160" placeholder="'+(es?'p. ej. Sin prisa. Agradecido. Presente con mi gente.':'e.g. Unhurried. Grateful. Present with my people.')+'" value="'+esc(wk.intention||'')+'">'+
+      '<p class="ab-eb" style="margin:.6rem 0 .3rem">'+(es?'Ideas — toca para agregar':'Ideas — tap to add')+'</p>'+
+      '<div class="ab-quick" id="ab-sab-quick">'+SAB_IDEAS.map(function(t){ return '<button class="ab-qk" data-add="'+esc(t)+'">+ '+esc(t)+'</button>'; }).join('')+'</div>'+
+      '<div style="display:flex;gap:.4rem;margin:.3rem 0 .2rem"><input class="ab-in" id="ab-sab-new" placeholder="'+(es?'Agrega la tuya…':'Add your own…')+'" style="margin:0"><button class="abtn abtn--navy abtn--sm" id="ab-sab-addbtn">'+(es?'Agregar':'Add')+'</button></div>'+
+      '<div id="ab-sab-list" style="margin-top:.5rem"></div></div>';
+    h+='<p class="ab-tiny ab-muted ab-center" style="line-height:1.55">'+(es?'¿Aún no puedes un día entero? Empieza con una tarde, o unas horas. El día de reposo es un regalo que recibir, no un examen que aprobar.':'Can’t do a whole day yet? Start with an evening, or a few hours. Sabbath is a gift to receive, not a test to pass.')+'</p>';
+    $('ab-dyn').innerHTML=h;
+    fillSabList(key);
+    [].forEach.call(document.querySelectorAll('#ab-days [data-day]'),function(b){ b.onclick=function(){ var s2=sabStore(); s2.day=+b.getAttribute('data-day'); lset(KSAB,s2); renderSabbath(); }; });
+    if($('ab-sab-begin')) $('ab-sab-begin').onclick=beginSabbath;
+    if($('ab-sab-int')) $('ab-sab-int').onchange=function(){ var s2=sabStore(); s2.weeks[key]=s2.weeks[key]||{intention:'',items:[]}; s2.weeks[key].intention=$('ab-sab-int').value; lset(KSAB,s2); };
+    if($('ab-sab-addbtn')) $('ab-sab-addbtn').onclick=function(){ var v=$('ab-sab-new').value.trim(); if(!v) return; addSab(key,v); $('ab-sab-new').value=''; };
+    if($('ab-sab-new')) $('ab-sab-new').onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); $('ab-sab-addbtn').onclick(); } };
+    [].forEach.call(document.querySelectorAll('#ab-sab-quick [data-add]'),function(b){ b.onclick=function(){ addSab(key,b.getAttribute('data-add')); }; });
+  }
+  function addSab(key,title){ var s=sabStore(); s.weeks[key]=s.weeks[key]||{intention:'',items:[]}; s.weeks[key].items.push({title:title,done:false,ts:Date.now()}); lset(KSAB,s); fillSabList(key); }
+  function fillSabList(key){ var box=$('ab-sab-list'); if(!box) return; var s=sabStore(), wk=s.weeks[key]||{items:[]};
+    if(!wk.items.length){ box.innerHTML='<p class="ab-tiny ab-muted" style="padding:.3rem 0">'+(LANG==='es'?'Nada planeado aún — toca una idea arriba, o agrega la tuya.':'Nothing planned yet — tap an idea above, or add your own.')+'</p>'; return; }
+    box.innerHTML=wk.items.map(function(it,i){ return '<div class="ab-sp"><span class="ab-sp__ck'+(it.done?' done':'')+'" data-tog="'+i+'">'+(it.done?'✓':'')+'</span><span class="ab-sp__tx"><b class="'+(it.done?'done':'')+'">'+esc(it.title)+'</b></span><button class="ab-sp__x" data-del="'+i+'" aria-label="'+(LANG==='es'?'Quitar':'Remove')+'">×</button></div>'; }).join('');
+    [].forEach.call(box.querySelectorAll('[data-tog]'),function(b){ b.onclick=function(){ var i=+b.getAttribute('data-tog'); var st=sabStore(); st.weeks[key].items[i].done=!st.weeks[key].items[i].done; lset(KSAB,st); fillSabList(key); }; });
+    [].forEach.call(box.querySelectorAll('[data-del]'),function(b){ b.onclick=function(){ var i=+b.getAttribute('data-del'); var st=sabStore(); st.weeks[key].items.splice(i,1); lset(KSAB,st); fillSabList(key); }; });
+  }
+  function beginSabbath(){
+    var es=(LANG==='es');
+    var steps = es ? [
+      { eyebrow:'Reposo · Comienza', title:'Aparta el día', html:silenceHtml(90)+
+        '<div class="ab-blk p">Jesús, Señor del día de reposo — me detengo, porque tú eres Dios y yo no. Gracias porque el mundo sigue girando sin que yo lo sostenga.</div>'+
+        '<div class="ab-blk p">Por este día dejo mi trabajo y mi afán, y simplemente recibo el descanso que has hecho para mí. Enséñame a ser amado, no solo útil.</div>', onShow:wireSilence },
+      { eyebrow:'Alto', title:'Déjalo', html:
+        '<div class="ab-blk r">Nombra lo que dejas hoy — el proyecto, la bandeja de entrada, el problema que no puedes resolver.</div>'+
+        '<div class="ab-blk p">Padre, estas cosas son reales, pero hoy son tuyas, no mías. Confío en que las sostendrás mientras descanso.</div>' },
+      { eyebrow:'Descanso y deleite', title:'Recibe el regalo', html:
+        '<div class="ab-blk p">Gracias por el descanso y por el deleite — por el sueño, por las personas que amo, por la buena comida, por la belleza, por el juego. No son tiempo perdido; son tus regalos.</div>'+
+        '<div class="ab-blk r">¿Qué es una cosa hoy que de verdad te renovaría? Planea hacerla de verdad.</div>' },
+      { eyebrow:'Adora', title:'Recuerda quién sostiene todo', html:
+        '<div class="ab-blk v">“Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar.” — Mateo 11:28</div>'+
+        '<div class="ab-blk p">Tú eres Dios, y yo soy tu hijo — sostenido, amado y seguro. No tengo que ganarme mi lugar. Descanso en ti. Amén.</div>'+
+        '<div class="ab-blk r">Ve y disfruta tu día de reposo. Él tiene todo lo que dejaste.</div>' }
+    ] : [
+      { eyebrow:'Sabbath · Begin', title:'Set the day apart', html:silenceHtml(90)+
+        '<div class="ab-blk p">Jesus, Lord of the Sabbath — I stop, because you are God and I am not. Thank you that the world keeps turning without me holding it.</div>'+
+        '<div class="ab-blk p">For this day I lay down my work and my worry, and I simply receive the rest you’ve made for me. Teach me to be loved, not just useful.</div>', onShow:wireSilence },
+      { eyebrow:'Stop', title:'Put it down', html:
+        '<div class="ab-blk r">Name what you’re setting down today — the project, the inbox, the problem you can’t solve.</div>'+
+        '<div class="ab-blk p">Father, these are real, but they are yours today, not mine. I trust you to hold them while I rest.</div>' },
+      { eyebrow:'Rest & Delight', title:'Receive the gift', html:
+        '<div class="ab-blk p">Thank you for rest, and for delight — for sleep, for people I love, for good food, for beauty, for play. These are not wasted time; they are your gifts.</div>'+
+        '<div class="ab-blk r">What is one thing today that would genuinely refresh you? Plan to actually do it.</div>' },
+      { eyebrow:'Worship', title:'Remember who holds it all', html:
+        '<div class="ab-blk v">“Come to me, all you who are weary and burdened, and I will give you rest.” — Matthew 11:28</div>'+
+        '<div class="ab-blk p">You are God, and I am your child — held, loved, and secure. I don’t have to earn my place. I rest in you. Amen.</div>'+
+        '<div class="ab-blk r">Go and enjoy your Sabbath. He’s got everything you set down.</div>' }
+    ];
+    openFlow(es?'Comienza tu día de reposo':'Begin your Sabbath', steps, function(){ closeFlow(); });
+  }
+
+  /* ================= shared: blocks, silence, flow ================= */
+  function blocksHtml(blocks){
+    return blocks.map(function(b){ var k=b[0], t=b[1];
+      if(k==='_html') return t;
+      if(k==='v') return '<div class="ab-blk v">'+esc(t)+'</div>';
+      if(k==='r') return '<div class="ab-blk r">'+esc(t)+'</div>';
+      return '<div class="ab-blk p">'+esc(t)+'</div>';
+    }).join('');
+  }
+  function silenceHtml(secs){ return '<div class="ab-sil"><button class="abtn abtn--soft abtn--sm" data-silence="'+(secs||120)+'">'+(LANG==='es'?'Guarda un momento de silencio':'Keep a moment of silence')+'</button></div>'; }
+  function wireSilence(c){ var b=c.querySelector('[data-silence]'); if(!b) return; b.onclick=function(){ runSilence(b.parentElement,+b.getAttribute('data-silence')); }; }
+  function runSilence(host,secs){
+    var left=secs;
+    host.innerHTML='<div class="ab-breath">'+(LANG==='es'?'respira':'breathe')+'</div><div class="ab-silt" id="ab-sil-t"></div><button class="abtn abtn--ghost abtn--sm" id="ab-sil-stop">'+(LANG==='es'?'Termina el silencio':'End silence')+'</button>';
+    function fmt(s){ return Math.floor(s/60)+':'+pad(s%60); }
+    $('ab-sil-t').textContent=fmt(left);
+    var iv=setInterval(function(){ left--; var t=$('ab-sil-t'); if(!t){ clearInterval(iv); return; } if(left<=0){ clearInterval(iv); t.textContent=(LANG==='es'?'Amén.':'Amen.'); var br=host.querySelector('.ab-breath'); if(br) br.style.animationPlayState='paused'; return; } t.textContent=fmt(left); },1000);
+    var stop=$('ab-sil-stop'); if(stop) stop.onclick=function(){ clearInterval(iv); host.innerHTML='<button class="abtn abtn--soft abtn--sm" data-silence="'+secs+'">'+(LANG==='es'?'Guarda un momento de silencio':'Keep a moment of silence')+'</button>'; wireSilence(host.parentElement); };
+  }
+
+  var FLOW={steps:[],i:0,done:null};
+  function openFlow(title,steps,onDone){ FLOW={steps:steps,i:0,done:onDone}; $('ab-flow-ttl').textContent=title; $('ab-flow').classList.add('open'); document.documentElement.style.overflow='hidden'; showStep(); }
+  function closeFlow(){ var c=$('ab-flow-inner'); var st=FLOW.steps[FLOW.i]; if(st&&st.onLeave) try{ st.onLeave(c); }catch(_){}
+    $('ab-flow').classList.remove('open'); document.documentElement.style.overflow=''; FLOW={steps:[],i:0,done:null}; }
+  function showStep(){ var st=FLOW.steps[FLOW.i]; if(!st) return;
+    $('ab-flow-inner').innerHTML='<div class="ab-movt">'+esc(st.eyebrow||'')+'</div><h2 class="ab-movh">'+st.title+'</h2>'+st.html;
+    $('ab-flow-prog').textContent=(FLOW.i+1)+' / '+FLOW.steps.length;
+    var foot=$('ab-flow-foot'), last=FLOW.i===FLOW.steps.length-1;
+    foot.innerHTML=(FLOW.i>0?'<button class="abtn ab-prev" id="ab-fl-prev">'+(LANG==='es'?'Atrás':'Back')+'</button>':'')+
+      '<button class="abtn abtn--gold" id="ab-fl-next">'+(last?(LANG==='es'?'✦ Amén':'✦ Amen'):(LANG==='es'?'Continúa':'Continue'))+'</button>';
+    if($('ab-fl-prev')) $('ab-fl-prev').onclick=function(){ leaveStep(); FLOW.i--; showStep(); scrollTop(); };
+    $('ab-fl-next').onclick=function(){ leaveStep(); if(last){ if(FLOW.done) FLOW.done(); return; } FLOW.i++; showStep(); scrollTop(); };
+    if(st.onShow) try{ st.onShow($('ab-flow-inner')); }catch(_){}
+    scrollTop();
+  }
+  function leaveStep(){ var st=FLOW.steps[FLOW.i]; if(st&&st.onLeave) try{ st.onLeave($('ab-flow-inner')); }catch(_){} }
+  function scrollTop(){ try{ $('ab-flow-body').scrollTop=0; }catch(_){} }
+  $('ab-flow-x').onclick=function(){ closeFlow(); };
+
+  /* ================= boot ================= */
+  [].forEach.call(document.querySelectorAll('.ab-segb'),function(b){ b.onclick=function(){ SEG=b.getAttribute('data-seg'); render(); }; });
+  // Deep link from global search: /rhythms/?lectio=<idx> opens that study.
+  var lecParam=''; try{ lecParam=new URLSearchParams(location.search).get('lectio')||''; }catch(e){}
+  var lecIdx=(lecParam!=='')?parseInt(lecParam,10):NaN;
+  if(!isNaN(lecIdx)&&LECTIO[lecIdx]){ SEG='word'; render(); try{ beginLectio(lecIdx); }catch(e){} }
+  else { render(); }
+})();
+</script>

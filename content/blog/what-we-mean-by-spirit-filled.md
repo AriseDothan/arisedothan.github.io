@@ -5,10 +5,10 @@ published_at: "2026-07-21"
 draft: false
 author: "Pastor Brian"
 category: "Beliefs"
-excerpt: "'Spirit-filled' can sound intimidating, or hyped-up. Here's what we actually mean by it at Arise, in plain language: the ordinary, everyday presence and power of God."
+excerpt: "'Spirit-filled' can sound intimidating, or hyped-up. Here's what we actually mean by it at Church 13:8, in plain language: the ordinary, everyday presence and power of God."
 ---
 
-On our site and in our conversations, you'll hear us call Arise a "Spirit-filled" church. For some people that phrase is warm and familiar. For others it raises an eyebrow, it can call to mind hype, spectacle, or something a little weird and manipulative. If that's you, I understand, and I want to be plain about what we mean, because it matters more than almost anything else about us.
+On our site and in our conversations, you'll hear us call Church 13:8 a "Spirit-filled" church. For some people that phrase is warm and familiar. For others it raises an eyebrow, it can call to mind hype, spectacle, or something a little weird and manipulative. If that's you, I understand, and I want to be plain about what we mean, because it matters more than almost anything else about us.
 
 ## Start with who the Spirit is
 

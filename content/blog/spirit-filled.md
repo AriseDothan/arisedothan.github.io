@@ -26,7 +26,7 @@ That's worth sitting with, because we often want the Spirit's fullness for the f
 
 Here's the freeing part. You can be genuinely born of the Spirit and still need to be filled again this morning. The same disciples who were filled at Pentecost were filled again later. There's no shame in needing more. The Spirit-filled life is not a state you achieve; it's a posture you keep returning to, hands open, saying, "fill me again."
 
-At Arise, that's why we pray the way we do, and why we call ourselves Spirit-filled without embarrassment. We're not claiming to have arrived. We're admitting, out loud and together, that we can't do this on our own steam, and we're asking God to keep filling us.
+At Church 13:8, that's why we pray the way we do, and why we call ourselves Spirit-filled without embarrassment. We're not claiming to have arrived. We're admitting, out loud and together, that we can't do this on our own steam, and we're asking God to keep filling us.
 
 ## So, keep asking
 

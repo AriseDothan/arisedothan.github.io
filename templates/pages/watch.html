@@ -1,8 +1,6 @@
 <section class="hero" id="main">
   <img class="hero__bg" data-parallax src="/images/wide-1.webp" alt="" aria-hidden="true">
   <div class="hero__overlay"></div>
-  <div class="hero__sun"></div>
-  <div class="ember-field" aria-hidden="true"></div>
   <div class="container">
     <div class="hero__inner">
       <span class="eyebrow">{{cro.watch.eyebrow}}</span>
@@ -17,6 +15,12 @@
 
 <section class="section">
   <div class="container">
+    <a class="watch-live-banner" href="/live/">
+      <span class="watch-live-banner__dot" aria-hidden="true"></span>
+      <span class="watch-live-banner__txt"><strong>Watch live</strong> &mdash; join our messages as they happen</span>
+      <span class="watch-live-banner__go" aria-hidden="true">&rarr;</span>
+    </a>
+
     {{#if featured_videos.length}}
     <div class="stack" style="margin-bottom:2.8rem">
       <span class="eyebrow">Featured</span>
@@ -61,6 +65,12 @@
   .video-card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;display:block;box-shadow:0 10px 30px rgba(11,27,58,.16)}
   .video-card__title{margin:.9rem 0 .25rem}
   .video-card__desc{color:var(--muted);font-size:.95rem;margin:0}
+  .watch-live-banner{display:flex;align-items:center;gap:.7rem;margin:0 0 2.2rem;padding:.9rem 1.1rem;border:1px solid var(--border,#e4e2da);border-radius:14px;background:var(--card,#fff);box-shadow:0 6px 20px rgba(11,27,58,.07);text-decoration:none;color:inherit;transition:border-color .18s ease,transform .18s ease}
+  .watch-live-banner:hover{border-color:#e23b3b;transform:translateY(-2px)}
+  .watch-live-banner__dot{flex:0 0 auto;width:.65rem;height:.65rem;border-radius:50%;background:#e23b3b;animation:watchlivepulse 1.8s infinite}
+  @keyframes watchlivepulse{0%{box-shadow:0 0 0 0 rgba(226,59,59,.55)}70%{box-shadow:0 0 0 .5rem rgba(226,59,59,0)}100%{box-shadow:0 0 0 0 rgba(226,59,59,0)}}
+  .watch-live-banner__txt{flex:1 1 auto;font-size:1rem}
+  .watch-live-banner__go{flex:0 0 auto;color:#e23b3b;font-weight:800;font-size:1.2rem}
 </style>
 <script>
   (function () {

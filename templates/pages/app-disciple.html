@@ -1,0 +1,148 @@
+<!-- What Is a Disciple? — a teaching tract that fully unpacks Church 13:8's
+     working definition of a disciple. Static teaching (warm, Foursquare,
+     Spirit-filled, divine pronouns lowercase per house style). NOT account-
+     gated — shareable in-app and via link, and indexable (cornerstone teaching).
+     The definition maps onto Follow/Become/Do · Move Up/In/Out:
+       intentionally pursues Jesus      -> Follow  (Move Up)
+       is being changed by Jesus        -> Become  (Move In)
+       actively engaged in his mission  -> Do      (Move Out)
+     with three qualifiers that are our DNA: a believer in Christ (said yes),
+     together with others (a DMC), by the power of the Holy Spirit (Spirit-filled).
+     Links out to /gospel/, /dmc/, /bells/, /spirit/, /mission/. -->
+<style>
+  :root{ --d-navy:#1B4C81; --d-navy2:#17406e; --d-gold:#D7B448; --d-gold-deep:#A8822A;
+    --d-ink:#0F2C4A; --d-cream:#fffdf8; --d-line:#e6ddcb; --d-muted:#6b6256;
+    --d-up:#8A5E14; --d-in:#2E7D6B; --d-out:#3C6AA8; }
+  .dp{max-width:700px;margin:0 auto;padding:1.1rem .9rem 2.6rem;color:var(--d-ink);font-family:var(--font-body)}
+  .dp *{box-sizing:border-box}
+  .dp__eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--d-navy)}
+  .dp h1{font-family:var(--font-heading);font-size:1.75rem;line-height:1.16;margin:.25rem 0 .55rem}
+  /* the definition, featured */
+  .ddef{background:linear-gradient(135deg,var(--d-navy2),var(--d-navy));color:#eaf1fa;border-radius:18px;
+    padding:1.2rem 1.25rem;margin:0 0 1.3rem;box-shadow:0 6px 22px rgba(15,44,74,.14)}
+  .ddef .sec-eyebrow{color:var(--d-gold)}
+  .ddef p{font-family:var(--font-heading);font-size:1.12rem;line-height:1.5;margin:.35rem 0 0;color:#fff}
+  .ddef p b{color:var(--d-gold);font-weight:700}
+  .dlede{color:var(--d-muted);font-size:.98rem;line-height:1.55;margin:0 0 1.3rem}
+  .dlede b{color:var(--d-ink)}
+  .scard{background:var(--d-cream);border:1px solid var(--d-line);border-radius:16px;padding:1.05rem 1.1rem;margin:0 0 .95rem;box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .scard h2{font-family:var(--font-heading);font-size:1.22rem;margin:.15rem 0 .4rem}
+  .scard p{font-size:.94rem;line-height:1.58;margin:0 0 .6rem}
+  .scard p:last-child{margin-bottom:0}
+  .sec-eyebrow{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--d-navy)}
+  .vref{color:var(--d-navy);font-style:italic;font-weight:600}
+  .muted{color:var(--d-muted)} .tiny{font-size:.82rem}
+  /* the three movements get a colored rail + tag */
+  .move{border-left:5px solid var(--mc,var(--d-navy))}
+  .move .mtag{display:inline-block;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;
+    color:#fff;background:var(--mc,var(--d-navy));border-radius:999px;padding:.12rem .55rem;margin-bottom:.35rem}
+  .move.up{--mc:var(--d-up)} .move.in{--mc:var(--d-in)} .move.out{--mc:var(--d-out)}
+  .move h2 em{font-style:normal;color:var(--mc)}
+  /* recap strip */
+  .drecap{border:1px dashed var(--d-gold);background:#fffaf0;border-radius:16px;padding:1rem 1.1rem;margin:.2rem 0 .95rem}
+  .drecap h2{font-family:var(--font-heading);font-size:1.12rem;margin:0 0 .5rem}
+  .drow{display:flex;gap:.6rem;align-items:baseline;padding:.3rem 0;border-top:1px solid var(--d-line);font-size:.9rem;line-height:1.45}
+  .drow:first-of-type{border-top:none}
+  .drow b{color:var(--d-ink)} .drow .k{flex:0 0 auto;font-weight:800;color:var(--d-navy);min-width:4.4rem}
+  /* next steps */
+  .dnext{background:var(--d-cream);border:1px solid var(--d-line);border-radius:16px;padding:1.05rem 1.1rem;margin:0 0 .95rem}
+  .dnext h2{font-family:var(--font-heading);font-size:1.22rem;margin:.1rem 0 .3rem}
+  .dstep{display:block;border:1px solid var(--d-line);border-radius:12px;padding:.7rem .85rem;margin:.55rem 0 0;
+    text-decoration:none;color:var(--d-ink);background:#fff;transition:border-color .15s,transform .1s}
+  .dstep:hover{border-color:var(--d-gold)} .dstep:active{transform:scale(.995)}
+  .dstep b{display:block;color:var(--d-navy);font-size:.98rem} .dstep span{font-size:.85rem;color:var(--d-muted)}
+  .dstep .arr{float:right;color:var(--d-gold-deep);font-weight:800}
+  .foot{text-align:center;color:var(--d-muted);font-size:.82rem;margin-top:1.5rem;line-height:1.5}
+  .foot .vref{display:block;margin-top:.2rem}
+</style>
+
+{{> app-topbar title="What is a disciple?"}}
+<div class="dp" id="dp">
+  <span class="dp__eyebrow">Following Jesus</span>
+  <h1>What is a disciple?</h1>
+
+  <div class="ddef">
+    <span class="sec-eyebrow">Our definition</span>
+    <p>A disciple is a <b>believer in Christ</b> who, <b>together with others</b> and <b>by the power of the Holy Spirit</b>, intentionally <b>pursues</b> Jesus, is being <b>changed</b> by Jesus, and is actively engaged in the <b>mission</b> of Jesus.</p>
+  </div>
+
+  <p class="dlede">It's a rich sentence, so let's take it slowly. Every part matters &mdash; and when you put them together, you get a picture of the kind of person Jesus is forming all of us to be.</p>
+
+  <!-- ===== Three things that are true of every disciple ===== -->
+  <div class="scard">
+    <span class="sec-eyebrow">Where it starts</span>
+    <h2>A believer in Christ</h2>
+    <p>Being a disciple doesn't start with cleaning up your life or knowing the most verses. It starts with Jesus. A disciple is someone who has put their trust in him &mdash; received him, been born again by his grace. <span class="vref">(John 1:12; John 3:3)</span></p>
+    <p>You don't become a disciple to earn his love; you follow him <i>because</i> you already have it. If you've never taken that first step, that's the place to begin &mdash; and we'd love to walk you through it.</p>
+  </div>
+
+  <div class="scard">
+    <span class="sec-eyebrow">Never alone</span>
+    <h2>Together with others</h2>
+    <p>No one follows Jesus by themselves. From the very first days, disciples were formed in community &mdash; they "devoted themselves to the apostles' teaching and to fellowship, to the breaking of bread and to prayer." <span class="vref">(Acts 2:42)</span></p>
+    <p>That's why we build <b>Disciple Making Communities</b> &mdash; small groups learning to follow Jesus together, where we're known, encouraged, and held accountable in love. You were made for this.</p>
+  </div>
+
+  <div class="scard">
+    <span class="sec-eyebrow">Not by willpower</span>
+    <h2>By the power of the Holy Spirit</h2>
+    <p>Here's the freeing part: you can't become like Jesus by trying harder. A disciple is carried along by the Spirit's power, not their own. Jesus told his followers, "you will receive power when the Holy Spirit comes on you." <span class="vref">(Acts 1:8)</span></p>
+    <p>This is why we're a <b>Spirit-filled</b> church. Jesus is the Baptizer with the Holy Spirit, and he longs to fill every one of us &mdash; to love, to change, and to live sent in a strength that isn't ours.</p>
+  </div>
+
+  <!-- ===== The three movements (the heart of the definition) ===== -->
+  <p class="dlede" style="margin:.4rem 0 .9rem"><b>Then the sentence names three movements</b> &mdash; one vision, carried by three rhythms. This is our whole life together: <b>Follow &middot; Become &middot; Do</b>.</p>
+
+  <div class="scard move up">
+    <span class="mtag">Move Up &middot; Follow</span>
+    <h2>Intentionally <em>pursues</em> Jesus</h2>
+    <p>A disciple leans in on purpose. Jesus' first words to his followers were simply, "Come, follow me." <span class="vref">(Matthew 4:19)</span> And he was honest about the cost: "whoever wants to be my disciple must deny themselves and take up their cross daily and follow me." <span class="vref">(Luke 9:23)</span></p>
+    <p>We <b>Move Up</b> to <b>follow</b> him &mdash; pursuing his presence in worship, prayer, and the Scriptures. We're not drifting toward Jesus; we're reaching for him.</p>
+  </div>
+
+  <div class="scard move in">
+    <span class="mtag">Move In &middot; Become</span>
+    <h2>Is being <em>changed</em> by Jesus</h2>
+    <p>You can't get close to Jesus and stay the same. "We all, who with unveiled faces contemplate the Lord's glory, are being transformed into his image with ever-increasing glory." <span class="vref">(2 Corinthians 3:18)</span> That's God's goal for you &mdash; to be "conformed to the image of his Son." <span class="vref">(Romans 8:29)</span></p>
+    <p>We <b>Move In</b> to <b>become</b> like him together &mdash; this is the slow, good work of a DMC. Not instant, not alone, but sure. He finishes what he starts.</p>
+  </div>
+
+  <div class="scard move out">
+    <span class="mtag">Move Out &middot; Do</span>
+    <h2>Is actively engaged in the <em>mission</em> of Jesus</h2>
+    <p>A disciple doesn't just receive &mdash; they're sent. Jesus said, "As the Father has sent me, I am sending you." <span class="vref">(John 20:21)</span> And his last words were a commission: "go and make disciples of all nations." <span class="vref">(Matthew 28:19)</span></p>
+    <p>We <b>Move Out</b> to <b>do</b> what he did &mdash; living sent in an ordinary week, blessing people, and pointing them to Jesus. We call it your <b>Daily Mission</b>. Mission isn't a trip you take; it's a life you live.</p>
+  </div>
+
+  <!-- ===== Multiplication ===== -->
+  <div class="scard">
+    <span class="sec-eyebrow">The goal</span>
+    <h2>A disciple makes disciples</h2>
+    <p>Here's the part we never want to miss: a disciple is not the finish line. Jesus didn't say "make converts" &mdash; he said "make <b>disciples</b>." And a disciple, by his design, helps others follow him too. "The things you have heard me say&hellip; entrust to reliable people who will also be qualified to teach others." <span class="vref">(2 Timothy 2:2)</span></p>
+    <p>That's the heartbeat of Church 13:8: by his grace, <b>disciples who make disciples</b> &mdash; multiplying the life of Jesus across Dothan and the Wiregrass, until it reaches people we'll never meet.</p>
+  </div>
+
+  <!-- ===== Recap ===== -->
+  <div class="drecap">
+    <h2>One sentence, three rhythms</h2>
+    <div class="drow"><span class="k">Follow</span><div>intentionally <b>pursues</b> Jesus &mdash; we <b>Move Up</b> in worship.</div></div>
+    <div class="drow"><span class="k">Become</span><div>is being <b>changed</b> by Jesus &mdash; we <b>Move In</b> in a DMC.</div></div>
+    <div class="drow"><span class="k">Do</span><div>engaged in his <b>mission</b> &mdash; we <b>Move Out</b> in Daily Mission.</div></div>
+    <p class="tiny muted" style="margin:.6rem 0 0">All of it: as a believer, together with others, by the power of the Spirit. The free Church 13:8 app carries these rhythms into your week.</p>
+  </div>
+
+  <!-- ===== Next step ===== -->
+  <div class="dnext">
+    <h2>Where are you today?</h2>
+    <p class="muted" style="margin:.1rem 0 .3rem;font-size:.92rem">Wherever you are, there's a next step &mdash; and you don't take it alone.</p>
+    <a class="dstep" href="/gospel/"><span class="arr">&rarr;</span><b>I haven't yet trusted Jesus</b><span>Start here &mdash; walk through the Good News and say yes to him.</span></a>
+    <a class="dstep" href="/baptism/"><span class="arr">&rarr;</span><b>I'm ready to be baptized</b><span>Follow Jesus into the water &mdash; your first public step of obedience.</span></a>
+    <a class="dstep" href="/dmc/"><span class="arr">&rarr;</span><b>I'm following, but on my own</b><span>Join a Disciple Making Community &mdash; follow Jesus together.</span></a>
+    <a class="dstep" href="/bells/"><span class="arr">&rarr;</span><b>I want to live sent this week</b><span>Open your Daily Mission &mdash; the five everyday habits of a sent life.</span></a>
+    <a class="dstep" href="/spirit/"><span class="arr">&rarr;</span><b>I want more of the Spirit's power</b><span>Be filled with the Holy Spirit &mdash; it's for every believer who asks.</span></a>
+    <a class="dstep" href="sms:+13342161587?&body=Hi%20Pastor%20Brian!%20I'd%20love%20to%20talk%20about%20following%20Jesus."><span class="arr">&rarr;</span><b>I'd like to talk with someone</b><span>Text Pastor Brian &mdash; a real person, glad to help.</span></a>
+  </div>
+
+  <p class="foot">To his first followers, Jesus said:
+    <span class="vref">"If you hold to my teaching, you are really my disciples." (John 8:31)</span></p>
+</div>

@@ -1,16 +1,6 @@
 <section class="hero" id="main">
   <img class="hero__bg" data-parallax src="/images/wide-1.webp" alt="" aria-hidden="true" fetchpriority="high">
   <div class="hero__overlay"></div>
-  <div class="hero__sun"></div>
-  <svg class="hero__rays" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-    <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-      <line x1="50" y1="50" x2="50" y2="6"/><line x1="50" y1="50" x2="72" y2="12"/><line x1="50" y1="50" x2="88" y2="28"/>
-      <line x1="50" y1="50" x2="94" y2="50"/><line x1="50" y1="50" x2="88" y2="72"/><line x1="50" y1="50" x2="72" y2="88"/>
-      <line x1="50" y1="50" x2="50" y2="94"/><line x1="50" y1="50" x2="28" y2="88"/><line x1="50" y1="50" x2="12" y2="72"/>
-      <line x1="50" y1="50" x2="6" y2="50"/><line x1="50" y1="50" x2="12" y2="28"/><line x1="50" y1="50" x2="28" y2="12"/>
-    </g>
-  </svg>
-  <div class="ember-field" aria-hidden="true"></div>
   <div class="container">
     <div class="hero__inner">
       <span class="eyebrow">{{cro.beliefs.eyebrow}}</span>
@@ -71,6 +61,12 @@
         <p>We believe the Bible is God's true and living Word, our final authority for faith and life, breathed out by the Spirit and profitable for every good work.</p>
       </div>
     </div>
+
+    <a class="reveal" href="/disciple/" style="display:block;text-decoration:none;max-width:780px;margin:2.2rem auto 0;background:linear-gradient(135deg,#17406e,#1B4C81);color:#eaf1fa;border-radius:18px;padding:1.6rem 1.5rem;box-shadow:0 10px 30px rgba(15,44,74,.18)">
+      <span class="eyebrow" style="color:#D7B448">What is a disciple?</span>
+      <p style="font-family:var(--font-heading,Georgia,serif);color:#fff;font-size:1.22rem;line-height:1.5;margin:.5rem 0 .7rem">A believer in Christ who, together with others and by the power of the Holy Spirit, intentionally <strong style="color:#D7B448">pursues</strong> Jesus, is being <strong style="color:#D7B448">changed</strong> by Jesus, and is actively engaged in the <strong style="color:#D7B448">mission</strong> of Jesus.</p>
+      <span style="font-weight:800;color:#D7B448;font-size:.92rem">Read the full teaching &rarr;</span>
+    </a>
   </div>
 </section>
 
@@ -285,7 +281,7 @@
     <div class="grid grid--2" style="margin-top:2.6rem">
       {{#each leadership}}
       <div class="card reveal">
-        <img src="{{this.image}}" alt="Portrait of {{this.name}}, {{this.role}} at Arise Dothan" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;object-position:{{this.image_position}};border-radius:14px;margin-bottom:1rem">
+        <img src="{{this.image}}" alt="Portrait of {{this.name}}, {{this.role}} at Church 13:8" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;object-position:{{this.image_position}};border-radius:14px;margin-bottom:1rem">
         <h3>{{this.name}}</h3>
         <p style="color:var(--gold);font-weight:600;margin-bottom:.55rem">{{this.role}}</p>
         <p>{{this.bio}}</p>
@@ -303,9 +299,10 @@
   <div class="container stack text-center">
     <span class="eyebrow mx-auto reveal">Come and see</span>
     <h2 class="reveal">Questions? Let's <span class="tg">talk</span>.</h2>
-    <p class="lede mx-auto maxw-680 reveal">Whatever you believe right now, there's a place for you at Arise. Come ask your questions in person, or reach out directly.</p>
+    <p class="lede mx-auto maxw-680 reveal">Whatever you believe right now, there's a place for you at Church 13:8. Come ask your questions in person, or reach out directly.</p>
     <div class="btn-row reveal" style="justify-content:center;margin-top:.6rem">
       <a class="btn btn--gold btn--lg" href="/connect/">Text Pastor Brian</a>
+      <a class="btn btn--on-dark btn--lg" href="/gospel/">Explore the Gospel Story</a>
       <a class="btn btn--on-dark btn--lg" href="/gatherings/">See our gatherings</a>
     </div>
   </div>

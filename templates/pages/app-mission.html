@@ -1,0 +1,508 @@
+<!-- Mission & Discipleship hub ("one house") ----------------------------------
+     The disciple's home: your pathway (Far off -> Multiplying), your "My One"
+     oikos list (the few you're praying toward Jesus), the two rooms (Daily
+     Mission + DMC), and — for leaders — the new-believer handoff queue so a real
+     person reaches out within a day. Backed by the church138-bells Worker
+     (shared account). Divine pronouns lowercase per house style. ---------------->
+<style>
+  :root{ --x-navy:#1B4C81; --x-navy2:#17406e; --x-gold:#D7B448; --x-ink:#0F2C4A;
+    --x-parch:#fdf6ee; --x-cream:#fffdf8; --x-line:#e6ddcb; --x-muted:#6b6256;
+    --x-praying:#6b6256; --x-talking:#2E6FB0; --x-open:#CD7F2F; --x-yes:#3C9A5F; }
+  .xh{max-width:680px;margin:0 auto;padding:1.1rem .9rem 2.2rem;color:var(--x-ink);
+    font-family:var(--font-body)}
+  .xh *{box-sizing:border-box}
+  .xh__eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--x-navy)}
+  .xh h1{font-family:var(--font-heading);font-size:1.6rem;line-height:1.2;margin:.25rem 0 .3rem}
+  .xh__lede{color:var(--x-muted);font-size:.95rem;line-height:1.5;margin:0 0 1.1rem}
+  .xh__lede b{color:var(--x-ink)}
+  .xh__id{color:var(--gold-deep,#7A5C12);font-weight:600;font-size:.85rem;margin:-.5rem 0 1.1rem}
+  .xdef{display:block;text-decoration:none;background:var(--x-cream);border:1px solid var(--x-line);border-left:5px solid var(--x-gold);
+    border-radius:14px;padding:.9rem 1rem;margin:0 0 1.1rem;box-shadow:0 2px 10px rgba(15,44,74,.05);transition:border-color .15s}
+  .xdef:hover{border-color:var(--x-gold)}
+  .xdef .sec-eyebrow{color:var(--x-navy)}
+  .xdef p{font-family:var(--font-heading);color:var(--x-ink);font-size:1rem;line-height:1.5;margin:.3rem 0 .4rem}
+  .xdef p b{color:var(--x-navy)}
+  .xdef .more{font-size:.84rem;font-weight:800;color:var(--gold-deep,#7A5C12)}
+  .card{background:var(--x-cream);border:1px solid var(--x-line);border-radius:16px;padding:1rem 1.05rem;margin:0 0 .9rem;box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .card h2{font-family:var(--font-heading);font-size:1.18rem;margin:.1rem 0 .2rem}
+  .sec-eyebrow{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--x-navy)}
+  .muted{color:var(--x-muted)} .tiny{font-size:.78rem} .center{text-align:center}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:999px;font-weight:800;font-size:.92rem;padding:.7rem 1.1rem;cursor:pointer;text-decoration:none;line-height:1;-webkit-tap-highlight-color:transparent}
+  .btn--gold{background:var(--x-gold);color:#3a2d00} .btn--navy{background:var(--x-navy);color:#fff}
+  .btn--ghost{background:#fff;color:var(--x-navy);border:1.5px solid var(--x-navy)}
+  .btn--sm{padding:.5rem .8rem;font-size:.84rem} .btn--block{display:flex;width:100%}
+  .brow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0 0}
+
+  /* pathway */
+  /* the journey — all eight at once, a wrapped grid of markers (no numbers, no
+     single straight track), so it reads as a life, not a ranked ladder */
+  .jgrid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.2rem 0}
+  .jnode{display:flex;align-items:center;gap:.5rem;border:1px solid var(--x-line);border-radius:12px;padding:.5rem .55rem;background:#fff;min-width:0}
+  .jnode.done{background:#fbf7ea;border-color:var(--x-gold)}
+  .jnode.cur{border-color:var(--x-navy);box-shadow:0 0 0 2px rgba(27,76,129,.22)}
+  .jdot{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--x-line);background:#fff;display:grid;place-items:center;font-size:.72rem;color:var(--x-muted)}
+  .jnode.done .jdot{background:var(--x-gold);border-color:var(--x-gold);color:#3a2d00}
+  .jnode.cur.done .jdot{background:var(--x-navy);border-color:var(--x-navy);color:#fff}
+  .jnode.tap{cursor:pointer} .jnode.tap .jdot{border-style:dashed} .jnode.tap.done .jdot{border-style:solid}
+  .jlabel{font-size:.78rem;font-weight:700;color:var(--x-muted);line-height:1.12}
+  .jnode.done .jlabel,.jnode.cur .jlabel{color:var(--x-ink)}
+  .nextstep{background:#f3f7fc;border:1px solid #cfe0f2;border-radius:12px;padding:.8rem .85rem;margin:.7rem 0 0}
+  .nextstep .nl{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--x-navy)}
+  .nextstep h3{font-family:var(--font-heading);font-size:1.05rem;margin:.2rem 0 .15rem}
+  .nextstep p{font-size:.88rem;margin:0 0 .2rem;line-height:1.45}
+  .ls-line{display:flex;align-items:center;gap:.5rem;margin:.75rem 0 0;padding-top:.7rem;border-top:1px solid var(--x-line);text-decoration:none;color:var(--x-ink);font-size:.86rem}
+  .ls-line .ic{color:var(--x-out);display:grid;place-items:center}
+  .ls-line .ic svg{width:16px;height:16px;display:block}
+  .ls-line b{color:var(--x-ink)}
+  .ls-line .go{margin-left:auto;color:var(--x-muted);font-weight:800}
+  /* "Explore more" list — same card treatment as the home Explore section:
+     icon + bold name on its own line + a plain gloss below, in a cream card. */
+  .mexpl{list-style:none;padding:0;margin:.9rem 0 0;display:flex;flex-direction:column;gap:.5rem}
+  /* Breathing room above the pastor/leader management block (only when it has cards). */
+  #dyn-admin:not(:empty){margin-top:1.6rem}
+  .mexpl__lnk{display:flex;align-items:flex-start;gap:.7rem;text-decoration:none;color:inherit;
+    background:var(--x-cream);border:1px solid var(--x-line);border-radius:12px;padding:.75rem .85rem;transition:border-color .15s}
+  .mexpl__lnk:hover{border-color:var(--x-gold)}
+  .mexpl__ic{flex:0 0 auto;display:grid;place-items:center;width:1.7rem}
+  .mexpl__ic svg{width:22px;height:22px;display:block}
+  .mexpl__tx{display:block;min-width:0}
+  .mexpl__lnk strong{display:block;color:var(--x-navy);font-size:1rem;line-height:1.25}
+  .mexpl__lnk .d{display:block;color:var(--x-muted);font-size:.86rem;line-height:1.45;margin-top:.1rem}
+
+  /* My One */
+  .onep{display:flex;align-items:center;gap:.6rem;padding:.55rem 0;border-bottom:1px solid var(--x-line)}
+  .onep:last-child{border-bottom:none}
+  .onep .nm{flex:1 1 auto;min-width:0}
+  .onep .nm b{display:block;font-size:.98rem}
+  .onep .nm .mt{font-size:.74rem;color:var(--x-muted);margin-left:.45rem}
+  .stagechip{display:inline-block;font-size:.6rem;letter-spacing:.04em;text-transform:uppercase;font-weight:800;border-radius:999px;padding:.12rem .45rem;color:#fff}
+  .stagechip.praying{background:var(--x-praying)} .stagechip.talking{background:var(--x-talking)}
+  .stagechip.open{background:var(--x-open)} .stagechip.said_yes{background:var(--x-yes)}
+  .prayb{background:var(--x-gold);color:#3a2d00;border:none;border-radius:999px;font-weight:800;font-size:.78rem;padding:.4rem .7rem;cursor:pointer;flex:0 0 auto}
+  .prayb.done{background:#e9e2d2;color:var(--x-muted)}
+  .xmini{background:none;border:none;color:var(--x-muted);font-size:1.1rem;cursor:pointer;padding:.1rem .3rem;flex:0 0 auto}
+  input.xi,textarea.xi,select.xi{width:100%;border:1.5px solid var(--x-line);border-radius:10px;padding:.6rem .7rem;font-size:1rem;font-family:inherit;background:#fff;color:var(--x-ink)}
+  .nudge{background:#fcf6e6;border:1px solid #ecd999;border-radius:12px;padding:.7rem .8rem;margin:0 0 .7rem;font-size:.88rem;display:flex;align-items:center;gap:.6rem}
+  .nudge .t{flex:1 1 auto}
+  .celebrate{background:#f1faf3;border:1px solid #bfe0c8;border-radius:12px;padding:.6rem .7rem;margin:.1rem 0 .55rem;display:flex;gap:.55rem;align-items:flex-start}
+  .celebrate .cj{font-size:1.2rem;line-height:1.2}
+  .celebrate .ct{flex:1 1 auto;font-size:.86rem;line-height:1.45;color:var(--x-ink)}
+  .celebrate .crow{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.45rem;align-items:center}
+
+  /* rooms */
+  .room{display:block;text-decoration:none;color:inherit;border:1px solid var(--x-line);border-radius:16px;padding:1rem 1.05rem;margin:0 0 .85rem;background:var(--x-cream)}
+  .room--navy{background:linear-gradient(135deg,var(--x-navy2),var(--x-navy));color:#eaf1fa;border-color:var(--x-navy2)}
+  .room__tag{display:inline-block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--x-navy);background:#eef2f8;border-radius:999px;padding:.2rem .55rem}
+  .room--navy .room__tag{color:#0e1726;background:rgba(215,180,72,.92)}
+  .room h2{font-family:var(--font-heading);font-size:1.15rem;margin:.5rem 0 .25rem} .room--navy h2{color:#fff}
+  .room p{margin:.15rem 0;font-size:.9rem;line-height:1.45} .room--navy p{color:#dbe6f4}
+  .room__go{display:inline-block;margin-top:.55rem;font-weight:800;font-size:.9rem;color:var(--x-navy)} .room--navy .room__go{color:var(--x-gold)}
+  /* corner "ⓘ" gloss overlaid on a room card (sibling of the card link, so it
+     stays valid HTML and its tap never triggers the card's navigation) */
+  .roomwrap{position:relative}
+  .roomwrap .gloss{position:absolute;top:.8rem;right:.85rem;margin:0;width:1.3em;height:1.3em;z-index:2}
+
+  /* handoff */
+  .hoff{border:1px solid var(--x-line);border-radius:12px;padding:.7rem .8rem;margin:.5rem 0;background:#fff}
+  .hoff.newone{border-color:var(--x-yes);background:#f1faf3}
+  .hoff .hn{font-weight:800;font-size:1rem} .hoff .hc{font-size:.84rem;margin:.2rem 0}
+  .hoff .hc a{color:var(--x-navy);font-weight:700;text-decoration:none}
+  .hstatus{font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--x-muted)}
+
+  .derr{color:#b3261e;font-size:.85rem;margin:.4rem 0 0;min-height:1em}
+  .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--x-line);border-top-color:var(--x-navy);border-radius:50%;animation:xspin .8s linear infinite;vertical-align:middle}
+  @keyframes xspin{to{transform:rotate(360deg)}}
+  .foot{text-align:center;color:var(--x-muted);font-size:.8rem;margin-top:1.3rem}
+</style>
+
+<div class="xh" id="xh" data-api="{{integrations.dmc_endpoint}}">
+  <span class="xh__eyebrow">Mission &amp; Discipleship</span>
+  <h1>Follow, Become, Do</h1>
+  <p class="xh__lede" style="margin:.1rem 0 .6rem"><b>Grow</b> is your home base for following Jesus with us &mdash; your next step, plus the three everyday rhythms below.</p>
+  <p class="xh__lede">One vision, three rhythms<button class="gloss" data-gloss="kingdom-rhythms" type="button"></button>. We <b>Move Up</b> to follow Jesus in worship, <b>Move In</b> to become like him together, and <b>Move Out</b> to do what he did &mdash; right here in Dothan and the Wiregrass.</p>
+  <p class="xh__id">A Spirit-filled, Scripture-centered Foursquare church in Dothan &amp; the Wiregrass.</p>
+
+  <a class="xdef" href="/disciple/">
+    <span class="sec-eyebrow">What is a disciple?</span>
+    <p>A <b>believer in Christ</b> who, <b>together with others</b> and <b>by the power of the Holy Spirit</b>, intentionally <b>pursues</b> Jesus, is being <b>changed</b> by Jesus, and is actively engaged in the <b>mission</b> of Jesus.</p>
+    <span class="more">Unpack the definition &rarr;</span>
+  </a>
+
+  <div id="dyn"></div>
+
+  <!-- Abide — the daily root the three rhythms grow from (John 15:5). Styled like
+       the disciple-definition card (gold left-border = foundation), not as a
+       fourth "move," and placed just above the three rooms it feeds. -->
+  <div class="roomwrap">
+  <a class="room" href="/rhythms/" style="border:1px solid var(--x-line);border-left:5px solid var(--x-gold)">
+    <span class="room__tag">Abide &middot; With Jesus &middot; Daily</span>
+    <h2>Stay close to Jesus</h2>
+    <p>Before we move anywhere, we abide. A few unhurried minutes a day &mdash; morning, midday &amp; evening, a short passage to pray, and a weekly Sabbath. Everything below grows from here.</p>
+    <span class="room__go">Open Abide &rarr;</span>
+  </a>
+  <button class="gloss" data-gloss="abide" type="button"></button>
+  </div>
+
+  <!-- Move Up · Follow — worship (the rhythm we're building toward now). Placed
+       right below Abide so the first room the hub shows is worshipping together. -->
+  <div class="roomwrap">
+  <a class="room" href="/gatherings/" style="border:1.5px solid #D7B448">
+    <span class="room__tag">Move Up &middot; Follow &middot; Worship</span>
+    <h2>Worship together</h2>
+    <p>This is the rhythm we&rsquo;re building toward right now. We gather to worship every so often in this season, until we can do it regularly. Watch for the next one.</p>
+    <span class="room__go">See what&rsquo;s coming &rarr;</span>
+  </a>
+  <button class="gloss" data-gloss="move-up" type="button"></button>
+  </div>
+
+  <!-- Signed-out account invite — below Abide + Worship so the hub teaches the
+       vision and the foundation before asking for an account, right above the
+       My DMC room. For signed-in members this stays empty; their "My One" list
+       fills #dyn above instead. -->
+  <div id="dyn-cta"></div>
+
+  <!-- Move In · Become — DMC (weekly) -->
+  <div class="roomwrap">
+  <a class="room room--navy" href="/dmc/">
+    <span class="room__tag">Move In &middot; Become &middot; Weekly</span>
+    <h2>My DMC</h2>
+    <p>A few people becoming like Jesus together through <strong>Discovery Bible Study</strong>.</p>
+    <span class="room__go">Open my DMC &rarr;</span>
+  </a>
+  <button class="gloss" data-gloss="dmc" type="button"></button>
+  </div>
+  <!-- Move Out · Do — Daily Mission (everyday) + serving together (monthly) -->
+  <div class="roomwrap">
+  <a class="room" href="/bells/">
+    <span class="room__tag">Move Out &middot; Do &middot; Everyday</span>
+    <h2>My Daily Mission</h2>
+    <p>Live sent in your own corner of the Wiregrass and journal it &mdash; <strong>Bless, Eat, Listen, Learn, Sent</strong>. And we serve the city together, like Love in Action on 2nd Saturdays.</p>
+    <span class="room__go">Open Daily Mission &rarr;</span>
+  </a>
+  <button class="gloss" data-gloss="daily-mission" type="button"></button>
+  </div>
+
+  <ul class="mexpl">
+    <li><a class="mexpl__lnk" href="/gospel/"><span class="mexpl__ic" style="color:var(--x-navy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span class="mexpl__tx"><strong>Gospel Story</strong><span class="d">the big story of Jesus &mdash; explore it, or walk a friend through it</span></span></a></li>
+    <li><a class="mexpl__lnk" href="/baptism/"><span class="mexpl__ic" style="color:var(--x-talking)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7S6 9.3 6 13.5a6 6 0 0 0 12 0C18 9.3 12 2.7 12 2.7Z"/></svg></span><span class="mexpl__tx"><strong>Baptism</strong><span class="d">follow him into the water &mdash; what it is &amp; how to take the step</span></span></a></li>
+    <li><a class="mexpl__lnk" href="/spirit/"><span class="mexpl__ic" style="color:var(--x-open)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s5 4 5 9a5 5 0 0 1-10 0c0-1.7.7-3.2 1.5-4.3C9 8 9.5 9 10.5 9.4 10 7.5 11 4 12 2Z"/></svg></span><span class="mexpl__tx"><strong>Filled with the Spirit</strong><span class="d">the baptism in the Holy Spirit &mdash; power for every believer</span></span></a></li>
+    <li><a class="mexpl__lnk" href="/app-orientation/"><span class="mexpl__ic" style="color:var(--x-navy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 7 9 4 15 7 21 4 21 17 15 20 9 17 3 20 3 7"/><path d="M9 4v13"/><path d="M15 7v13"/></svg></span><span class="mexpl__tx"><strong>Orientation</strong><span class="d">get to know Church 13:8 &mdash; our heart, rhythms &amp; how we grow</span></span></a></li>
+    <li><a class="mexpl__lnk" href="/equip/"><span class="mexpl__ic" style="color:var(--x-gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6a2 2 0 1 0 3 3l6-6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.3-.6-.6-2.3Z"/></svg></span><span class="mexpl__tx"><strong>Equip</strong><span class="d">learn to hand it on &mdash; 5 short trainings</span></span></a></li>
+    <li><a class="mexpl__lnk" href="/family/"><span class="mexpl__ic" style="color:var(--x-yes)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M12 21v-5a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2"/><path d="M9 13.5a1.5 1.5 0 1 0 0-.01"/></svg></span><span class="mexpl__tx"><strong>Family</strong><span class="d">disciple your home &mdash; the Family Table &amp; Kids&rsquo; B.E.L.L.S.</span></span></a></li>
+  </ul>
+
+  <!-- Pastor / leader management cards — the handoff/baptism/Spirit/DMC queues and
+       the private Plan Keeper + Sermon Desk. Rendered here (below Family) so the
+       disciple-facing flow above stays clean. Gated to leader/pastor, so regular
+       members never see this block at all; it stays empty for them. -->
+  <div id="dyn-admin"></div>
+
+  <p class="foot">Follow &middot; Become &middot; Do &mdash; in the power of his Spirit.</p>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('xh'); if(!root) return;
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  function api(path,opts){ opts=opts||{}; var h=opts.headers||{}; if(TOKEN) h['X-Bells-Token']=TOKEN; if(opts.body&&typeof opts.body!=='string'){ h['Content-Type']='application/json'; opts.body=JSON.stringify(opts.body); } opts.headers=h; return fetch(API+path,opts).then(function(r){return r.json();}).catch(function(){return {ok:false,error:'Network trouble.'};}); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function $(id){ return document.getElementById(id); }
+  function toast(m,t){ if(window.c138toast) window.c138toast(m,t); }
+  // Calendar-day diff by local midnight: 0 = same day (today), 1 = yesterday, etc.
+  // The "prayed today" check clears at midnight, not 24h after the tap.
+  function days(ms){ if(!ms) return null; var a=new Date(ms); a.setHours(0,0,0,0); var b=new Date(); b.setHours(0,0,0,0); return Math.round((b-a)/86400000); }
+  function oikosTold(id){ try{ return !!(JSON.parse(localStorage.getItem('c138_oikos_told')||'{}')||{})[id]; }catch(e){ return false; } }
+  function markOikosTold(id){ try{ var s=JSON.parse(localStorage.getItem('c138_oikos_told')||'{}')||{}; s[id]=1; localStorage.setItem('c138_oikos_told',JSON.stringify(s)); }catch(e){} }
+
+  var STAGE_LABEL={praying:'Praying',talking:'Talking',open:'Open',said_yes:'Said yes'};
+  var STAGE_LABEL_ES={praying:'Orando',talking:'Hablando',open:'Abierto',said_yes:'Dijo que sí'};
+  function _mi18n(){ return (window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es'); }
+  function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+  // Pathway "next step" copy lives in base.html (window.C138_PATHWAY_NEXT) so the
+  // app home and this hub always show the same wording.
+  var NEXT=window.C138_PATHWAY_NEXT||{};
+
+  function boot(){
+    if(!TOKEN){
+      // Returning members (an account has existed on this device) get a "sign in"
+      // invite, not "create an account". Read the saved language directly (the
+      // i18n engine may not have loaded yet this early). Renders below Abide.
+      var known=false; try{ known=(localStorage.getItem('c138_has_account')==='1'); }catch(e){}
+      var es=false; try{ es=(localStorage.getItem('c138_lang')==='es'); }catch(e){}
+      var cta=$('dyn-cta'); if(!cta) return;
+      cta.innerHTML = known
+        ? '<div class="card center"><p style="margin:.2rem 0 .5rem"><b>'+(es?'Bienvenido de nuevo.':'Welcome back.')+'</b> '+(es?'Inicia sesión para retomar donde lo dejaste — tus oraciones, tu grupo y tus próximos pasos te están esperando.':'Sign in to pick up where you left off &mdash; your prayers, your group, and your next steps are waiting for you.')+'</p><a class="btn btn--navy btn--sm" href="/dmc/?next=/mission/">'+(es?'Inicia sesión':'Sign in')+' &rarr;</a></div>'
+        : '<div class="card center"><p style="margin:.2rem 0 .5rem">'+(es?'¿Nuevo aquí? Crea tu cuenta gratis para guardar tu lugar, unirte a un grupo pequeño y llevar contigo tus oraciones y tus próximos pasos — ':'New here? Create your free account to save your place, join a small group, and keep your prayers and next steps with you &mdash; ')+'<b>'+(es?'un solo acceso para toda la app':'one login for the whole app')+'</b>.</p><a class="btn btn--navy btn--sm" href="/dmc/?next=/mission/">'+(es?'Inicia sesión o crea una cuenta':'Sign in or create an account')+'</a></div>';
+      return;
+    }
+    $('dyn').innerHTML='<div class="card center"><span class="spin"></span></div>';
+    Promise.all([api('/journey/mine'),api('/oikos/mine'),api('/dmc/bells-week')]).then(function(res){
+      var j=res[0], o=res[1], bw=res[2];
+      // Only sign out when the server EXPLICITLY says the session is gone — never
+      // on a network blip (that would drop a good token and log the person out).
+      if(j.signed_in===false){ TOKEN=''; try{localStorage.removeItem('c138_bells_token');}catch(e){} boot(); return; }
+      if(!j.ok){ $('dyn').innerHTML='<div class="card center"><p class="muted" style="margin:.2rem 0 .6rem">'+_L('Couldn’t reach the server just now — your sign-in is safe.','No se pudo conectar con el servidor ahora mismo — tu sesión está a salvo.')+'</p><button class="btn btn--navy btn--sm" id="x-retry">'+_L('Try again','Intenta de nuevo')+'</button></div>'; var rt=$('x-retry'); if(rt) rt.onclick=boot; return; }
+      ME=j; ME.bellsWeek=(bw&&bw.habits)||{}; OIKOS=(o&&o.people)||[];
+      render();
+      if(j.leader){ loadLeaderQueues(); }
+      if(j.is_pastor){ loadDesk(); }
+    });
+  }
+  var ME=null, OIKOS=[];
+
+  // Pastor access can be shared with other people; the lead pastor can't. So this
+  // checks is_lead, not is_pastor. It's only a link: Sermon Desk has its own sign-in
+  // (Cloudflare Access, one email), so it stays shut even to someone with the address.
+  function deskCard(){
+    if(!ME||!ME.is_lead) return '';
+    return '<a class="card" href="https://sermon-desk.church138-chat.workers.dev/" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,var(--x-navy2),var(--x-navy));border-color:var(--x-navy2)"><span class="sec-eyebrow" style="color:var(--x-gold)">Only you &middot; private</span><h2 style="font-family:var(--font-heading,Georgia,serif);font-size:1.15rem;margin:.1rem 0 .1rem;color:#fff">Sermon Desk &rarr;</h2><p style="margin:0;color:#dbe6f4;font-size:.9rem">Your sermons, illustrations, and preaching calendar. It has its own sign-in.</p></a>';
+  }
+  function loadDesk(){
+    var mine=ME;
+    api('/me').then(function(r){
+      if(ME!==mine||!r||!r.profile||!r.profile.is_lead) return;
+      ME.is_lead=true; var slot=$('desk-slot'); if(slot) slot.innerHTML=deskCard();
+    }).catch(function(){});
+  }
+
+  function render(){
+    // Disciple-facing flow stays at the top: the pathway + "My One".
+    var html='';
+    html+=renderPath();
+    html+=renderOne();
+    $('dyn').innerHTML=html;
+
+    // Pastor / leader management cards render in their own slot below Family
+    // (see #dyn-admin in the markup) so they don't interrupt the flow above.
+    // Everything here is gated to leader/pastor; regular members get an empty slot.
+    var adm='';
+    var _ESm=(window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es');
+    var _eb={
+      hoff:_ESm?'Acércate &middot; Nuevos creyentes':'Reach out &middot; New believers',
+      bap:_ESm?'Bautismos &middot; Listos para seguirlo':'Baptisms &middot; Ready to follow him',
+      spq:_ESm?'Ora &middot; Para ser llenos del Espíritu':'Pray &middot; To be filled with the Spirit',
+      dreq:_ESm?'DMC &middot; Quieren unirse, servir y empezar':'DMC &middot; Wanting to join, serve &amp; start'
+    };
+    // leader handoff placeholder
+    if(ME.leader) adm+='<div class="card" id="hoff-card"><span class="sec-eyebrow">'+_eb.hoff+'</span><div id="hoff-list"><div class="center" style="padding:.6rem"><span class="spin"></span></div></div></div>';
+    // leader baptism queue placeholder
+    if(ME.leader) adm+='<div class="card" id="bap-card"><span class="sec-eyebrow">'+_eb.bap+'</span><div id="bap-list"><div class="center" style="padding:.6rem"><span class="spin"></span></div></div></div>';
+    // leader "be filled with the Spirit" prayer queue placeholder
+    if(ME.leader) adm+='<div class="card" id="spq-card"><span class="sec-eyebrow">'+_eb.spq+'</span><div id="spq-list"><div class="center" style="padding:.6rem"><span class="spin"></span></div></div></div>';
+    // leader DMC requests queue placeholder (ask to join / serve / start)
+    if(ME.leader) adm+='<div class="card" id="dreq-card"><span class="sec-eyebrow">'+_eb.dreq+'</span><div id="dreq-list"><div class="center" style="padding:.6rem"><span class="spin"></span></div></div></div>';
+    // pastor-only: the private Plan Keeper (planting dashboard)
+    if(ME.is_pastor) adm+='<a class="card" href="/keeper/" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,var(--x-navy2),var(--x-navy));border-color:var(--x-navy2)"><span class="sec-eyebrow" style="color:var(--x-gold)">Pastor &middot; private</span><h2 style="font-family:var(--font-heading,Georgia,serif);font-size:1.15rem;margin:.1rem 0 .1rem;color:#fff">Plan Keeper &rarr;</h2><p style="margin:0;color:#dbe6f4;font-size:.9rem">Your planting dashboard — the 100 names, one-tap conversation logging, your prayer rotation, and the Sunday review.</p></a>';
+    // lead pastor only: the way to Pastor Brian's private Sermon Desk
+    if(ME.is_pastor) adm+='<div id="desk-slot">'+deskCard()+'</div>';
+    var admEl=$('dyn-admin'); if(admEl) admEl.innerHTML=adm;
+    wire();
+  }
+
+  function renderPath(){
+    var st=ME.journey.stages, cur=ME.journey.current, next=ME.journey.next;
+    // All eight shown at once in a compact grid — no numbers, no single straight
+    // track — so it reads as a life being lived, not a ranked ladder to climb.
+    // Journey labels + checklist row come from the server in English; these
+    // nodes are leaf-composites (dot + label in one element) the DOM translator
+    // can't reach, so translate them here when Spanish is active.
+    var _ES=(window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es');
+    var JLAB={'Exploring':'Explorando','In a DMC':'En un DMC','Said yes to Jesus':'Dijo que sí a Jesús','Baptized':'Bautizado','Filled with the Spirit':'Lleno del Espíritu','Oriented':'Orientado','Serving your part':'Sirviendo en tu parte','Multiplying':'Multiplicándose'};
+    var _tapTitle=_ES?'Toca para marcar o desmarcar':'Tap to check or uncheck';
+    var steps='';
+    for(var i=0;i<st.length;i++){
+      var cls='jnode'+(st[i].done?' done':'')+(i===cur?' cur':'')+(st[i].milestone?' tap':'');
+      var attr=st[i].milestone?(' data-ms="'+st[i].key+'" data-on="'+(st[i].done?1:0)+'" title="'+_tapTitle+'"'):'';
+      var mark=st[i].done?'✓':(st[i].milestone?'○':'·');
+      var _lab=st[i].label; if(_ES&&JLAB[_lab])_lab=JLAB[_lab];
+      steps+='<div class="'+cls+'"'+attr+'><span class="jdot">'+mark+'</span><span class="jlabel">'+esc(_lab)+'</span></div>';
+    }
+    var ns='';
+    var _nl=_ES?'Tu siguiente paso':'Your next step';
+    if(next && NEXT[next.key]){ var n=NEXT[next.key];
+      ns='<div class="nextstep"><div class="nl">'+_nl+'</div><h3>'+esc(_ES&&n.t_es?n.t_es:n.t)+'</h3><p>'+esc(_ES&&n.p_es?n.p_es:n.p)+'</p><div class="brow">'+
+        (n.link?'<a class="btn btn--navy btn--sm" href="'+n.link+'">'+esc(_ES&&n.linkt_es?n.linkt_es:n.linkt)+' &rarr;</a>':'')+
+        (n.mark?'<button class="btn btn--ghost btn--sm" data-mark="'+next.key+'">'+esc(_ES&&n.mark_es?n.mark_es:n.mark)+'</button>':'')+'</div></div>';
+    } else {
+      ns='<div class="nextstep"><div class="nl">'+_nl+'</div><h3>'+(_ES?'Te estás multiplicando &mdash; ¡sigue adelante!':'You’re multiplying &mdash; keep going!')+'</h3><p>'+(_ES?'Discípulos que hacen discípulos. Gracias por tu sí.':'Disciples who make disciples. Thank you for saying yes.')+'</p></div>';
+    }
+    var h=ME.bellsWeek||{}; var lsTotal=(h.bless||0)+(h.eat||0)+(h.listen||0)+(h.learn||0)+(h.sent||0);
+    var lsText = lsTotal>0 ? ('<b>'+lsTotal+'</b> '+(_ES?('momento'+(lsTotal===1?'':'s')+' esta semana'):('moment'+(lsTotal===1?'':'s')+' this week'))) : (_ES?'bendice a alguien hoy':'bless someone today');
+    var ls='<a class="ls-line" href="/bells/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span><span><b>'+(_ES?'Vivir enviado':'Living sent')+'</b> &middot; '+lsText+'</span><span class="go">&rarr;</span></a>';
+    return '<div class="card"><span class="sec-eyebrow">'+(_ES?'Tu caminar con Jesús':'Your walk with Jesus')+'</span><h2 style="margin-bottom:.1rem">'+(_ES?'El camino':'The journey')+'</h2>'+
+      '<p class="tiny muted" style="margin:0 0 .5rem">'+(_ES?'No es una escalera que subir — es una vida con Jesús. La mayoría ya son verdad en ti a la vez.':'Not a ladder to climb — a life with Jesus. Most of these are already true of you at once.')+'</p>'+
+      '<div class="jgrid">'+steps+'</div>'+
+      '<p class="tiny muted" style="margin:.5rem 0 0">'+(_ES?'Toca <b>Dijo que sí</b>, <b>Bautizado</b>, <b>Lleno del Espíritu</b> u <b>Orientado</b> para marcarlo o desmarcarlo. Los pasos de grupo se marcan solos al unirte a un DMC y tomar tu parte. <b>No son rangos</b> — el anfitrión, el pastor y el facilitador importan por igual; encuentra la parte que Dios te regaló.':'Tap <b>Said yes</b>, <b>Baptized</b>, <b>Filled with the Spirit</b>, or <b>Oriented</b> to check or uncheck it. The group steps check themselves as you join a DMC and take your part. <b>These aren’t ranks</b> — the host, the shepherd, and the facilitator each matter; find the part God gifted you.')+'</p>'+
+      ns+ls+'</div>';
+  }
+
+  function renderOne(){
+    // Rows mix a name, a stage chip and a timestamp inside one element the DOM
+    // translator treats as a single unit, so build the Spanish copy here.
+    var _ES=_mi18n(); var SL=_ES?STAGE_LABEL_ES:STAGE_LABEL;
+    var nudge='';
+    var stale=OIKOS.filter(function(p){ var d=days(p.last_prayed_at); return p.stage!=='said_yes' && (d===null || d>=7); });
+    if(stale.length){ nudge='<div class="nudge"><div class="t">'+(_ES?('¿Has orado por <b>'+esc(stale[0].name)+'</b> esta semana?'):('Have you prayed for <b>'+esc(stale[0].name)+'</b> this week?'))+'</div><button class="prayb" data-pray="'+stale[0].id+'">'+(_ES?'Ora ahora':'Pray now')+'</button></div>'; }
+    var list = OIKOS.length ? OIKOS.map(function(p){
+      var d=days(p.last_prayed_at); var when = p.last_prayed_at ? (_ES ? 'oró '+(d===0?'hoy':('hace '+d+'d')) : 'prayed '+(d===0?'today':(d+'d ago'))) : (_ES?'aún sin orar':'not prayed yet');
+      var row='<div class="onep" data-row="'+p.id+'"><div class="nm"><b>'+esc(p.name)+'</b> <span class="stagechip '+p.stage+'">'+esc(SL[p.stage]||STAGE_LABEL[p.stage])+'</span>'+
+        '<span class="mt">'+when+(p.note?(' &middot; '+esc(p.note)):'')+'</span></div>'+
+        '<button class="prayb'+(d===0?' done':'')+'" data-pray="'+p.id+'">'+(d===0?'✓':(_ES?'Ora':'Pray'))+'</button>'+
+        '<button class="xmini" data-edit="'+p.id+'" aria-label="'+(_ES?'Editar':'Edit')+'">⋯</button></div>';
+      // When someone says yes, don't leave it a dead end — celebrate and offer the
+      // next steps: invite them to baptism, and let the church help follow up.
+      if(p.stage==='said_yes'){
+        var told=oikosTold(p.id);
+        row+='<div class="celebrate"><span class="cj">🎉</span><div class="ct"><b>'+esc(p.name)+'</b> '+(_ES?'¡dijo que sí a Jesús! Ayúdale a dar un siguiente paso.':'said yes to Jesus! Help them take a next step.')+
+          '<div class="crow"><a class="btn btn--gold btn--sm" href="/baptism/">'+(_ES?'Invítale al bautismo':'Invite to baptism')+'</a>'+
+          (told?'<span class="tiny" style="color:var(--x-yes);font-weight:800">'+(_ES?'✓ Iglesia avisada':'✓ Church notified')+'</span>':'<button class="btn btn--ghost btn--sm" data-tell="'+p.id+'">'+(_ES?'Avisa a la iglesia':'Tell the church')+'</button>')+'</div></div></div>';
+      }
+      return row;
+    }).join('') : (_ES?'<p class="tiny muted" style="margin:.3rem 0">Nombra a algunas personas por las que estás orando hacia Jesús. Empieza con 3–5 &mdash; las personas que Dios ya puso en tu vida.</p>':'<p class="tiny muted" style="margin:.3rem 0">Name a few people you’re praying toward Jesus. Start with 3–5 &mdash; the people God has already put in your life.</p>');
+    return '<div class="card">'+nudge+'<span class="sec-eyebrow">'+(_ES?'Mi Persona &middot; oikos':'My One &middot; oikos')+'</span><button class="gloss" data-gloss="my-one" type="button" style="vertical-align:middle"></button><h2>'+(_ES?'Las pocas personas por las que estoy orando hacia Jesús':'The few I’m praying toward Jesus')+'</h2>'+
+      '<div id="one-list">'+list+'</div>'+
+      '<div id="one-add" style="margin-top:.6rem"><input class="xi" id="o-name" maxlength="60" placeholder="'+(_ES?'Agrega un nombre…':'Add a name…')+'"><div class="brow"><input class="xi" id="o-note" maxlength="120" placeholder="'+(_ES?'Una nota (opcional)':'A note (optional)')+'" style="flex:1 1 120px"><button class="btn btn--gold btn--sm" id="o-add">'+(_ES?'Agregar':'Add')+'</button></div><div class="derr" id="o-err"></div></div></div>';
+  }
+
+  function wire(){
+    // milestone marks (next-step button)
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mark]'),function(b){ b.onclick=function(){
+      var key=b.getAttribute('data-mark');
+      api('/journey/milestone',{method:'POST',body:{key:key,done:true}}).then(function(r){ if(r.ok){ toast(_L('Marked — way to take the step. 🎉','¡Marcado — así se da el paso! 🎉'),'ok'); ME.journey=r.journey; render(); if(ME.leader){ loadLeaderQueues(); } } else { toast(r.error||_L('Couldn’t save — check your connection.','No se pudo guardar — revisa tu conexión.'),'err'); } });
+    }; });
+    // tap a milestone dot to toggle it
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ms]'),function(el){ el.onclick=function(){
+      var key=el.getAttribute('data-ms'), on=el.getAttribute('data-on')==='1';
+      api('/journey/milestone',{method:'POST',body:{key:key,done:!on}}).then(function(r){ if(r.ok){ toast(on?_L('Updated.','Actualizado.'):_L('Marked. 🎉','¡Marcado! 🎉'),'ok'); ME.journey=r.journey; render(); if(ME.leader){ loadLeaderQueues(); } } else { toast(r.error||_L('Couldn’t save — check your connection.','No se pudo guardar — revisa tu conexión.'),'err'); } });
+    }; });
+    // pray
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pray]'),function(b){ b.onclick=function(){
+      var idv=b.getAttribute('data-pray'); api('/oikos/pray',{method:'POST',body:{id:idv}}).then(function(){ var p=OIKOS.filter(function(x){return x.id===idv;})[0]; if(p)p.last_prayed_at=Date.now(); render(); if(ME.leader){ loadLeaderQueues(); } }); }; });
+    // add
+    if($('o-add')) $('o-add').onclick=function(){ var name=$('o-name').value.trim(); if(!name){ $('o-err').textContent=_L('Add a name.','Agrega un nombre.'); return; }
+      $('o-add').innerHTML='<span class="spin"></span>';
+      api('/oikos/add',{method:'POST',body:{name:name,note:$('o-note').value}}).then(function(r){ if(!r.ok){ $('o-err').textContent=r.error||_L('Could not add.','No se pudo agregar.'); $('o-add').textContent=_L('Add','Agregar'); toast(r.error||_L('Couldn’t add — check your connection.','No se pudo agregar — revisa tu conexión.'),'err'); return; }
+        toast(_L('Added to your “My One” list. 🙏','Agregado a tu lista “Mi Persona”. 🙏'),'ok'); OIKOS.push({id:r.id,name:name,note:$('o-note').value,stage:'praying',last_prayed_at:0}); render(); if(ME.leader){ loadLeaderQueues(); } }); };
+    // edit (stage / remove)
+    Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'),function(b){ b.onclick=function(){ editOne(b.getAttribute('data-edit')); }; });
+    // "Tell the church" — loop a new believer in to the leaders' handoff queue
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tell]'),function(b){ b.onclick=function(){
+      var idv=b.getAttribute('data-tell'); var p=OIKOS.filter(function(x){return x.id===idv;})[0]; if(!p) return;
+      b.disabled=true; b.textContent='…';
+      api('/handoff/new',{method:'POST',body:{name:p.name,note:_L('Said yes to Jesus — '+((ME&&ME.name)||'a disciple')+'’s “My One.” Let’s celebrate and help them take a next step.','Dijo que sí a Jesús — la “Mi Persona” de '+((ME&&ME.name)||'un discípulo')+'. Celebremos y ayudémosle a dar un siguiente paso.'),source:'oikos'}}).then(function(){
+        markOikosTold(idv); render(); if(ME.leader){ loadLeaderQueues(); }
+      }); }; });
+  }
+
+  function editOne(idv){ var p=OIKOS.filter(function(x){return x.id===idv;})[0]; if(!p) return;
+    var row=document.querySelector('[data-row="'+idv+'"]'); if(!row) return;
+    row.innerHTML='<div style="width:100%"><input class="xi" id="e-name" value="'+esc(p.name)+'" maxlength="60">'+
+      '<label class="tiny muted" style="display:block;margin:.4rem 0 .2rem">'+_L('Where are they with Jesus?','¿Dónde están con Jesús?')+'</label>'+
+      '<select class="xi" id="e-stage"><option value="praying"'+(p.stage==='praying'?' selected':'')+'>'+_L('Praying for them','Orando por esa persona')+'</option><option value="talking"'+(p.stage==='talking'?' selected':'')+'>'+_L('Having conversations','Teniendo conversaciones')+'</option><option value="open"'+(p.stage==='open'?' selected':'')+'>'+_L('Open to Jesus','Abierto a Jesús')+'</option><option value="said_yes"'+(p.stage==='said_yes'?' selected':'')+'>'+_L('Said yes to Jesus','Dijo que sí a Jesús')+'</option></select>'+
+      '<input class="xi" id="e-note" value="'+esc(p.note||'')+'" maxlength="120" placeholder="'+_L('A note','Una nota')+'" style="margin-top:.4rem">'+
+      '<div class="brow"><button class="btn btn--gold btn--sm" id="e-save">'+_L('Save','Guardar')+'</button><button class="btn btn--ghost btn--sm" id="e-del" style="border-color:#d9a79e;color:#b3261e">'+_L('Remove','Quitar')+'</button></div></div>';
+    $('e-save').onclick=function(){ p.name=$('e-name').value.trim()||p.name; p.stage=$('e-stage').value; p.note=$('e-note').value;
+      api('/oikos/update',{method:'POST',body:{id:idv,name:p.name,stage:p.stage,note:p.note}}).then(function(){ render(); if(ME.leader){ loadLeaderQueues(); } }); };
+    $('e-del').onclick=function(){ if(!confirm(_L('Remove '+p.name+' from your list?','¿Quitar a '+p.name+' de tu lista?'))) return;
+      api('/oikos/remove',{method:'POST',body:{id:idv}}).then(function(){ OIKOS=OIKOS.filter(function(x){return x.id!==idv;}); render(); if(ME.leader){ loadLeaderQueues(); } }); };
+  }
+
+  // ---- leader: "be filled with the Spirit" prayer queue ----
+  function loadSpirit(){ var box=$('spq-list'); if(!box) return;
+    var E=(window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es');
+    api('/spirit/queue').then(function(r){ box=$('spq-list'); if(!box) return;
+      if(!r.ok){ box.innerHTML='<p class="tiny muted">'+esc(r.error||'')+'</p>'; return; }
+      if(!r.items.length){ box.innerHTML='<p class="tiny muted" style="margin:.3rem 0">'+(E?'Nadie en espera. Cuando alguien pida oración para ser lleno del Espíritu, aparecerá aquí para que puedas acercarte y orar con esa persona.':'No one waiting. When someone asks for prayer to be filled with the Spirit, they’ll appear here so you can reach out and pray with them.')+'</p>'; return; }
+      box.innerHTML='<p class="tiny muted" style="margin:.1rem 0 .5rem">'+(E?'Jesús es el que bautiza con el Espíritu Santo. Acércate, impón las manos sobre ellos, y ora para que sean llenos.':'Jesus is the Baptizer with the Holy Spirit. Reach out, lay hands on them, and pray for them to be filled.')+'</p>'+r.items.map(function(h){
+        var contact=''; if(h.phone) contact+='<a href="tel:'+esc(h.phone)+'">'+esc(h.phone)+'</a> '; if(h.email) contact+='<a href="mailto:'+esc(h.email)+'">'+esc(h.email)+'</a>';
+        var actions='';
+        if(h.status==='new') actions='<button class="btn btn--gold btn--sm" data-spclaim="'+h.id+'">'+(E?'Yo me acerco':'I’ll reach out')+' &rarr;</button>';
+        else if(h.status==='claimed') actions='<span class="hstatus">'+esc(h.claimed_name||(E?'Tomado':'Claimed'))+'</span> <button class="btn btn--gold btn--sm" data-spst="prayed" data-id="'+h.id+'">'+(E?'Oré con ellos 🔥':'Prayed with them 🔥')+'</button>';
+        else if(h.status==='prayed') actions='<span class="hstatus" style="color:var(--x-yes)">'+(E?'✓ Oré con':'✓ Prayed with')+'</span> <button class="btn btn--ghost btn--sm" data-spst="closed" data-id="'+h.id+'">'+(E?'Cerrar':'Close')+'</button>';
+        return '<div class="hoff'+(h.status==='new'?' newone':'')+'"><div class="hn">'+esc(h.name||(E?'Alguien':'Someone'))+'</div>'+(contact?('<div class="hc">'+contact+'</div>'):'')+(h.note?('<div class="tiny muted">“'+esc(h.note)+'”</div>'):'')+'<div class="brow">'+actions+'</div></div>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-spclaim]'),function(b){ b.onclick=function(){ api('/spirit/claim',{method:'POST',body:{id:b.getAttribute('data-spclaim')}}).then(loadSpirit); }; });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-spst]'),function(b){ b.onclick=function(){ api('/spirit/update',{method:'POST',body:{id:b.getAttribute('data-id'),status:b.getAttribute('data-spst')}}).then(loadSpirit); }; });
+    });
+  }
+
+  // ---- leader: baptism queue ----
+  function loadBaptism(){ var box=$('bap-list'); if(!box) return;
+    var E=(window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es');
+    api('/baptism/queue').then(function(r){ box=$('bap-list'); if(!box) return;
+      if(!r.ok){ box.innerHTML='<p class="tiny muted">'+esc(r.error||'')+'</p>'; return; }
+      if(!r.items.length){ box.innerHTML='<p class="tiny muted" style="margin:.3rem 0">'+(E?'Nadie en espera. Cuando alguien pida ser bautizado, aparecerá aquí para que puedas acercarte, agendarlo, y celebrar.':'No one waiting. When someone asks to be baptized, they’ll appear here so you can reach out, schedule it, and celebrate.')+'</p>'; return; }
+      box.innerHTML='<p class="tiny muted" style="margin:.1rem 0 .5rem">'+(E?'El primer paso de obediencia. Acércate, fija una fecha, y celébrenlo juntos.':'The first step of obedience. Reach out, set a date, and celebrate it together.')+'</p>'+r.items.map(function(h){
+        var contact=''; if(h.phone) contact+='<a href="tel:'+esc(h.phone)+'">'+esc(h.phone)+'</a> '; if(h.email) contact+='<a href="mailto:'+esc(h.email)+'">'+esc(h.email)+'</a>';
+        var actions='';
+        if(h.status==='new') actions='<button class="btn btn--gold btn--sm" data-bclaim="'+h.id+'">'+(E?'Yo me acerco':'I’ll reach out')+' &rarr;</button>';
+        else if(h.status==='claimed') actions='<span class="hstatus">'+esc(h.claimed_name||(E?'Tomado':'Claimed'))+'</span> <button class="btn btn--ghost btn--sm" data-bst="scheduled" data-id="'+h.id+'">'+(E?'Marcar agendado':'Mark scheduled')+'</button>';
+        else if(h.status==='scheduled') actions='<span class="hstatus">'+(E?'Agendado':'Scheduled')+(h.scheduled_for?(' &middot; '+esc(h.scheduled_for)):'')+'</span> <button class="btn btn--gold btn--sm" data-bst="baptized" data-id="'+h.id+'">'+(E?'¡Bautizado! 🎉':'Baptized! 🎉')+'</button>';
+        var acct=h.has_account?'<span class="hstatus" style="color:var(--x-yes)">'+(E?'· revisa su camino':'· checks their pathway')+'</span>':'';
+        return '<div class="hoff'+(h.status==='new'?' newone':'')+'"><div class="hn">'+esc(h.name||(E?'Alguien':'Someone'))+' '+acct+'</div>'+(contact?('<div class="hc">'+contact+'</div>'):'')+(h.story?('<div class="tiny muted">“'+esc(h.story)+'”</div>'):'')+'<div class="brow">'+actions+'</div></div>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-bclaim]'),function(b){ b.onclick=function(){ api('/baptism/claim',{method:'POST',body:{id:b.getAttribute('data-bclaim')}}).then(loadBaptism); }; });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-bst]'),function(b){ b.onclick=function(){
+        var st=b.getAttribute('data-bst'), idv=b.getAttribute('data-id'); var sched=null;
+        if(st==='scheduled'){ sched=prompt(E?'¿Cuándo es el bautismo? (p. ej. «dom 11 de ene, río»)':'When is the baptism? (e.g. “Sun Jan 11, river”)','')||''; }
+        api('/baptism/update',{method:'POST',body:{id:idv,status:st,scheduled_for:sched}}).then(loadBaptism); }; });
+    });
+  }
+
+  function loadLeaderQueues(){ loadHandoff(); loadBaptism(); loadSpirit(); loadDmcReq(); }
+
+  // ---- leader: DMC requests queue (ask to join / serve / start) ----
+  function reqLine(it){
+    var E=(window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es');
+    if(it.kind==='join') return (E?'Quiere unirse a ':'Wants to join ')+(it.dmc_name||(E?'un DMC':'a DMC'));
+    if(it.kind==='serve') return (E?'Quiere servir en ':'Wants to serve in ')+(it.dmc_name||(E?'su DMC':'their DMC'));
+    return E?'Espera empezar un DMC':'Hoping to start a DMC';
+  }
+  function loadDmcReq(){ var box=$('dreq-list'); if(!box) return;
+    var E=(window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es');
+    api('/dmc/requests').then(function(r){ box=$('dreq-list'); if(!box) return;
+      if(!r.ok){ box.innerHTML='<p class="tiny muted">'+esc(r.error||'')+'</p>'; return; }
+      if(!r.items.length){ box.innerHTML='<p class="tiny muted" style="margin:.3rem 0">'+(E?'Nadie en espera. Cuando alguien pida unirse, servir en, o empezar un DMC, aparecerá aquí para que puedas darle la bienvenida y dar juntos el siguiente paso.':'No one waiting. When someone asks to join, serve in, or start a DMC, they’ll appear here so you can welcome them and take the next step together.')+'</p>'; return; }
+      box.innerHTML='<p class="tiny muted" style="margin:.1rem 0 .5rem">'+(E?'Alguien dio un paso hacia la comunidad. Salúdalo en Mensajes y caminen juntos el siguiente paso.':'Someone took a step toward community. Say hello in Messages and walk the next step with them.')+'</p>'+r.items.map(function(it){
+        var msg=' <a class="btn btn--ghost btn--sm" href="/messages/?conv='+encodeURIComponent(it.conv_id)+'" style="text-decoration:none">'+(E?'Abrir en Mensajes':'Open in Messages')+'</a>';
+        var actions;
+        if(it.kind==='join'){
+          actions='<button class="btn btn--gold btn--sm" data-dreqapprove="'+it.id+'">'+(E?'Aprobar y agregar':'Approve &amp; add')+' &rarr;</button>'+msg+' <button class="btn btn--ghost btn--sm" data-dreqdone="'+it.id+'">'+(E?'Descartar':'Dismiss')+'</button>';
+        } else {
+          if(it.status==='new') actions='<button class="btn btn--gold btn--sm" data-dreqclaim="'+it.id+'">'+(E?'Yo me encargo':'I’ve got this')+' &rarr;</button>';
+          else actions='<span class="hstatus">'+esc(it.claimed_name?((E?'Con ':'With ')+it.claimed_name.split(' ')[0]):(E?'Tomado':'Claimed'))+'</span> <button class="btn btn--ghost btn--sm" data-dreqdone="'+it.id+'">'+(E?'Marcar hecho':'Mark done')+'</button>';
+          actions+=msg;
+        }
+        return '<div class="hoff'+(it.status==='new'?' newone':'')+'"><div class="hn">'+esc(it.from_name)+'</div><div class="hc">'+esc(reqLine(it))+'</div>'+(it.note?('<div class="tiny muted">&ldquo;'+esc(it.note)+'&rdquo;</div>'):'')+'<div class="brow">'+actions+'</div></div>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-dreqapprove]'),function(b){ b.onclick=function(){ b.disabled=true; b.innerHTML='<span class="spin"></span>'; api('/dmc/requests/approve',{method:'POST',body:{id:b.getAttribute('data-dreqapprove')}}).then(function(r){ if(!r.ok) toast(r.error||(E?'No se pudo aprobar.':'Could not approve.'),'err'); else toast(E?'Aprobado.':'Approved.','ok'); loadDmcReq(); }); }; });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-dreqclaim]'),function(b){ b.onclick=function(){ api('/dmc/requests/update',{method:'POST',body:{id:b.getAttribute('data-dreqclaim'),status:'claimed'}}).then(loadDmcReq); }; });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-dreqdone]'),function(b){ b.onclick=function(){ api('/dmc/requests/update',{method:'POST',body:{id:b.getAttribute('data-dreqdone'),status:'done'}}).then(loadDmcReq); }; });
+    });
+  }
+
+  // ---- leader: new-believer handoff queue ----
+  function loadHandoff(){ var box=$('hoff-list'); if(!box) return;
+    var E=(window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es');
+    api('/handoff/queue').then(function(r){ box=$('hoff-list'); if(!box) return;
+      if(!r.ok){ box.innerHTML='<p class="tiny muted">'+esc(r.error||'')+'</p>'; return; }
+      if(!r.items.length){ box.innerHTML='<p class="tiny muted" style="margin:.3rem 0">'+(E?'Nadie en espera. Cuando alguien diga que sí a través de la Historia del Evangelio, aparecerá aquí para que una persona real pueda acercarse en un día.':'No one waiting. When someone says yes through the Gospel Story, they’ll appear here so a real person can reach out within a day.')+'</p>'; return; }
+      box.innerHTML='<p class="tiny muted" style="margin:.1rem 0 .5rem">'+(E?'Una decisión se vuelve un discípulo cuando una persona real aparece pronto. Toma uno y acércate hoy.':'A decision becomes a disciple when a real person shows up fast. Claim one and reach out today.')+'</p>'+r.items.map(function(h){
+        var contact=''; if(h.phone) contact+='<a href="tel:'+esc(h.phone)+'">'+esc(h.phone)+'</a> '; if(h.email) contact+='<a href="mailto:'+esc(h.email)+'">'+esc(h.email)+'</a>';
+        var actions='';
+        if(h.status==='new') actions='<button class="btn btn--gold btn--sm" data-claim="'+h.id+'">'+(E?'Yo me acerco':'I’ll reach out')+' &rarr;</button>';
+        else if(h.status==='claimed') actions='<span class="hstatus">'+esc(h.claimed_name||(E?'Tomado':'Claimed'))+'</span> <button class="btn btn--ghost btn--sm" data-st="contacted" data-id="'+h.id+'">'+(E?'Me acerqué':'Reached out')+'</button>';
+        else if(h.status==='contacted') actions='<span class="hstatus">'+(E?'Contactado':'Contacted')+'</span> <button class="btn btn--ghost btn--sm" data-st="connected" data-id="'+h.id+'">'+(E?'Ya conectado':'Now connected')+'</button>';
+        else if(h.status==='connected') actions='<span class="hstatus" style="color:var(--x-yes)">'+(E?'✓ Conectado':'✓ Connected')+'</span> <button class="btn btn--ghost btn--sm" data-st="closed" data-id="'+h.id+'">'+(E?'Cerrar':'Close')+'</button>';
+        return '<div class="hoff'+(h.status==='new'?' newone':'')+'"><div class="hn">'+esc(h.name||(E?'Un nuevo creyente':'A new believer'))+'</div>'+(contact?('<div class="hc">'+contact+'</div>'):'')+(h.note?('<div class="tiny muted">'+esc(h.note)+'</div>'):'')+'<div class="brow">'+actions+'</div></div>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-claim]'),function(b){ b.onclick=function(){ api('/handoff/claim',{method:'POST',body:{id:b.getAttribute('data-claim')}}).then(loadHandoff); }; });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-st]'),function(b){ b.onclick=function(){ api('/handoff/update',{method:'POST',body:{id:b.getAttribute('data-id'),status:b.getAttribute('data-st')}}).then(loadHandoff); }; });
+    });
+  }
+
+  boot();
+})();
+</script>

@@ -1,0 +1,782 @@
+<!-- Rule of Life — PRIVATE pastor-only contemplative space (part of the Plan Keeper).
+     The Daily Office (Morning / Midday / Evening), a year-long Lectio Divina
+     journey through the sweep of Scripture (Genesis to Revelation, a short
+     curated passage a day in the pattern of Peterson's "Solo"), and the Sabbath
+     (reflection + rest + solitude, with a planner for Friday 6 PM to Saturday 6 PM).
+     Gated client-side by is_pastor; noindex, not in nav, absent from sitemap/llms.
+     Prayers + plan work fully OFFLINE (data precached; progress saved on-device).
+     Scripture text is the public-domain Berean Standard Bible shown in-app, with
+     the 2011 NIV one tap away on BibleGateway — the whole NIV is never embedded. -->
+<style>
+  :root{
+    --o-ink:#17324e; --o-navy:#1B4C81; --o-gold:#D7B448; --o-goldd:#7A5C12;
+    --o-parch:#faf6ec; --o-parch2:#fffdf7; --o-card:#fffdf8; --o-line:#e7ddc7;
+    --o-muted:#6b6256; --o-muted2:#7a6e57; --o-yes:#3C9A5F;
+    --o-serif:var(--font-heading,"Fraunces",Georgia,"Times New Roman",serif);
+    --o-sans:var(--font-body,"Jost",-apple-system,system-ui,sans-serif);
+  }
+  .of{max-width:720px;margin:0 auto;padding:0 0 5rem;color:var(--o-ink);font-family:var(--o-sans);background:var(--o-parch)}
+  .of *{box-sizing:border-box}
+  /* focused private space — hide all global app chrome */
+  .app-tabbar,#sticky-cta,.c138chat-launch,.site-header,.site-footer{display:none !important}
+  html.in-app body{padding-bottom:0 !important}
+  body{background:var(--o-parch)}
+  .otop{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.5rem;background:var(--o-navy);color:#fff;padding:.5rem .8rem}
+  .otop__btn{background:rgba(255,255,255,.14);border:none;color:#fff;min-width:34px;height:34px;border-radius:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+  .otop__btn svg{width:17px;height:17px}
+  .otop__t{flex:1 1 auto;text-align:center;font-family:var(--o-serif);font-weight:600;font-size:1.08rem;letter-spacing:.01em}
+  .oseg{display:flex;gap:.3rem;background:#163f69;padding:.4rem .5rem;position:sticky;top:50px;z-index:29}
+  .osegb{flex:1 1 0;background:none;border:none;color:rgba(255,255,255,.72);font-weight:700;font-size:.82rem;padding:.5rem .1rem;border-radius:9px;cursor:pointer;font-family:var(--o-sans)}
+  .osegb.on{background:var(--o-gold);color:#3a2d00}
+  .owrap{padding:1rem .95rem}
+  .ogreet{text-align:center;margin:.3rem 0 1.1rem}
+  .ogreet .d{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--o-goldd)}
+  .ogreet h1{font-family:var(--o-serif);font-weight:600;font-size:1.6rem;line-height:1.2;margin:.25rem 0 .1rem;color:var(--o-ink)}
+  .ogreet p{color:var(--o-muted);font-size:.92rem;margin:.1rem auto 0;max-width:34ch;line-height:1.5}
+  .ocard{background:var(--o-card);border:1px solid var(--o-line);border-radius:16px;padding:1rem 1.05rem;margin:0 0 .85rem;box-shadow:0 2px 12px rgba(23,50,78,.05)}
+  .oeyebrow{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--o-goldd)}
+  .omuted{color:var(--o-muted)} .otiny{font-size:.82rem} .ocenter{text-align:center}
+  /* office cards */
+  .ooff{display:flex;align-items:center;gap:.85rem;background:var(--o-card);border:1px solid var(--o-line);border-radius:16px;padding:.9rem 1rem;margin:0 0 .7rem;cursor:pointer;box-shadow:0 2px 12px rgba(23,50,78,.05);transition:border-color .2s,box-shadow .2s;text-align:left;width:100%;font-family:inherit;color:inherit}
+  .ooff:hover{border-color:var(--o-gold)}
+  .ooff.now{border-color:var(--o-gold);box-shadow:0 3px 16px rgba(215,180,72,.25)}
+  .ooff__ic{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;background:#f1ead8}
+  .ooff__tx{flex:1 1 auto;min-width:0}
+  .ooff__tx b{font-family:var(--o-serif);font-weight:600;font-size:1.12rem;display:block;line-height:1.2}
+  .ooff__tx>span{font-size:.82rem;color:var(--o-muted);display:block;margin-top:.1rem;line-height:1.35}
+  .ooff__ck{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--o-line);display:grid;place-items:center;color:#fff;font-size:.9rem}
+  .ooff__ck.done{background:var(--o-yes);border-color:var(--o-yes)}
+  .onow-tag{display:inline-block;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#3a2d00;background:var(--o-gold);border-radius:999px;padding:.12rem .5rem;margin-left:.4rem;vertical-align:middle}
+  .ostreak{display:flex;align-items:center;justify-content:center;gap:.5rem;color:var(--o-muted);font-size:.86rem;margin:.2rem 0 1rem}
+  .ostreak b{color:var(--o-goldd);font-family:var(--o-serif);font-size:1.05rem}
+  /* buttons */
+  .obtn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:999px;font-weight:700;font-size:.95rem;padding:.7rem 1.1rem;cursor:pointer;text-decoration:none;font-family:var(--o-sans)}
+  .obtn--gold{background:var(--o-gold);color:#3a2d00} .obtn--navy{background:var(--o-navy);color:#fff}
+  .obtn--ghost{background:transparent;color:var(--o-navy);border:1.5px solid var(--o-navy)}
+  .obtn--soft{background:#f1ead8;color:var(--o-goldd)}
+  .obtn--block{display:flex;width:100%} .obtn--sm{padding:.5rem .8rem;font-size:.85rem}
+  .obar{height:9px;background:#ece4d2;border-radius:6px;overflow:hidden;margin:.5rem 0}
+  .obar i{display:block;height:100%;background:linear-gradient(90deg,var(--o-gold),var(--o-goldd));border-radius:6px;transition:width .4s}
+  /* reading flow overlay */
+  .oflow{position:fixed;inset:0;z-index:1000;background:var(--o-parch);display:none;flex-direction:column}
+  .oflow.open{display:flex}
+  .oflow__top{display:flex;align-items:center;gap:.6rem;padding:.65rem .9rem;border-bottom:1px solid var(--o-line);background:var(--o-parch2)}
+  .oflow__x{background:none;border:none;color:var(--o-muted);font-size:1.5rem;line-height:1;cursor:pointer;width:34px;height:34px;border-radius:50%}
+  .oflow__ttl{flex:1 1 auto;font-family:var(--o-serif);font-weight:600;font-size:1rem;color:var(--o-ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .oflow__prog{flex:0 0 auto;font-size:.74rem;font-weight:800;color:var(--o-goldd);min-width:42px;text-align:right}
+  .oflow__body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .oflow__inner{max-width:620px;margin:0 auto;padding:1.6rem 1.3rem 2.4rem}
+  .omovt{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--o-goldd);text-align:center}
+  .omovh{font-family:var(--o-serif);font-weight:600;font-size:1.5rem;line-height:1.22;text-align:center;margin:.35rem 0 1.3rem;color:var(--o-ink)}
+  .oblk{margin:0 0 1.15rem}
+  .oblk.p{font-family:var(--o-serif);font-size:1.14rem;line-height:1.92;color:#213a52}
+  .oblk.r{font-size:.95rem;line-height:1.6;color:var(--o-muted);font-style:italic;border-left:2px solid var(--o-gold);padding:.1rem 0 .1rem .85rem;background:linear-gradient(90deg,rgba(215,180,72,.08),transparent)}
+  .oblk.v{font-family:var(--o-serif);font-size:1.17rem;line-height:1.75;text-align:center;color:var(--o-navy);white-space:pre-line;padding:.4rem 0}
+  .oblk a{color:var(--o-goldd);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(122,92,18,.35)}
+  /* today's rotating government leaders — a quiet card after the "name leaders" prompt */
+  .oleads{border:1px solid #ecdca8;border-left:4px solid var(--o-gold);border-radius:14px;background:linear-gradient(180deg,rgba(215,180,72,.10),rgba(215,180,72,.03));padding:.7rem .85rem;margin:0 0 1.15rem}
+  .olcap{font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--o-goldd);margin-bottom:.5rem}
+  .olrow{display:flex;align-items:flex-start;gap:.6rem;padding:.45rem 0;border-top:1px solid rgba(215,180,72,.22)}
+  .olrow:first-of-type{border-top:0}
+  .oltier{flex:0 0 58px;font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;font-weight:800;color:var(--o-navy);padding-top:.18rem}
+  .oltx{flex:1 1 auto;min-width:0}
+  .oloff{display:block;font-size:.8rem;color:var(--o-muted);line-height:1.3}
+  .olarea{font-size:.68rem;color:var(--o-muted2);white-space:nowrap}
+  .olname{display:block;font-family:var(--o-serif);font-size:1.05rem;font-weight:600;color:#213a52;line-height:1.25}
+  .olname--none{font-style:italic;font-weight:500;font-size:.95rem;color:var(--o-muted)}
+  .olpty{flex:0 0 auto;align-self:center;font-size:.6rem;font-weight:800;letter-spacing:.03em;padding:.12rem .4rem;border-radius:20px;border:1px solid var(--o-line);color:var(--o-muted);background:#fff;white-space:nowrap}
+  .olpty.rep{color:#9a2d2d;border-color:#e6b9b9;background:#fbeeee}
+  .olpty.dem{color:#1f4e86;border-color:#bcd2ee;background:#ecf2fb}
+  .oflow__foot{flex:0 0 auto;display:flex;gap:.6rem;align-items:center;padding:.7rem .9rem calc(.7rem + env(safe-area-inset-bottom));border-top:1px solid var(--o-line);background:var(--o-parch2)}
+  .oflow__foot .obtn{flex:1 1 0}
+  .oprev{flex:0 0 auto !important;background:transparent;color:var(--o-muted);border:1.5px solid var(--o-line)}
+  /* silence / breathing */
+  .osil{text-align:center;padding:1rem 0 .4rem}
+  .obreath{width:116px;height:116px;border-radius:50%;margin:.4rem auto;background:radial-gradient(circle at 50% 42%,rgba(215,180,72,.4),rgba(27,76,129,.18));display:grid;place-items:center;color:var(--o-goldd);font-weight:700;font-size:.8rem;animation:obr 10s ease-in-out infinite}
+  @keyframes obr{0%,100%{transform:scale(.72);opacity:.72}50%{transform:scale(1);opacity:1}}
+  .osilt{font-family:var(--o-serif);font-size:1.5rem;color:var(--o-navy);margin:.2rem 0}
+  /* passage box */
+  .opass{background:var(--o-parch2);border:1px solid var(--o-line);border-radius:12px;padding:.85rem .9rem;max-height:46vh;overflow-y:auto;margin:.3rem 0 .6rem}
+  .opass .v{font-family:var(--o-serif);font-size:1.06rem;line-height:1.85;color:#213a52}
+  .opass .v sup{color:var(--o-goldd);font-weight:700;font-size:.66em;padding-right:.15em;vertical-align:super}
+  .opass__src{font-size:.72rem;color:var(--o-muted2);margin-top:.5rem;font-style:italic}
+  .ota{width:100%;border:1.5px solid var(--o-line);border-radius:12px;padding:.7rem .8rem;font-size:1.02rem;font-family:var(--o-serif);line-height:1.6;background:#fff;color:var(--o-ink);min-height:120px;resize:vertical}
+  .olabel{display:block;font-weight:700;font-size:.8rem;margin:.6rem 0 .2rem;color:var(--o-ink);font-family:var(--o-sans)}
+  /* week browser */
+  .owk{border:1px solid var(--o-line);border-radius:12px;margin:0 0 .5rem;overflow:hidden;background:var(--o-card)}
+  .owk__h{display:flex;align-items:center;gap:.6rem;padding:.7rem .85rem;cursor:pointer}
+  .owk__h b{font-family:var(--o-serif);font-weight:600;font-size:1rem;flex:1 1 auto}
+  .owk__arc{font-size:.76rem;color:var(--o-muted);font-weight:600}
+  .owk__n{flex:0 0 auto;font-size:.72rem;color:var(--o-goldd);font-weight:800}
+  .owk__body{display:none;padding:.2rem .5rem .6rem}
+  .owk.open .owk__body{display:block}
+  .ord{display:flex;align-items:center;gap:.6rem;padding:.5rem .4rem;border-top:1px solid var(--o-line);cursor:pointer}
+  .ord:first-child{border-top:none}
+  .ord__ck{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--o-line);display:grid;place-items:center;color:#fff;font-size:.72rem}
+  .ord__ck.done{background:var(--o-yes);border-color:var(--o-yes)}
+  .ord__ref{flex:1 1 auto;font-weight:600;font-size:.93rem}
+  .ord.cur{background:#fff7e0;border-radius:8px}
+  .ord__tag{flex:0 0 auto;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--o-muted2)}
+  /* sabbath */
+  .osab{background:linear-gradient(150deg,#163f69,#0e2e4f);color:#eaf1fa;border-radius:18px;padding:1.5rem 1.2rem;text-align:center;margin:0 0 1rem}
+  .osab .oeyebrow{color:var(--o-gold)}
+  .osab h2{font-family:var(--o-serif);font-weight:600;color:#fff;font-size:1.5rem;margin:.3rem 0 .2rem}
+  .osab p{color:#cfe0f2;margin:.15rem auto 0;max-width:36ch;line-height:1.55;font-size:.94rem}
+  .osab__state{display:inline-block;margin-top:.7rem;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:.25rem .7rem}
+  .osab__state.live{background:var(--o-gold);color:#3a2d00}
+  .osabrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .osabnav{flex:0 0 auto;display:flex;gap:.35rem}
+  .osabnav__b{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--o-line);background:#fff;color:var(--o-navy);font-size:1.1rem;line-height:1;font-weight:800;cursor:pointer;display:grid;place-items:center}
+  .osabnav__b:disabled{opacity:.35;cursor:default}
+  .osp{display:flex;align-items:center;gap:.6rem;padding:.55rem .3rem;border-top:1px solid var(--o-line)}
+  .osp:first-child{border-top:none}
+  .osp__ck{flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid var(--o-line);display:grid;place-items:center;color:#fff;font-size:.8rem;cursor:pointer}
+  .osp__ck.done{background:var(--o-yes);border-color:var(--o-yes)}
+  .osp__tx{flex:1 1 auto;min-width:0}
+  .osp__tx b{font-size:.95rem;font-weight:700}
+  .osp__tx b.done{text-decoration:line-through;color:var(--o-muted)}
+  .osp__tx .when{font-size:.76rem;color:var(--o-muted);display:block}
+  .osp__x{flex:0 0 auto;background:none;border:none;color:var(--o-muted2);font-size:1.1rem;cursor:pointer;opacity:.6}
+  .oquick{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+  .oqk{background:#f1ead8;border:1px solid var(--o-line);border-radius:999px;font-weight:600;font-size:.82rem;padding:.35rem .7rem;cursor:pointer;color:var(--o-goldd)}
+  .oin{width:100%;border:1.5px solid var(--o-line);border-radius:10px;padding:.6rem .7rem;font-size:1rem;font-family:inherit;background:#fff;color:var(--o-ink);margin:.15rem 0 .4rem}
+  .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--o-line);border-top-color:var(--o-navy);border-radius:50%;animation:osp .8s linear infinite;vertical-align:middle}
+  @keyframes osp{to{transform:rotate(360deg)}}
+  .osheet{position:fixed;inset:0;z-index:1100;background:rgba(14,24,38,.5);display:none;align-items:flex-end}
+  .osheet.open{display:flex}
+  .osheet__in{background:var(--o-card);width:100%;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;padding:1rem 1rem calc(1.4rem + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+  .oerr{color:#b3261e;font-size:.85rem;margin:.3rem 0 0;min-height:1em}
+</style>
+
+<div class="of" id="of" data-api="{{integrations.dmc_endpoint}}">
+  <div class="otop">
+    <a class="otop__btn" href="/keeper/" aria-label="Plan Keeper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span class="otop__t">Rule of Life</span>
+    <a class="otop__btn" href="/app-home/" aria-label="App home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
+  </div>
+  <div class="oseg" id="oseg" style="display:none">
+    <button class="osegb on" data-seg="office">Office</button>
+    <button class="osegb" data-seg="word">The Word</button>
+    <button class="osegb" data-seg="sabbath">Sabbath</button>
+  </div>
+  <div class="owrap" id="odyn"><div class="ocenter" style="padding:2.5rem"><span class="spin"></span></div></div>
+</div>
+
+<div class="oflow" id="oflow">
+  <div class="oflow__top"><button class="oflow__x" id="oflow-x" aria-label="Close">×</button><span class="oflow__ttl" id="oflow-ttl"></span><span class="oflow__prog" id="oflow-prog"></span></div>
+  <div class="oflow__body" id="oflow-body"><div class="oflow__inner" id="oflow-inner"></div></div>
+  <div class="oflow__foot" id="oflow-foot"></div>
+</div>
+
+<div class="osheet" id="osheet"><div class="osheet__in" id="osheet-in"></div></div>
+
+<script src="/keeper-offices.js"></script>
+<script src="/keeper-lectio.js"></script>
+<script>
+(function(){
+  var root=document.getElementById('of'); if(!root) return;
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  var OFFICES=window.OFFICES||{}, PLAN=window.LECTIO_PLAN||{weeks:[],total_readings:0};
+  var COUNTRIES=window.OFFICE_COUNTRIES||[];
+  var SEG='office';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  // ---------- local store ----------
+  function lget(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+  function lset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  var KLOG='c138_office_log', KLEC='c138_lectio', KSAB='c138_sabbath', KREF='c138_reflections';
+
+  // ---------- cross-device sync (merge local + server; nothing is clobbered) ----------
+  // Blobs are additive, so we merge local with the server copy, keep the union
+  // locally, and push the union back. Devices can be used in any order offline.
+  var SERVERSTATE={}, SYNCED=false, pushT=null;
+  function uniqNums(a){ var s={}; (a||[]).forEach(function(x){ s[x]=1; }); return Object.keys(s).map(Number).sort(function(x,y){return x-y;}); }
+  function mergeOfficeLog(a,b){ a=a||{}; b=b||{}; var out={};
+    [a,b].forEach(function(src){ Object.keys(src).forEach(function(d){ out[d]=out[d]||{}; ['morning','midday','evening'].forEach(function(k){ if(src[d]&&src[d][k]&&!out[d][k]) out[d][k]=src[d][k]; }); }); });
+    return out; }
+  function mergeLectio(a,b){ a=a||{}; b=b||{}; var notes={};
+    [b.notes||{},a.notes||{}].forEach(function(src){ Object.keys(src).forEach(function(k){ var v=src[k]; if(v && (!notes[k] || String(v).length>String(notes[k]).length)) notes[k]=v; }); });
+    var started=(a.started&&b.started)?(a.started<b.started?a.started:b.started):(a.started||b.started||'');
+    return { cur:Math.max(a.cur||0,b.cur||0), done:uniqNums((a.done||[]).concat(b.done||[])), notes:notes, started:started }; }
+  function mergeSabbath(a,b){ a=a||{}; b=b||{}; var out={}, keys={};
+    Object.keys(a).forEach(function(k){keys[k]=1;}); Object.keys(b).forEach(function(k){keys[k]=1;});
+    Object.keys(keys).forEach(function(k){ var x=a[k], y=b[k]; if(!x){out[k]=y;return;} if(!y){out[k]=x;return;}
+      var items={}, order=[];
+      [x.items||[],y.items||[]].forEach(function(arr){ arr.forEach(function(it){ var ik=String(it.ts||it.title); if(!items[ik]){ items[ik]={title:it.title,done:!!it.done,ts:it.ts||0}; order.push(ik); } else { items[ik].done=items[ik].done||!!it.done; } }); });
+      out[k]={ intention:(x.intention||y.intention||''), items:order.map(function(ik){return items[ik];}) }; });
+    return out; }
+  // Weekly reflections: a per-week log ({done,ts,text,arc}) plus a movable "which
+  // week am I reflecting on" pointer. Additive like the rest — union the log,
+  // keep the longest text and earliest timestamp, and let the pointer move forward.
+  function mergeReflections(a,b){ a=a||{}; b=b||{}; var la=a.log||{}, lb=b.log||{}, log={}, keys={};
+    Object.keys(la).forEach(function(k){keys[k]=1;}); Object.keys(lb).forEach(function(k){keys[k]=1;});
+    Object.keys(keys).forEach(function(k){ var x=la[k]||{}, y=lb[k]||{};
+      var text=(String(x.text||'').length>=String(y.text||'').length)?(x.text||''):(y.text||'');
+      var ts=Math.min(x.ts||Infinity,y.ts||Infinity); if(!isFinite(ts)) ts=x.ts||y.ts||0;
+      log[k]={ done:!!(x.done||y.done), ts:ts, text:text, arc:x.arc||y.arc||'' }; });
+    return { cur:Math.max(a.cur||0,b.cur||0), log:log }; }
+  function mergeInto(key){ var remote=SERVERSTATE[key]; if(remote==null) return;
+    if(key==='office_log') lset(KLOG,mergeOfficeLog(lget(KLOG,{}),remote));
+    else if(key==='lectio') lset(KLEC,mergeLectio(lec(),remote));
+    else if(key==='sabbath') lset(KSAB,mergeSabbath(lget(KSAB,{}),remote));
+    else if(key==='reflections') lset(KREF,mergeReflections(ref(),remote)); }
+  function syncPull(){ if(!navigator.onLine) return;
+    api('/keeper/state').then(function(r){ if(!r||!r.ok||!r.state) return;
+      SERVERSTATE=r.state; ['office_log','lectio','sabbath','reflections'].forEach(mergeInto); SYNCED=true;
+      pushState(true); render(); }); }
+  function pushState(immediate){ if(!navigator.onLine||!SYNCED) return;
+    clearTimeout(pushT);
+    var go=function(){ api('/keeper/state',{method:'POST',body:{sets:{office_log:lget(KLOG,{}),lectio:lget(KLEC,{}),sabbath:lget(KSAB,{}),reflections:ref()}}}); };
+    if(immediate) go(); else pushT=setTimeout(go,1500); }
+
+  // ---------- dates (client-local = Central for Brian) ----------
+  function pad(n){ return (n<10?'0':'')+n; }
+  function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  var DAYNM=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHNM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function isSabbathNow(now){ var day=now.getDay(), h=now.getHours();
+    if(day===5 && h>=18) return true; if(day===6 && h<18) return true; return false; }
+  // the Saturday date that anchors "this Sabbath" (Fri eve -> that Sat; else the coming Sat)
+  function sabbathSaturday(now){ var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var day=now.getDay();
+    if(day===6) return d;                 // Saturday
+    if(day===5) { d.setDate(d.getDate()+1); return d; }  // Friday -> tomorrow
+    var add=(6-day+7)%7; d.setDate(d.getDate()+add); return d; }
+  function isSolitudeSat(d){ return d.getDay()===6 && d.getDate()<=7; } // monthly: first Saturday
+  function greetingFor(h){ if(h<11) return 'Morning'; if(h<16) return 'Midday'; return 'Evening'; }
+
+  // ---------- scripture linkify + NIV / BSB ----------
+  var BOOKS=['Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth','1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra','Nehemiah','Esther','Job','Psalms','Psalm','Proverbs','Ecclesiastes','Song of Songs','Isaiah','Jeremiah','Lamentations','Ezekiel','Daniel','Hosea','Joel','Amos','Obadiah','Jonah','Micah','Nahum','Habakkuk','Zephaniah','Haggai','Zechariah','Malachi','Matthew','Mark','Luke','John','Acts','Romans','1 Corinthians','2 Corinthians','Galatians','Ephesians','Philippians','Colossians','1 Thessalonians','2 Thessalonians','1 Timothy','2 Timothy','Titus','Philemon','Hebrews','James','1 Peter','2 Peter','1 John','2 John','3 John','Jude','Revelation'];
+  var REFRE=new RegExp('\\b('+BOOKS.join('|')+')\\s+(\\d+(?::\\d+)?(?:[\\u2013\\-]\\d+(?::\\d+)?)?)','g');
+  function nivUrl(ref){ return 'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version=NIV'; }
+  function linkify(html){
+    return html.replace(REFRE,function(m){ return '<a href="'+nivUrl(m)+'" target="_blank" rel="noopener">'+esc(m)+'</a>'; });
+  }
+
+  // ---------- the day's two countries (rotates through every nation, two a day) ----------
+  function dayCount(){ var d=new Date(); var g=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var epoch=new Date(2026,0,1); return Math.round((g-epoch)/86400000); }
+  function countriesToday(){
+    var n=COUNTRIES.length; if(!n) return null;
+    var s=((dayCount()*2)%n+n)%n;               // step two nations a day, wrapping at the end
+    return [COUNTRIES[s], COUNTRIES[(s+1)%n]];
+  }
+  // Fill the "two countries" intercession with today's pair, in order. Returns a new blocks array.
+  function fillCountries(blocks){
+    var pair=countriesToday(); if(!pair) return blocks;
+    var a=pair[0], b=pair[1], slot=0;
+    return blocks.map(function(bl){
+      var k=bl[0], t=bl[1];
+      if(k==='r' && /name today'?s two countries/i.test(t)){
+        return ['r','Today’s two countries — '+a+' and '+b+'. The office moves through every nation on earth, two a day, then begins again. Hold each one before God.'];
+      }
+      t=t.replace(/\[country\]/g,function(){ return (slot++===0)?a:b; });
+      return [k,t];
+    });
+  }
+
+  // ---------- the day's two people (base list + live oikos + Plan Keeper people) ----------
+  var BASE_PEOPLE=window.OFFICE_PRAYER_PEOPLE||[];
+  var KPEOPLE='c138_people_pool';                 // cached merged pool, for offline
+  function cleanName(s){ return String(s==null?'':s).replace(/\s+/g,' ').trim(); }
+  // Merge live names with the standing list, in order, without duplicates (case-insensitive).
+  function mergePeople(extra){
+    var out=[], seen={};
+    function add(name){ var c=cleanName(name); if(!c) return; var key=c.toLowerCase(); if(seen[key]) return; seen[key]=1; out.push(c); }
+    (extra||[]).forEach(add);                      // "My One" oikos first, then Plan Keeper people
+    BASE_PEOPLE.forEach(add);                      // then the standing prayer sheet
+    return out;
+  }
+  function peoplePool(){
+    var cached=lget(KPEOPLE,null);
+    return (cached&&cached.length)?cached : mergePeople([]);  // base list if nothing cached yet
+  }
+  // Pull live "My One" oikos + Plan Keeper people, fold them into the pool, cache for offline.
+  function refreshPeople(){
+    if(!TOKEN||!navigator.onLine) return;
+    Promise.all([ api('/oikos/mine'), api('/keeper/people') ]).then(function(res){
+      var names=[];
+      var ok=res.find(function(r){return r&&r.network;})?false:true; if(!ok) return; // offline — keep cache
+      (res[0]&&res[0].people||[]).forEach(function(o){ if(o&&o.name) names.push(o.name); });  // "My One" oikos
+      (res[1]&&res[1].people||[]).forEach(function(p){ if(p&&p.name) names.push(p.name); });  // Plan Keeper people
+      var pool=mergePeople(names);
+      lset(KPEOPLE,pool);
+      if(SEG==='office'){ /* no visible change unless mid-prayer; next open uses the fresh pool */ }
+    }).catch(function(){});
+  }
+  function peopleToday(){
+    var pool=peoplePool(), n=pool.length; if(!n) return null;
+    var s=((dayCount()*2)%n+n)%n;                  // step two people a day, wrapping at the end
+    return n===1 ? [pool[0], pool[0]] : [pool[s], pool[(s+1)%n]];
+  }
+  function fillPeople(blocks){
+    var pair=peopleToday(); if(!pair) return blocks;
+    var a=pair[0], b=pair[1], slot=0;
+    return blocks.map(function(bl){
+      var k=bl[0], t=bl[1];
+      if(k==='r' && /two people on your monthly prayer list/i.test(t)){
+        return ['r','Today’s two people — '+a+' and '+b+'. These come in turn from your “My One” list, your Plan Keeper people, and your prayer sheet — two a day, then round again. Pause over each one individually.'];
+      }
+      t=t.replace(/\[name\]/g,function(){ return (slot++===0)?a:b; });
+      return [k,t];
+    });
+  }
+
+  // ---------- rotating named leaders (one per tier, stepping daily) ----------
+  // Shared by two prayers: civil government and the Foursquare Church. Each tier
+  // steps forward one leader a day (same day-number rotation as the nations) and
+  // wraps, so everyone is prayed for by name in turn. NONE of the prayer's own
+  // words change — a card is only inserted right after the existing "Name…" prompt.
+  var LEADERS=window.OFFICE_LEADERS||{tiers:[]};
+  var FOURSQUARE=window.OFFICE_FOURSQUARE||{tiers:[]};
+  function rotateToday(data){
+    return ((data&&data.tiers)||[]).map(function(tier){
+      var p=tier.people||[]; var n=p.length; if(!n) return null;
+      var who=p[((dayCount()%n)+n)%n];
+      return { label:tier.label, office:who.office, name:who.name||'', party:who.party||'', area:who.area||'' };
+    }).filter(Boolean);
+  }
+  var PARTY_CLASS={ 'Republican':'rep','Democrat':'dem' };
+  function rotateCardHtml(data,cap){
+    var rows=rotateToday(data).map(function(L){
+      var name=L.name ? esc(L.name) : 'the one who holds this office';
+      var chip=L.party ? '<span class="olpty '+(PARTY_CLASS[L.party]||'np')+'">'+esc(L.party)+'</span>' : '';
+      var meta=(L.office||L.area) ? '<span class="oloff">'+esc(L.office)+(L.area?' <span class="olarea">'+esc(L.area)+'</span>':'')+'</span>' : '';
+      return '<div class="olrow"><span class="oltier">'+esc(L.label)+'</span>'+
+        '<span class="oltx">'+meta+'<span class="olname'+(L.name?'':' olname--none')+'">'+name+'</span></span>'+chip+'</div>';
+    }).join('');
+    return '<div class="oleads"><div class="olcap">'+esc(cap)+'</div>'+rows+'</div>';
+  }
+  // Insert a rotating card right after the prompt matching rx (a new block typed
+  // `token`). Returns a new blocks array; the prompt's own words are untouched.
+  function fillRotation(blocks,rx,token){
+    var out=[], put=false;
+    blocks.forEach(function(bl){ out.push(bl);
+      if(!put && bl[0]==='r' && rx.test(bl[1])){ out.push([token,'']); put=true; } });
+    if(!put) out.push([token,'']);                  // fallback: append if the prompt moved
+    return out;
+  }
+  function fillLeaders(blocks){ return rotateToday(LEADERS).length ? fillRotation(blocks,/name particular leaders/i,'lead') : blocks; }
+  function fillFoursquare(blocks){ return rotateToday(FOURSQUARE).length ? fillRotation(blocks,/name leaders you know/i,'fsq') : blocks; }
+
+  // ---------- boot / gate ----------
+  function gate(msg){ $('odyn').innerHTML='<div class="ocard ocenter" style="margin-top:1.4rem"><h3 style="font-family:var(--o-serif);font-weight:600">A quiet place</h3><p class="omuted">'+esc(msg||'This part of the app is just for the pastor.')+'</p><div style="margin-top:.9rem"><a class="obtn obtn--navy" href="/keeper/">Back to the Plan Keeper</a></div></div>'; }
+  function boot(){
+    if(!OFFICES.morning){ $('odyn').innerHTML='<div class="ocard ocenter">The offices could not load. Reconnect and reopen.</div>'; return; }
+    if(!TOKEN){ gate('Sign in first — then ask a pastor to open this for you.'); return; }
+    var okCached=lget('c138_office_ok',false);
+    // try to verify pastor; if offline, trust a prior verified session so prayer works anywhere
+    api('/me').then(function(r){
+      var me=r&&r.profile||null;
+      if(r&&r.network){ if(okCached){ start(); } else { gate('You appear to be offline — open this once with a connection and it will work offline afterward.'); } return; }
+      if(!me){ gate('Please sign in again.'); return; }
+      if(!me.is_pastor){ gate(); return; }
+      lset('c138_office_ok',true); start();
+    });
+  }
+  function start(){ $('oseg').style.display='flex';
+    [].forEach.call(document.querySelectorAll('.osegb'),function(b){ b.onclick=function(){ SEG=b.getAttribute('data-seg'); render(); }; });
+    render();
+    syncPull();                                   // merge in anything from other devices
+    refreshPeople();                              // fold live oikos + Keeper names into the people rotation
+    window.addEventListener('online', function(){ syncPull(); refreshPeople(); });  // and again on reconnect
+  }
+  function api(path,opts){ opts=opts||{}; var h=opts.headers||{}; if(TOKEN) h['X-Bells-Token']=TOKEN; if(opts.body&&typeof opts.body!=='string'){ h['Content-Type']='application/json'; opts.body=JSON.stringify(opts.body); } opts.headers=h;
+    return fetch(API+path,opts).then(function(r){return r.json();}).catch(function(){return {ok:false,network:true,error:'Offline.'};}); }
+
+  function render(){
+    [].forEach.call(document.querySelectorAll('.osegb'),function(b){ b.classList.toggle('on', b.getAttribute('data-seg')===SEG); });
+    if(SEG==='office') renderOffice();
+    else if(SEG==='word') renderWord();
+    else renderSabbath();
+    try{ $('odyn').scrollIntoView({block:'start'}); }catch(_){}
+  }
+
+  // ================= OFFICE =================
+  var OFFMETA={ morning:['☀️','Morning','On waking — abide before the day'],
+    midday:['🕊️','Midday','A pause to return to Jesus'],
+    evening:['🌙','Evening','At day’s end — review, confess, rest'] };
+  function officeStreak(){
+    var log=lget(KLOG,{}), n=0, d=new Date();
+    // The Sabbath only rests part of Fri + part of Sat (Fri 6 PM–Sat 6 PM); both days
+    // still have a prayable office window (Fri morning/midday, Sat evening), so no day
+    // is skipped — a day simply counts if any movement was prayed.
+    for(var i=0;i<400;i++){ var key=ymd(d); var day=log[key];
+      if(day && (day.morning||day.midday||day.evening)){ n++; } else if(i>0){ break; } else { /* today not yet: keep streak from yesterday */ }
+      d.setDate(d.getDate()-1);
+    }
+    return n;
+  }
+  function renderOffice(){
+    var now=new Date(), today=ymd(now), log=lget(KLOG,{}), tl=log[today]||{};
+    var isSat=isSabbathNow(now); // Sabbath window (Fri 6 PM – Sat 6 PM) — the office rests
+    var isFri=(now.getDay()===5); // Friday: the Sabbath begins at 6 PM, so no Evening office
+    var suggest=greetingFor(now.getHours()).toLowerCase();
+    var h='<div class="ogreet"><div class="d">'+esc(DAYNM[now.getDay()])+' · '+esc(MONTHNM[now.getMonth()])+' '+now.getDate()+'</div>'+
+      '<h1>The Daily Office</h1>'+(isSat?'':'<p>Come to him '+(isFri?'morning and midday':'morning, midday, and evening')+'. Pray one movement at a time — unhurried.</p>')+'</div>';
+    var streak=officeStreak();
+    if(streak>0) h+='<div class="ostreak">🕯️ <span><b>'+streak+'</b> day'+(streak===1?'':'s')+' kept in prayer</span></div>';
+    if(isSat){
+      h+='<div class="ocard ocenter"><span class="oeyebrow">The Sabbath</span><h3 style="font-family:var(--o-serif);font-weight:600;margin:.3rem 0 .2rem">The office rests today</h3><p class="omuted otiny" style="line-height:1.55">The daily office rests through your Sabbath — Friday 6 PM to Saturday 6 PM. Rest, reflect, and be alone with the One who holds it all. Pick it back up when the Sabbath ends at 6 PM Saturday.</p><button class="obtn obtn--navy obtn--sm" id="o-go-sab" style="margin-top:.7rem">Go to Sabbath →</button></div>';
+      $('odyn').innerHTML=h;
+      if($('o-go-sab')) $('o-go-sab').onclick=function(){ SEG='sabbath'; render(); };
+      return;
+    }
+    (isFri?['morning','midday']:['morning','midday','evening']).forEach(function(k){
+      var m=OFFMETA[k], isnow=(k===suggest), done=!!tl[k];
+      h+='<button class="ooff'+(isnow?' now':'')+'" data-off="'+k+'">'+
+        '<span class="ooff__ic">'+m[0]+'</span>'+
+        '<span class="ooff__tx"><b>'+m[1]+(isnow?'<span class="onow-tag">now</span>':'')+'</b><span>'+esc(m[2])+'</span></span>'+
+        '<span class="ooff__ck'+(done?' done':'')+'">'+(done?'✓':'')+'</span></button>';
+    });
+    h+='<p class="otiny omuted ocenter" style="margin-top:.4rem;line-height:1.5">Kept in sync across your devices, and prays fully offline.<br>Scripture references open the 2011 NIV.</p>';
+    $('odyn').innerHTML=h;
+    [].forEach.call(document.querySelectorAll('[data-off]'),function(b){ b.onclick=function(){ prayOffice(b.getAttribute('data-off')); }; });
+  }
+  function blocksHtml(blocks){
+    return blocks.map(function(bl){ var k=bl[0], t=bl[1];
+      if(k==='v') return '<div class="oblk v">'+linkify(esc(t))+'</div>';
+      if(k==='r') return '<div class="oblk r">'+linkify(esc(t))+'</div>';
+      if(k==='lead') return rotateCardHtml(LEADERS,'Today — hold these by name');
+      if(k==='fsq') return rotateCardHtml(FOURSQUARE,'Today — lift these up by name');
+      return '<div class="oblk p">'+linkify(esc(t))+'</div>';
+    }).join('');
+  }
+  function hasSilence(sec){ return /silence|still|quiet|remain silent|rest/i.test(sec.t) || sec.b.some(function(b){return b[0]==='r'&&/silen|still|quiet|breath|rest/i.test(b[1]);}); }
+  function prayOffice(key){
+    var off=OFFICES[key]; if(!off) return;
+    var steps=off.sections.map(function(sec,i){
+      var blk=sec.b;
+      if(/two countries/i.test(sec.t)) blk=fillCountries(sec.b);
+      else if(/two people/i.test(sec.t)) blk=fillPeople(sec.b);
+      else if(/government leaders/i.test(sec.t)) blk=fillLeaders(sec.b);
+      else if(/foursquare/i.test(sec.t)) blk=fillFoursquare(sec.b);
+      var body=blocksHtml(blk);
+      if(i===0 || hasSilence(sec)) body=silenceHtml()+body;
+      return { eyebrow:'Movement '+(i+1)+' of '+off.sections.length, title:sec.t, html:body, onShow:wireSilence };
+    });
+    openFlow(off.title, steps, function(){ markOffice(key); closeFlow();
+      setTimeout(function(){ offerJournal(off.title+' prayed'); }, 150); });
+  }
+  function markOffice(key){ var today=ymd(new Date()), log=lget(KLOG,{}); log[today]=log[today]||{}; log[today][key]=Date.now(); lset(KLOG,log); pushState(); if(SEG==='office') renderOffice(); }
+
+  // ================= THE WORD (Lectio) =================
+  function lec(){ var l=lget(KLEC,null); if(!l){ l={cur:0,done:[],notes:{},started:ymd(new Date())}; lset(KLEC,l); } if(!l.notes) l.notes={}; if(!l.done) l.done=[]; return l; }
+  // weekly-reflection record: {cur:<week pointer>, log:{ "<week>":{done,ts,text,arc} }}
+  function ref(){ var r=lget(KREF,null); if(!r){ r={cur:0,log:{}}; lset(KREF,r); } if(!r.log) r.log={}; return r; }
+  function flatReadings(){ var out=[]; PLAN.weeks.forEach(function(wk){ wk.readings.forEach(function(rd,i){ out.push({w:wk.w,arc:wk.arc,ref:rd.ref,theme:rd.theme||'',read:rd.read||'',think:rd.think||'',pray:rd.pray||'',live:rd.live||'',wi:i}); }); }); return out; }
+  function renderWord(){
+    var now=new Date(), L=lec(), all=flatReadings(), total=all.length;
+    var doneN=L.done.length, pct=Math.round(doneN/total*100);
+    var cur=Math.min(L.cur,total-1), rd=all[cur];
+    var wkNum=rd?rd.w:1;
+    var h='<div class="ogreet"><div class="d">A year in the Word</div><h1>Genesis to Revelation</h1><p>Six readings a week, and the seventh day — the Sabbath — to reflect, rest, and be still before God. The whole story in a year, read slowly by Lectio Divina.</p></div>';
+    h+='<div class="ocard"><span class="oeyebrow">Your journey</span>'+
+       '<div style="display:flex;align-items:baseline;gap:.5rem;margin:.2rem 0 .1rem"><span style="font-family:var(--o-serif);font-size:1.9rem;font-weight:600;color:var(--o-navy)">'+doneN+'</span><span class="omuted">of '+total+' readings · week '+wkNum+' of 52</span></div>'+
+       '<div class="obar"><i style="width:'+Math.max(2,pct)+'%"></i></div></div>';
+
+    // what today holds — reading, or the Sabbath (reflect · rest · solitude)
+    if(isSabbathNow(now)){
+      h+='<div class="ocard ocenter"><span class="oeyebrow">The Sabbath</span><h3 style="font-family:var(--o-serif);font-weight:600;margin:.3rem 0 .2rem">The Word rests today</h3><p class="omuted otiny" style="line-height:1.55">On the Sabbath the reading pauses — a day to look back over the week, to rest, and to be alone with God. Pick the reading back up when the Sabbath ends at 6 PM Saturday.</p><button class="obtn obtn--navy obtn--sm" id="w-go-sab" style="margin-top:.7rem">Go to Sabbath →</button></div>';
+    }
+    // today's reading card — available any day EXCEPT during the Sabbath window
+    // (Fri 6 PM–Sat 6 PM), when the Word rests; the "whole journey" browse below
+    // still lets missed days be made up at your pace.
+    if(rd && !isSabbathNow(now)){
+      var isDone=L.done.indexOf(cur)>=0;
+      h+='<div class="ocard"><span class="oeyebrow">Today’s reading · week '+rd.w+'</span>'+
+         (rd.theme?'<h2 style="font-family:var(--o-serif);font-weight:600;font-size:1.5rem;margin:.25rem 0 .1rem">'+esc(rd.theme)+'</h2>':'')+
+         '<p class="omuted" style="font-family:var(--o-serif);font-size:1.05rem;color:var(--o-navy);margin:0 0 .2rem">'+esc(rd.ref)+'</p>'+
+         '<p class="omuted otiny" style="margin:0 0 .7rem">'+esc(rd.arc)+(isDone?' · <span style="color:var(--o-yes);font-weight:700">prayed ✓</span>':'')+'</p>'+
+         '<button class="obtn obtn--gold obtn--block" id="w-lectio">Pray this passage (Lectio Divina)</button>'+
+         '<a class="obtn obtn--ghost obtn--block obtn--sm" href="'+nivUrl(rd.ref)+'" target="_blank" rel="noopener" style="margin-top:.5rem">Read it in the NIV 2011 →</a></div>';
+    }
+    // browse the whole journey
+    h+='<p class="oeyebrow" style="margin:1.2rem 0 .4rem">The whole journey</p><div id="w-weeks"></div>';
+    $('odyn').innerHTML=h;
+    if($('w-go-sab')) $('w-go-sab').onclick=function(){ SEG='sabbath'; render(); };
+    if($('w-lectio')) $('w-lectio').onclick=function(){ beginLectio(cur); };
+    renderWeeks(all,L,cur);
+  }
+  function renderWeeks(all,L,cur){
+    var box=$('w-weeks'); if(!box) return;
+    var curW=all[cur]?all[cur].w:1;
+    var h='';
+    PLAN.weeks.forEach(function(wk){
+      var base=(wk.w-1)*PLAN.readings_per_week;
+      var wkDone=wk.readings.filter(function(r,i){ return L.done.indexOf(base+i)>=0; }).length;
+      var open=(wk.w===curW);
+      h+='<div class="owk'+(open?' open':'')+'" data-w="'+wk.w+'"><div class="owk__h" data-wh="'+wk.w+'"><b>Week '+wk.w+'</b><span class="owk__arc">'+esc(wk.arc)+'</span><span class="owk__n">'+wkDone+'/'+wk.readings.length+'</span></div><div class="owk__body">';
+      wk.readings.forEach(function(r,i){ var idx=base+i, done=L.done.indexOf(idx)>=0, isc=idx===cur;
+        h+='<div class="ord'+(isc?' cur':'')+'" data-idx="'+idx+'"><span class="ord__ck'+(done?' done':'')+'">'+(done?'✓':'')+'</span><span class="ord__ref">'+(r.theme?esc(r.theme)+' <span style="color:var(--o-muted);font-weight:400">· '+esc(r.ref)+'</span>':esc(r.ref))+'</span>'+(isc?'<span class="ord__tag">current</span>':'')+'</div>';
+      });
+      h+='<div class="ord" data-gosab="1" style="cursor:pointer"><span class="ord__ck">🕊️</span><span class="ord__ref" style="font-weight:600;color:var(--o-goldd)">Sabbath — reflect, rest &amp; solitude</span></div>';
+      h+='</div></div>';
+    });
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll('[data-wh]'),function(b){ b.onclick=function(){ b.parentElement.classList.toggle('open'); }; });
+    [].forEach.call(box.querySelectorAll('[data-idx]'),function(b){ b.onclick=function(){ beginLectio(+b.getAttribute('data-idx')); }; });
+    [].forEach.call(box.querySelectorAll('[data-gosab]'),function(b){ b.onclick=function(){ SEG='sabbath'; render(); }; });
+  }
+  function beginLectio(idx){
+    var all=flatReadings(), rd=all[idx]; if(!rd) return; var L=lec();
+    var noteKey=String(idx);
+    // Captured while the Pray step is on screen — the completion handler runs on
+    // the LAST step, by which point the Pray step's DOM (and its checkbox) is gone.
+    // Defaults ON so a prayer is kept in the Plan Keeper journal unless you opt out.
+    var wantJournal=true;
+    var steps=[
+      // Solo's four movements: Read · Think · Pray · Live
+      // Each reading may carry its own tailored prompt; otherwise shared wording.
+      { eyebrow:'Read', title:esc(rd.theme||rd.ref), html:silenceHtml()+
+        '<div class="oblk p">Quiet your heart. Let your breathing settle, and set your hurry aside. Speak, Lord — your servant is listening.</div>'+
+        '<div class="oblk r">'+esc(rd.ref)+' — read it slowly, aloud if you can. Read it more than once.'+(rd.read?' '+esc(rd.read):'')+'</div>'+
+        '<div id="lec-pass"><div class="ocenter" style="padding:1rem"><span class="spin"></span></div></div>'+
+        '<a class="obtn obtn--ghost obtn--block obtn--sm" href="'+nivUrl(rd.ref)+'" target="_blank" rel="noopener" style="margin-top:.3rem">Read it in the NIV 2011 →</a>',
+        onShow:function(c){ wireSilence(c); loadPassage(rd.ref, c.querySelector('#lec-pass')); } },
+      { eyebrow:'Think', title:'What is God saying?', html:
+        '<div class="oblk p">Read it again. Notice the word, phrase, or image that stands out — that seems meant for you today.</div>'+
+        '<div id="lec-pass2"><div class="ocenter" style="padding:1rem"><span class="spin"></span></div></div>'+
+        '<a class="obtn obtn--ghost obtn--block obtn--sm" href="'+nivUrl(rd.ref)+'" target="_blank" rel="noopener" style="margin:.3rem 0 .6rem">Read it in the NIV 2011 →</a>'+
+        '<div class="oblk r">'+(rd.think?esc(rd.think):'Sit with it. Why this, today? What is God drawing your attention toward — and what is he saying to you here?')+'</div>',
+        onShow:function(c){ loadPassage(rd.ref, c.querySelector('#lec-pass2')); } },
+      { eyebrow:'Pray', title:'Pray it back to God', html:
+        '<div class="oblk r">'+(rd.pray?esc(rd.pray):'Turn what you heard into prayer — thanks, confession, a request, a yes. Speak honestly to God.')+'</div>'+
+        '<label class="olabel">Your prayer / what you heard (optional)</label>'+
+        '<textarea class="ota" id="lec-note" placeholder="Write freely to the Lord…">'+esc(L.notes[noteKey]||'')+'</textarea>'+
+        '<label style="display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.86rem;margin-top:.6rem;color:var(--o-ink)"><input type="checkbox" id="lec-jrnl" style="width:20px;height:20px" checked> Also save this to my journal</label>',
+        onShow:function(c){ var ta=c.querySelector('#lec-note'); if(ta){ ta.value=(lec().notes[noteKey]||''); ta.oninput=function(){ var l=lec(); l.notes[noteKey]=ta.value; lset(KLEC,l); pushState(); }; } var jr=c.querySelector('#lec-jrnl'); if(jr){ jr.checked=wantJournal; jr.onchange=function(){ wantJournal=jr.checked; }; } },
+        onLeave:function(c){ var ta=c.querySelector('#lec-note'); if(ta){ var l=lec(); l.notes[noteKey]=ta.value; lset(KLEC,l); pushState(); } var jr=c.querySelector('#lec-jrnl'); if(jr) wantJournal=jr.checked; } },
+      { eyebrow:'Live', title:'Carry it into your day', html:silenceHtml()+
+        '<div class="oblk p">Rest a moment in God’s presence, carrying the word with you — you need not produce a feeling or insight; simply be with him.</div>'+
+        '<div class="oblk r">'+(rd.live?esc(rd.live):'Then take it with you: what is one way you will live this today — a step of obedience, love, or trust? Let the passage become your life, not just your reading.')+'</div>', onShow:wireSilence }
+    ];
+    openFlow('Lectio · '+rd.ref, steps, function(){
+      // save a journal copy if asked — use the checkbox state captured while the
+      // Pray step was on screen (its DOM node is gone by the time we reach here).
+      var txt=(lec().notes[noteKey]||'');
+      if(wantJournal && txt.trim()){ saveJournal('Lectio — '+rd.ref+'\n\n'+txt.trim(),'study'); }
+      markReading(idx); closeFlow();
+    });
+  }
+  function markReading(idx){ var l=lec(); if(l.done.indexOf(idx)<0) l.done.push(idx);
+    // advance the pointer to the next unread reading
+    var next=idx+1; while(l.done.indexOf(next)>=0) next++; if(next<PLAN.total_readings) l.cur=next; else l.cur=idx;
+    lset(KLEC,l); pushState(); if(SEG==='word') renderWord(); }
+  function loadPassage(ref, box){ if(!box) return;
+    fetch('https://bible-api.com/'+encodeURIComponent(ref)+'?translation=bsb',{headers:{'accept':'application/json'}})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ var vs=(d.verses||[]);
+        if(!vs.length){ box.innerHTML='<p class="otiny omuted">Couldn’t load the text here — tap “Read it in the NIV 2011” below to read it.</p>'; return; }
+        var html='<div class="opass"><div class="v">'+vs.map(function(v){ return '<sup>'+v.verse+'</sup>'+esc(String(v.text||'').replace(/\s+/g,' ').trim())+' '; }).join('')+'</div><div class="opass__src">Berean Standard Bible (public domain) · read in the NIV 2011 below</div></div>';
+        box.innerHTML=html;
+      })
+      .catch(function(){ box.innerHTML='<p class="otiny omuted">You’re offline — tap “Read it in the NIV 2011” below when you’re back online, or sit with the reference and pray.</p>'; });
+  }
+  // Save the typed reflection for a week as you go — kept on the page so it is
+  // there when you come back, without marking the week finished.
+  function saveReflectText(wkNum,text){ var R=ref(), k=String(wkNum); var e=R.log[k]||{done:false,ts:0,text:'',arc:''};
+    e.text=text; if(!e.arc){ e.arc=(PLAN.weeks[wkNum-1]||{}).arc||''; } R.log[k]=e; lset(KREF,R); pushState(); }
+  // Finishing a reflection marks the week done, keeps the words, and moves the
+  // pointer on to the next week automatically.
+  function completeReflection(wkNum,text,arc,wantJournal){ var R=ref(), k=String(wkNum), WK=PLAN.weeks.length||52;
+    var e=R.log[k]||{}; e.done=true; e.text=(text||e.text||''); e.arc=arc||e.arc||''; if(!e.ts) e.ts=Date.now(); R.log[k]=e;
+    R.cur=Math.max(1,Math.min(wkNum+1,WK));   // auto-advance to the next week
+    lset(KREF,R); pushState();
+    if(wantJournal && String(text||'').trim()){ saveJournal('Weekly reflection — week '+wkNum+(arc?' ('+arc+')':'')+'\n\n'+String(text).trim(),'study'); }
+  }
+  // Move the reflection pointer (manual advance / recall), persisted + synced.
+  function setReflectWeek(n){ var R=ref(), WK=PLAN.weeks.length||52; R.cur=Math.max(1,Math.min(n|0||1,WK)); lset(KREF,R); pushState(); if(SEG==='sabbath') renderSabbath(); }
+  function beginReflection(wkNum){
+    var WK=PLAN.weeks.length||52; wkNum=Math.max(1,Math.min(wkNum|0||1,WK));
+    var wk=PLAN.weeks[wkNum-1]; if(!wk) return;
+    var refs=wk.readings.map(function(r){ return '<a href="'+nivUrl(r.ref)+'" target="_blank" rel="noopener">'+esc(r.ref)+'</a>'; }).join(' · ');
+    var existing=ref().log[String(wkNum)]||{};
+    var refText=String(existing.text||'');     // captured + updated on input so it survives step changes
+    var wantJournal=!(existing.done);           // default on for a new reflection; off when just revisiting
+    var steps=[
+      { eyebrow:'Reflection · Week '+wk.w, title:'Gather the week', html:silenceHtml()+
+        '<div class="oblk p">Holy Spirit, help me look back over this week’s Scripture without hurry. Show me what you have been saying.</div>'+
+        '<div class="oblk r">This week you read: '+refs+'</div>', onShow:wireSilence },
+      { eyebrow:'Remember', title:'What has stayed with you?', html:
+        '<div class="oblk p">Which word, scene, or promise from this week keeps returning? Return to it now.</div>'+
+        '<div class="oblk r">Where did Scripture comfort you, correct you, or call you this week?</div>' },
+      { eyebrow:'Respond', title:'Write and pray', html:
+        '<label class="olabel">A reflection on the week (optional)</label>'+
+        '<textarea class="ota" id="ref-note" placeholder="What is God forming in me this week?">'+esc(refText)+'</textarea>'+
+        '<label style="display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.86rem;margin-top:.6rem;color:var(--o-ink)"><input type="checkbox" id="ref-jrnl" style="width:20px;height:20px"> Save this to my journal</label>',
+        onShow:function(c){ var ta=c.querySelector('#ref-note'); if(ta){ ta.value=refText; ta.oninput=function(){ refText=ta.value; saveReflectText(wkNum,refText); }; } var jr=c.querySelector('#ref-jrnl'); if(jr){ jr.checked=wantJournal; jr.onchange=function(){ wantJournal=jr.checked; }; } },
+        onLeave:function(c){ var ta=c.querySelector('#ref-note'); if(ta){ refText=ta.value; saveReflectText(wkNum,refText); } var jr=c.querySelector('#ref-jrnl'); if(jr) wantJournal=jr.checked; } },
+      { eyebrow:'Rest', title:'Into the Sabbath rest', html:silenceHtml()+
+        '<div class="oblk p">The week is gathered and given back to God. Now let it rest — and receive the Sabbath he has made for you.</div>', onShow:wireSilence }
+    ];
+    openFlow('Reflection · Week '+wk.w, steps, function(){
+      completeReflection(wkNum, refText, wk.arc, wantJournal);
+      closeFlow();
+      if(SEG==='sabbath') renderSabbath();
+    });
+  }
+
+  // ================= SABBATH =================
+  var SAB_TEMPLATE=['Unplug — phone & work away','A slow meal together','Worship / Scripture','A walk outdoors','Rest / nap','Time with Jaclyn & family','Play with Rhema Grace','Read something life-giving','Give thanks for the week'];
+  function renderSabbath(){
+    var now=new Date(), sat=sabbathSaturday(now), key=ymd(sat), store=lget(KSAB,{}), sb=store[key]||{items:[],intention:''};
+    var active=isSabbathNow(now), solitude=isSolitudeSat(sat);
+    // The weekly reflection has its own movable pointer (advance/recall by hand,
+    // auto-advance on finish). Its default — the first time, with nothing logged —
+    // is the week of the furthest reading actually completed; after that it follows
+    // the pointer, which sits one past the last week you reflected on.
+    var _L0=lec(), _rpw=PLAN.readings_per_week||6, WK=PLAN.weeks.length||52;
+    var _maxDone=(_L0.done&&_L0.done.length)?Math.max.apply(null,_L0.done):-1;
+    var _refIdx=_maxDone>=0?_maxDone:Math.min(_L0.cur,PLAN.total_readings-1);
+    var readWk=Math.max(1,Math.min(Math.floor(_refIdx/_rpw)+1,WK));
+    var R=ref();
+    var doneWeeks=Object.keys(R.log).filter(function(k){return R.log[k]&&R.log[k].done;}).map(Number);
+    var wkNum=R.cur|0;
+    if(!wkNum){ wkNum = doneWeeks.length ? Math.min(Math.max.apply(null,doneWeeks)+1,WK) : readWk; }
+    wkNum=Math.max(1,Math.min(wkNum,WK));
+    if(R.cur!==wkNum){ R.cur=wkNum; lset(KREF,R); }   // settle the default locally (pushed on next action)
+    var rEntry=R.log[String(wkNum)]||null, reflected=!!(rEntry&&rEntry.done);
+    var wkArc=(PLAN.weeks[wkNum-1]||{}).arc||'';
+    // Friday 6pm of this sabbath
+    var fri=new Date(sat); fri.setDate(fri.getDate()-1);
+    var h='<div class="osab"><span class="oeyebrow">The Sabbath</span><h2>Rest — you are not the Savior</h2>'+
+      '<p>From Friday 6:00 PM to Saturday 6:00 PM. Lay down the work — a day to reflect, to rest, and to be alone with the One who holds it all.</p>'+
+      '<span class="osab__state'+(active?' live':'')+'">'+(active?'Sabbath is now':'Next: '+DAYNM[fri.getDay()]+' '+MONTHNM[fri.getMonth()]+' '+fri.getDate()+', 6 PM')+'</span></div>';
+
+    // reflect — look back over the week (now kept on the Sabbath, not a separate day).
+    // Move between weeks with ‹ ›; finishing a reflection advances it automatically.
+    h+='<div class="ocard">'+
+      '<div class="osabrow"><span class="oeyebrow">Reflect · week '+wkNum+(wkArc?' · '+esc(wkArc):'')+'</span>'+
+        '<span class="osabnav">'+
+          '<button class="osabnav__b" id="ref-prev"'+(wkNum<=1?' disabled':'')+' aria-label="Earlier week">‹</button>'+
+          '<button class="osabnav__b" id="ref-next"'+(wkNum>=WK?' disabled':'')+' aria-label="Next week">›</button>'+
+        '</span></div>'+
+      '<h3 style="font-family:var(--o-serif);font-weight:600;margin:.25rem 0 .2rem">Look back over the week</h3>'+
+      (reflected
+        ? '<p class="omuted otiny" style="line-height:1.55;margin-bottom:.6rem"><b style="color:var(--o-yes)">Reflected ✓</b>'+(rEntry.ts?' · '+MONTHNM[new Date(rEntry.ts).getMonth()]+' '+new Date(rEntry.ts).getDate():'')+(String(rEntry.text||'').trim()?' · your words are kept below':'')+'</p>'+
+          '<button class="obtn obtn--gold obtn--block obtn--sm" id="sab-reflect">Revisit this reflection</button>'+
+          '<button class="obtn obtn--ghost obtn--block obtn--sm" id="sab-advance" style="margin-top:.5rem">Move on to week '+Math.min(wkNum+1,WK)+' →</button>'
+        : '<p class="omuted otiny" style="line-height:1.55;margin-bottom:.6rem">Before you rest, gather this week’s Scripture and give the week back to God.</p>'+
+          '<button class="obtn obtn--gold obtn--block obtn--sm" id="sab-reflect">Begin the weekly reflection</button>')+
+      '</div>';
+
+    // solitude — every Sabbath; a longer silence on the monthly solitude day
+    h+='<div class="ocard"><span class="oeyebrow">'+(solitude?'Monthly solitude':'Solitude')+'</span><h3 style="font-family:var(--o-serif);font-weight:600;margin:.25rem 0 .2rem">'+(solitude?'A longer silence with God':'Be alone with God')+'</h3><p class="omuted otiny" style="line-height:1.55;margin-bottom:.6rem">'+(solitude?'This Sabbath falls on your solitude day. Give God unhurried, undefended time.':'Come away by yourself for a while — no task, no audience. Just you and the Lord.')+'</p><button class="obtn obtn--navy obtn--block obtn--sm" id="sab-solitude">Enter a time of solitude</button></div>';
+
+    // intention
+    h+='<div class="ocard"><span class="oeyebrow">This Sabbath · '+MONTHNM[sat.getMonth()]+' '+sat.getDate()+'</span>'+
+      '<label class="olabel">An intention for your rest <span class="omuted" style="font-weight:400">(optional)</span></label>'+
+      '<input class="oin" id="sab-int" maxlength="200" placeholder="e.g. Unhurried. Grateful. Present with family." value="'+esc(sb.intention||'')+'">'+
+      '<p class="oeyebrow" style="margin:.7rem 0 .3rem">Plan your rest</p>'+
+      '<div class="oquick" id="sab-quick">'+SAB_TEMPLATE.map(function(t){return '<button class="oqk" data-add="'+esc(t)+'">+ '+esc(t)+'</button>';}).join('')+'</div>'+
+      '<div style="display:flex;gap:.4rem;margin:.3rem 0 .2rem"><input class="oin" id="sab-new" placeholder="Add something…" style="margin:0"><button class="obtn obtn--navy obtn--sm" id="sab-addbtn">Add</button></div>'+
+      '<div id="sab-list" style="margin-top:.5rem"></div></div>';
+
+    // a running record of the weekly reflections you've gathered (like the Word's journey)
+    var doneSorted=doneWeeks.slice().sort(function(a,b){return a-b;});
+    h+='<div class="ocard"><span class="oeyebrow">Your reflections</span>'+
+      '<div style="display:flex;align-items:baseline;gap:.5rem;margin:.1rem 0 .1rem"><span style="font-family:var(--o-serif);font-size:1.6rem;font-weight:600;color:var(--o-navy)">'+doneSorted.length+'</span><span class="omuted">of '+WK+' weeks gathered</span></div>'+
+      (doneSorted.length?'<div id="ref-log" style="margin-top:.4rem"></div>':'<p class="otiny omuted" style="margin:.2rem 0 0">None yet — each weekly reflection you finish will gather here, and you can reopen any one to read or add to it.</p>')+
+      '</div>';
+    h+='<p class="otiny omuted ocenter" style="line-height:1.5">Your Sabbath plan, reflections, and the week you’re on sync across your devices.</p>';
+    $('odyn').innerHTML=h;
+    fillSabList(key);
+    fillRefLog(doneSorted);
+    if($('sab-reflect')) $('sab-reflect').onclick=function(){ beginReflection(wkNum); };
+    if($('sab-advance')) $('sab-advance').onclick=function(){ setReflectWeek(wkNum+1); };
+    if($('ref-prev')) $('ref-prev').onclick=function(){ setReflectWeek(wkNum-1); };
+    if($('ref-next')) $('ref-next').onclick=function(){ setReflectWeek(wkNum+1); };
+    if($('sab-solitude')) $('sab-solitude').onclick=enterSolitude;
+    $('sab-int').onchange=function(){ var s=lget(KSAB,{}); s[key]=s[key]||{items:[],intention:''}; s[key].intention=$('sab-int').value; lset(KSAB,s); pushState(); };
+    $('sab-addbtn').onclick=function(){ var v=$('sab-new').value.trim(); if(!v) return; addSab(key,v); $('sab-new').value=''; };
+    $('sab-new').onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); $('sab-addbtn').onclick(); } };
+    [].forEach.call(document.querySelectorAll('#sab-quick [data-add]'),function(b){ b.onclick=function(){ addSab(key,b.getAttribute('data-add')); }; });
+  }
+  function fillRefLog(doneSorted){ var box=$('ref-log'); if(!box) return; var R=ref();
+    box.innerHTML=doneSorted.slice().reverse().map(function(n){ var e=R.log[String(n)]||{};
+      var arc=(PLAN.weeks[n-1]||{}).arc||e.arc||'';
+      var dt=e.ts?MONTHNM[new Date(e.ts).getMonth()]+' '+new Date(e.ts).getDate()+', '+new Date(e.ts).getFullYear():'';
+      var snip=String(e.text||'').replace(/\s+/g,' ').trim(); if(snip.length>90) snip=snip.slice(0,90)+'…';
+      return '<div class="ord" data-refwk="'+n+'" style="align-items:flex-start"><span class="ord__ck done">✓</span><span class="ord__ref" style="font-weight:600"><b style="color:var(--o-navy)">Week '+n+'</b>'+(arc?' <span style="color:var(--o-muted);font-weight:400">· '+esc(arc)+'</span>':'')+(dt?'<br><span class="otiny omuted" style="font-weight:400">'+esc(dt)+'</span>':'')+(snip?'<br><span class="otiny" style="color:var(--o-ink);font-weight:400">'+esc(snip)+'</span>':'')+'</span></div>';
+    }).join('');
+    [].forEach.call(box.querySelectorAll('[data-refwk]'),function(b){ b.onclick=function(){ var n=+b.getAttribute('data-refwk'); setReflectWeek(n); beginReflection(n); }; });
+  }
+  function addSab(key,title){ var s=lget(KSAB,{}); s[key]=s[key]||{items:[],intention:''}; s[key].items.push({title:title,done:false,ts:Date.now()}); lset(KSAB,s); pushState(); fillSabList(key); }
+  function fillSabList(key){ var box=$('sab-list'); if(!box) return; var s=lget(KSAB,{}), sb=s[key]||{items:[]};
+    if(!sb.items.length){ box.innerHTML='<p class="otiny omuted" style="padding:.3rem 0">Nothing planned yet — tap an idea above, or add your own.</p>'; return; }
+    box.innerHTML=sb.items.map(function(it,i){ return '<div class="osp"><span class="osp__ck'+(it.done?' done':'')+'" data-tog="'+i+'">'+(it.done?'✓':'')+'</span><span class="osp__tx"><b class="'+(it.done?'done':'')+'">'+esc(it.title)+'</b></span><button class="osp__x" data-del="'+i+'" aria-label="Remove">×</button></div>'; }).join('');
+    [].forEach.call(box.querySelectorAll('[data-tog]'),function(b){ b.onclick=function(){ var i=+b.getAttribute('data-tog'); var st=lget(KSAB,{}); st[key].items[i].done=!st[key].items[i].done; lset(KSAB,st); pushState(); fillSabList(key); }; });
+    [].forEach.call(box.querySelectorAll('[data-del]'),function(b){ b.onclick=function(){ var i=+b.getAttribute('data-del'); var st=lget(KSAB,{}); st[key].items.splice(i,1); lset(KSAB,st); pushState(); fillSabList(key); }; });
+  }
+  function enterSolitude(){
+    var steps=[
+      { eyebrow:'Solitude · Arrive', title:'Come away by yourself', html:silenceHtml(600)+
+        '<div class="oblk p">Jesus, you often withdrew to lonely places to pray. I come away now — no task, no audience, no performance. Just you and me.</div>'+
+        '<div class="oblk r">Give God unhurried time. There is nothing to achieve here.</div>', onShow:wireSilence },
+      { eyebrow:'Solitude · Release', title:'Lay it down', html:
+        '<div class="oblk p">Father, I set down the weight of the church, the family, the work, the names I carry. For this hour they are yours, not mine.</div>'+
+        '<div class="oblk r">Name silently what you are holding. Hand each one to God.</div>' },
+      { eyebrow:'Solitude · Listen', title:'Be with him', html:silenceHtml(600)+
+        '<div class="oblk p">Speak, Lord, for your servant is listening. I am not here to talk you into anything. I am here to be loved.</div>', onShow:wireSilence },
+      { eyebrow:'Solitude · Return', title:'Carry the peace', html:
+        '<div class="oblk p">Thank you for this rest. Let the stillness I received here go with me into the week. I belong to you.</div>' }
+    ];
+    openFlow('Solitude', steps, function(){ closeFlow(); });
+  }
+
+  // ================= shared: silence + flow overlay =================
+  function silenceHtml(dflt){ dflt=dflt||180; return '<div class="osil"><button class="obtn obtn--soft obtn--sm" data-silence="'+dflt+'">Keep silence</button></div>'; }
+  function wireSilence(c){ var b=c.querySelector('[data-silence]'); if(!b) return;
+    b.onclick=function(){ var secs=+b.getAttribute('data-silence'); runSilence(b.parentElement,secs); }; }
+  function runSilence(host,secs){
+    var left=secs;
+    host.innerHTML='<div class="obreath">breathe</div><div class="osilt" id="sil-t"></div><button class="obtn obtn--ghost obtn--sm" id="sil-stop">End silence</button>';
+    function fmt(s){ return Math.floor(s/60)+':'+pad(s%60); }
+    $('sil-t').textContent=fmt(left);
+    var iv=setInterval(function(){ left--; var t=$('sil-t'); if(!t){ clearInterval(iv); return; } if(left<=0){ clearInterval(iv); t.textContent='Amen.'; var br=host.querySelector('.obreath'); if(br) br.style.animationPlayState='paused'; return; } t.textContent=fmt(left); },1000);
+    var stop=$('sil-stop'); if(stop) stop.onclick=function(){ clearInterval(iv); host.innerHTML='<button class="obtn obtn--soft obtn--sm" data-silence="'+secs+'">Keep silence</button>'; wireSilence(host.parentElement); };
+  }
+
+  var FLOW={steps:[],i:0,done:null};
+  function openFlow(title,steps,onDone){ FLOW={steps:steps,i:0,done:onDone}; window.AUTODRAFT_SCOPE=title; $('oflow-ttl').textContent=title; $('oflow').classList.add('open'); document.documentElement.style.overflow='hidden'; showStep(); }
+  function closeFlow(){ var c=$('oflow-inner'); var st=FLOW.steps[FLOW.i]; if(st&&st.onLeave) try{ st.onLeave(c); }catch(_){}
+    window.AUTODRAFT_SCOPE=''; $('oflow').classList.remove('open'); document.documentElement.style.overflow=''; FLOW={steps:[],i:0,done:null}; }
+  function showStep(){ var st=FLOW.steps[FLOW.i]; if(!st) return;
+    $('oflow-inner').innerHTML='<div class="omovt">'+esc(st.eyebrow||'')+'</div><h2 class="omovh">'+st.title+'</h2>'+st.html;
+    $('oflow-prog').textContent=(FLOW.i+1)+' / '+FLOW.steps.length;
+    var foot=$('oflow-foot'); var last=FLOW.i===FLOW.steps.length-1;
+    foot.innerHTML=(FLOW.i>0?'<button class="obtn oprev" id="fl-prev">Back</button>':'')+
+      '<button class="obtn obtn--gold" id="fl-next">'+(last?'✦ Amen':'Continue')+'</button>';
+    if($('fl-prev')) $('fl-prev').onclick=function(){ leaveStep(); FLOW.i--; showStep(); scrollTop(); };
+    $('fl-next').onclick=function(){ leaveStep(); if(last){ if(FLOW.done) FLOW.done(); return; } FLOW.i++; showStep(); scrollTop(); };
+    if(st.onShow) try{ st.onShow($('oflow-inner')); }catch(_){}
+    scrollTop();
+  }
+  function leaveStep(){ var st=FLOW.steps[FLOW.i]; if(st&&st.onLeave) try{ st.onLeave($('oflow-inner')); }catch(_){} }
+  function scrollTop(){ try{ $('oflow-body').scrollTop=0; }catch(_){} }
+  $('oflow-x').onclick=function(){ closeFlow(); };
+
+  // ================= journal (durable, reuses the Keeper's worker) =================
+  function saveJournal(body,kind){ return api('/keeper/journal',{method:'POST',body:{kind:kind||'study',body:body,happened_on:ymd(new Date())}}); }
+  function offerJournal(prefill){
+    sheet('<h3 style="font-family:var(--o-serif);font-weight:600;margin:.1rem 0 .3rem">Amen.</h3>'+
+      '<p class="omuted otiny" style="margin:0 0 .6rem;line-height:1.5">Prayer kept. Want to carry anything from this time into your journal?</p>'+
+      '<textarea class="ota" id="oj-body" placeholder="A word, a burden, a gratitude… (optional)"></textarea>'+
+      '<div class="oerr" id="oj-err"></div>'+
+      '<button class="obtn obtn--gold obtn--block" id="oj-save" style="margin-top:.5rem">Save to journal</button>'+
+      '<button class="obtn obtn--ghost obtn--block obtn--sm" id="oj-skip" style="margin-top:.5rem">Not now</button>');
+    $('oj-skip').onclick=closeSheet;
+    $('oj-save').onclick=function(){ var t=$('oj-body').value.trim(); if(!t){ closeSheet(); return; }
+      $('oj-save').innerHTML='<span class="spin"></span>';
+      saveJournal((prefill?prefill+'\n\n':'')+t,'prayer').then(function(r){ if(r&&r.ok){ closeSheet(); } else if(r&&r.network){ $('oj-err').textContent='Offline — saved to this device only.'; setTimeout(closeSheet,1200); } else { $('oj-err').textContent=(r&&r.error)||'Could not save.'; $('oj-save').textContent='Save to journal'; } });
+    };
+  }
+  function sheet(html){ $('osheet-in').innerHTML=html; $('osheet').classList.add('open'); }
+  function closeSheet(){ $('osheet').classList.remove('open'); }
+  $('osheet').addEventListener('click',function(e){ if(e.target===$('osheet')) closeSheet(); });
+
+  boot();
+})();
+</script>

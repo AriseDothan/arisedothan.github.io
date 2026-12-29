@@ -28,7 +28,7 @@ When you give, you're quietly declaring that God, not money, is your security. Y
 
 Scripture is careful about the *how* of giving, not just the *whether*: "Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver." Notice what God is after, not a bigger number, but a freer heart. He'd rather have a small gift given with joy than a large one squeezed out under pressure.
 
-So generosity at Arise will never run on hype or manipulation. We're a Spirit-led people, and the Spirit doesn't strong-arm; he frees. If your giving is cheerful, keep going. If it's anxious, start smaller and let the joy catch up.
+So generosity at Church 13:8 will never run on hype or manipulation. We're a Spirit-led people, and the Spirit doesn't strong-arm; he frees. If your giving is cheerful, keep going. If it's anxious, start smaller and let the joy catch up.
 
 ## Start where you are
 

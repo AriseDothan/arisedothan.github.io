@@ -1,0 +1,103 @@
+<section class="section" id="main" style="padding-top:1.6rem">
+  <div class="container">
+
+    <div class="stack text-center live-intro">
+      <span class="eyebrow live-kicker" id="live-kicker"><span class="live-dot live-dot--off" id="live-dot" aria-hidden="true"></span> <span id="live-kicker-text">Offline</span></span>
+      <h1>Live with <span class="tg">Church 13:8</span></h1>
+      <p class="hero__sub live-sub">{{livestream.schedule}}</p>
+    </div>
+
+    <div class="live-stage">
+      <div id="live-shell">
+        <!-- Offline by default (no broken player). The script swaps in the live
+             stream the moment we're on air, and back to this when we're done. -->
+        <div class="live-offline">
+          <img class="live-logo" src="/android-chrome-192x192.png" alt="" width="84" height="84" loading="lazy">
+          <p class="live-offtext">We go live <strong>{{livestream.schedule_short}}</strong>.<br>The message appears here automatically the moment we're on.</p>
+        </div>
+      </div>
+
+      <div class="live-actions">
+        <a class="btn btn--gold" href="{{youtube.channel_url}}/live" target="_blank" rel="noopener">Watch on YouTube</a>
+        {{#if watch_enabled}}
+        <a class="btn btn--ghost" href="/watch/">Past messages</a>
+        {{else}}
+        <a class="btn btn--ghost" href="{{youtube.channel_url}}/streams" target="_blank" rel="noopener">Past messages</a>
+        {{/if}}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .live-intro { margin-bottom: 1.4rem; }
+  .live-kicker { display: inline-flex; align-items: center; gap: .45rem; text-transform: uppercase; }
+  .live-kicker.is-live { color: #c62f2f; }
+  .live-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #e23b3b; display: inline-block; animation: livepulse 1.8s infinite; }
+  .live-dot--off { background: #9aa3ad; animation: none; }
+  @keyframes livepulse { 0% { box-shadow: 0 0 0 0 rgba(226,59,59,.55); } 70% { box-shadow: 0 0 0 .5rem rgba(226,59,59,0); } 100% { box-shadow: 0 0 0 0 rgba(226,59,59,0); } }
+  .live-sub { color: var(--muted); max-width: 52ch; margin-left: auto; margin-right: auto; }
+  .live-stage { max-width: 820px; margin: 0 auto; }
+  .live-player { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #0b1b3a; box-shadow: 0 16px 44px rgba(11,27,58,.24); }
+  .live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .live-offline { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .9rem; aspect-ratio: 16 / 9; border-radius: 18px; padding: 1.4rem; color: var(--cream, #FAF8EC); background: linear-gradient(135deg, var(--accent, #1B4C81), #0F2C4A); box-shadow: 0 16px 44px rgba(11,27,58,.24); }
+  .live-offline .live-logo { width: 84px; height: 84px; opacity: .95; }
+  .live-offtext { max-width: 42ch; margin: 0; font-size: 1rem; line-height: 1.5; color: rgba(250,248,236,.9); }
+  .live-actions { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; margin-top: 1.3rem; }
+</style>
+
+<script>
+  (function () {
+    var ENDPOINT = "{{livestream.status_endpoint}}";
+    var CHANNEL = "{{youtube.channel_id}}";
+    var FORCE_ID = "{{livestream.video_id}}";
+    var shell = document.getElementById('live-shell');
+    var dot = document.getElementById('live-dot');
+    var kicker = document.getElementById('live-kicker');
+    var kickerText = document.getElementById('live-kicker-text');
+    var offlineHTML = shell.innerHTML;
+    var state = null;
+    function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+
+    function playerFrame(src) {
+      return '<div class="live-player"><iframe src="' + src + '" title="Church 13:8 live message"' +
+        ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"' +
+        ' allowfullscreen></iframe></div>';
+    }
+    function goLive(videoId) {
+      if (state === 'live') return;
+      state = 'live';
+      var src = videoId
+        ? ('https://www.youtube.com/embed/' + videoId + '?rel=0')
+        : ('https://www.youtube.com/embed/live_stream?channel=' + CHANNEL + '&rel=0');
+      shell.innerHTML = playerFrame(src);
+      dot.classList.remove('live-dot--off');
+      kicker.classList.add('is-live');
+      kickerText.textContent = _L('Live now','En vivo ahora');
+    }
+    function goOffline() {
+      if (state === 'off') return;
+      state = 'off';
+      shell.innerHTML = offlineHTML;
+      dot.classList.add('live-dot--off');
+      kicker.classList.remove('is-live');
+      kickerText.textContent = _L('Offline','Desconectado');
+    }
+
+    // A forced stream id always shows the player; no probing needed.
+    if (FORCE_ID) { goLive(FORCE_ID); return; }
+    // No probe configured — fall back to the keyless channel auto-embed.
+    if (!ENDPOINT) { goLive(null); kickerText.textContent = _L('Live','En vivo'); return; }
+
+    function check() {
+      fetch(ENDPOINT, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && d.live) { goLive(d.videoId); } else { goOffline(); } })
+        .catch(function () { /* worker unreachable: keep current state; buttons still work */ });
+    }
+    goOffline();
+    check();
+    setInterval(check, 60000);
+  })();
+</script>

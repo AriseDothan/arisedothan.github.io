@@ -1,0 +1,109 @@
+<!-- Printable card: "Church 13:8 is praying for Dothan's healers." A card Pastor
+     Brian can print and leave with the ER, Fire Station 6, and nurses. The QR
+     encodes the live /healers/ page (dedicated prayer-request landing). noindex. -->
+<style>
+  :root{ --h-navy:#1B4C81; --h-gold:#D7B448; --h-ink:#0F2C4A; --h-cream:#fffdf8; --h-line:#e6ddcb; --h-muted:#6b6256; }
+  .hcwrap{max-width:720px;margin:0 auto;padding:1.5rem 1rem 3rem;color:var(--h-ink);font-family:var(--font-body,-apple-system,sans-serif)}
+  .hc-actions{display:flex;gap:.45rem;justify-content:center;flex-wrap:wrap;margin:0 0 1rem}
+  .hc-btn{display:inline-flex;align-items:center;gap:.3rem;border:none;border-radius:999px;font-weight:700;font-size:.82rem;padding:.45rem .85rem;cursor:pointer;text-decoration:none;background:var(--h-navy);color:#fff;font-family:inherit;line-height:1}
+  .hc-btn svg{width:14px;height:14px}
+  .hc-btn--ghost{background:#fff;color:var(--h-navy);border:1.5px solid var(--h-navy)}
+  .hc-hint{text-align:center;color:var(--h-muted);font-size:.85rem;margin:0 0 1.4rem}
+
+  /* the card itself (prints at ~5x7) */
+  .healcard{background:var(--h-cream);border:2px solid var(--h-gold);border-radius:20px;padding:2.4rem 2rem;text-align:center;max-width:460px;margin:0 auto;box-shadow:0 10px 36px rgba(15,44,74,.12)}
+  .healcard__mark{width:72px;height:72px;margin:0 auto 1rem;border-radius:50%;background:var(--h-navy);border:2px solid var(--h-gold);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-heading,Georgia,serif);font-weight:700;font-size:1.3rem}
+  .healcard h1{font-family:var(--font-heading,Georgia,serif);font-size:1.7rem;line-height:1.2;margin:.2rem 0 .5rem;color:var(--h-navy)}
+  .healcard p{font-size:1rem;line-height:1.55;margin:0 0 1.1rem;color:var(--h-ink)}
+  .healcard__verse{font-style:italic;color:var(--h-muted);font-size:.92rem}
+  .healcard__qr{width:188px;height:188px;margin:1.1rem auto .6rem;padding:10px;background:#fff;border:1px solid var(--h-line);border-radius:12px}
+  .healcard__qr img,.healcard__qr canvas{width:100%;height:100%;display:block}
+  .healcard__scan{font-weight:800;color:var(--h-navy);font-size:.95rem;margin:.1rem 0 .1rem}
+  .healcard__url{color:var(--h-muted);font-size:.82rem;word-break:break-all}
+  .healcard__foot{margin-top:1rem;font-size:.8rem;color:var(--h-muted)}
+  /* this is a dedicated print card — keep the global CTAs from covering the QR */
+  #sticky-cta,.c138chat-launch{display:none !important}
+
+  @media print{
+    .hc-actions,.hc-hint{display:none !important}
+    .site-header,.site-footer,.app-tabbar,#sticky-cta,.c138chat-launch{display:none !important}
+    .hcwrap{padding:0}
+    .healcard{box-shadow:none;border-color:var(--h-gold);margin:0 auto;page-break-inside:avoid}
+    body{background:#fff}
+  }
+</style>
+
+<div class="hcwrap">
+  <div class="hc-actions">
+    <a class="hc-btn hc-btn--ghost" href="/keeper/">&larr; Plan Keeper</a>
+    <button class="hc-btn" id="hc-print" type="button">🖨 Print</button>
+    <a class="hc-btn hc-btn--ghost" href="/healers/">Prayer page</a>
+  </div>
+  <p class="hc-hint">Print this, cut to size, and leave it with the station or unit.</p>
+
+  <div class="healcard" id="healcard">
+    <div class="healcard__mark">13:8</div>
+    <h1>Church 13:8 is praying for Dothan&rsquo;s healers</h1>
+    <p>Doctors, nurses, EMTs, firefighters &mdash; the ones who run toward the hurting. We see you, and we&rsquo;re praying for you by name. Thank you for how you care for our city.</p>
+    <p class="healcard__verse">&ldquo;Jesus Christ is the same yesterday and today and forever.&rdquo; &mdash; Hebrews 13:8</p>
+    <div class="healcard__qr" id="hc-qr"></div>
+    <div class="healcard__scan">Scan to share a prayer request</div>
+    <div class="healcard__url" id="hc-url"></div>
+    <div class="healcard__foot">Church 13:8 &middot; A Spirit-filled, Scripture-centered church in Dothan &middot; Follow &middot; Become &middot; Do</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+  (function(){
+    // Encode the SAME site this card is viewed/printed from, so the QR always
+    // lands on a live /healers/ (preview now, church138.com after launch). Falls
+    // back to the configured domain only if there's no web origin (e.g. file://).
+    var loc=window.location||{};
+    var base=(loc.origin && loc.origin.indexOf('http')===0) ? loc.origin : 'https://{{domain}}';
+    var host=loc.host || '{{domain}}';
+    var url=base+'/healers/';
+    var u=document.getElementById('hc-url'); if(u) u.textContent=host+'/healers/';
+    function draw(){
+      try{
+        new QRCode(document.getElementById('hc-qr'), { text:url, width:168, height:168, colorDark:'#1B4C81', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M });
+      }catch(e){
+        // Fallback: a plain link if the QR library didn't load.
+        var q=document.getElementById('hc-qr'); if(q) q.innerHTML='<div style="font-size:.8rem;padding:1rem;color:#6b6256">Visit <b>'+host+'/healers/</b> to share a prayer request.</div>';
+      }
+    }
+    if(window.QRCode) draw(); else { var t=setInterval(function(){ if(window.QRCode){ clearInterval(t); draw(); } },120); setTimeout(function(){ clearInterval(t); if(!document.querySelector('#hc-qr img,#hc-qr canvas')) draw(); },3000); }
+
+    // In a normal browser, window.print() works. Inside an installed iOS PWA
+    // (Home Screen app) it is a no-op and window.open() is blocked, so we hand
+    // the card to the native iOS Share sheet — which includes Print (and "Save
+    // to Files" / open in a browser) — via the Web Share API.
+    var standalone = false;
+    try{ standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }catch(e){}
+    function shareUrlFallback(){
+      if(navigator.share){ navigator.share({ title:'Church 13:8 — prayer card', url: location.href }).catch(function(){ try{ window.open(location.href,'_blank'); }catch(e){} }); }
+      else { try{ window.open(location.href,'_blank'); }catch(e){} }
+    }
+    function shareCardImage(){
+      // Render the card to a PNG and hand it to the iOS Share sheet, which always
+      // offers Print and Save Image for an image file. Falls back to sharing the URL.
+      if(!window.html2canvas || !navigator.canShare){ shareUrlFallback(); return; }
+      html2canvas(document.getElementById('healcard'), { scale: 3, backgroundColor: '#fffdf8', useCORS: true }).then(function(canvas){
+        canvas.toBlob(function(blob){
+          if(!blob){ shareUrlFallback(); return; }
+          try{
+            var file = new File([blob], 'church138-healers-card.png', { type: 'image/png' });
+            if(navigator.canShare({ files: [file] })){ navigator.share({ files: [file], title: 'Church 13:8 prayer card' }).catch(function(){ shareUrlFallback(); }); }
+            else { shareUrlFallback(); }
+          }catch(e){ shareUrlFallback(); }
+        }, 'image/png');
+      }).catch(shareUrlFallback);
+    }
+    var b=document.getElementById('hc-print');
+    if(b) b.addEventListener('click',function(){
+      if(!standalone){ try{ window.print(); }catch(e){} return; }
+      shareCardImage();   // installed app: can't window.print() — share an image to the Print sheet
+    });
+  })();
+</script>

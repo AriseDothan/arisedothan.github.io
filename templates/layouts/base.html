@@ -8,6 +8,56 @@
   {{#if page.noindex}}<meta name="robots" content="noindex, nofollow">{{/if}}
   <link rel="canonical" href="https://{{domain}}{{page.path}}">
 
+  {{#if favicons}}
+  <!-- Favicons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0F2C4A">
+  {{/if}}
+
+  {{#if pwa}}
+  <!-- PWA (installable app) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="{{business.name}}">
+  {{/if}}
+
+  {{#if pwa}}
+  <!-- App vs. web: set html.in-app / html.in-web BEFORE paint, so the installed
+       app (standalone) gets app-only chrome (the bottom tab bar) site-wide and
+       the website never shows it. Mirrors ChurchPWA.isStandalone(); the
+       localhost ?view=app toggle is a local preview helper only. -->
+  <script>
+  (function(){
+    var realStandalone=false;
+    try{realStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}catch(e){}
+    var standalone=realStandalone;
+    var _p=location.pathname.replace(/index\.html$/,'');
+    // App view in a browser: the installed app isn't the only way in. An explicit
+    // ?view=app link (or a remembered choice) puts a plain browser into the app
+    // view — app chrome + app screens — and it sticks for the tab via
+    // sessionStorage so moving between pages stays in the app. ?view=web leaves it
+    // (but can't override the truly-installed app).
+    try{
+      if(/[?&]view=app(\b|=)/.test(location.search)){standalone=true;sessionStorage.setItem('c138_view_app','1');}
+      else if(/[?&]view=web(\b|=)/.test(location.search)){sessionStorage.removeItem('c138_view_app');if(!realStandalone)standalone=false;}
+      else if(sessionStorage.getItem('c138_view_app')==='1'){standalone=true;}
+    }catch(e){}
+    // The app home is the app's front door — opening it, even in a plain browser,
+    // enters the app view so it matches the installed app exactly.
+    if(_p==='/app-home'||_p==='/app-home/'){standalone=true;try{sessionStorage.setItem('c138_view_app','1');}catch(e){}}
+    // In the app, the "Get the app" page is pointless — send it to the app home
+    // instead (before paint, so it never flashes).
+    if(standalone&&(_p==='/app'||_p==='/app/')){location.replace('/app-home/');return;}
+    document.documentElement.classList.add(standalone?'in-app':'in-web');
+  })();
+  </script>
+  {{/if}}
+
   <!-- Open Graph -->
   <meta property="og:title" content="{{page.title}}">
   <meta property="og:description" content="{{page.meta_description}}">
@@ -22,10 +72,19 @@
   <meta name="twitter:description" content="{{page.meta_description}}">
   <meta name="twitter:image" content="https://{{domain}}/{{page.og_image}}">
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="{{{fonts_url}}}" rel="stylesheet">
+  <!-- Fonts: self-hosted (woff2 variable), same-origin so they're cached by the
+       service worker and need no round-trip to Google. Preload the two primary
+       Latin faces; latin-ext + italic lazy-load by unicode-range / style. -->
+  <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face{font-family:'Fraunces';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:'Fraunces';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/fraunces-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+    @font-face{font-family:'Fraunces';font-style:italic;font-weight:400 900;font-display:swap;src:url(/fonts/fraunces-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:'Fraunces';font-style:italic;font-weight:400 900;font-display:swap;src:url(/fonts/fraunces-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+    @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/jost-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/jost-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+  </style>
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="/css/variables.css?v={{cachebust}}">
@@ -48,6 +107,47 @@
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','{{integrations.google_tag_manager_id}}');</script>
   {{/if}}
+
+  <!-- Text-size preference: apply BEFORE paint so larger text never flashes.
+       Scales the root font-size (rem-based sizing scales with it). 1–1.4. -->
+  <script>(function(){try{var s=parseFloat(localStorage.getItem('c138_textscale')||'1');if(s>1&&s<=1.4){document.documentElement.style.fontSize=(s*100)+'%';document.documentElement.setAttribute('data-ts',String(s));}}catch(e){}})();</script>
+
+  <!-- Shared app UI helpers: a toast (with an aria-live region so changes are
+       announced), the text-size setter/getter, and ONE copy of the discipleship
+       "next step" copy so the app home and the Mission hub never diverge. -->
+  <style>
+    #c138-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);z-index:2200;max-width:min(92vw,440px);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+    html.in-app #c138-toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+    #c138-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .c138-toast__i{pointer-events:auto;background:#17406e;color:#fff;border-radius:12px;padding:.7rem .95rem;font-size:.95rem;font-weight:600;line-height:1.35;box-shadow:0 10px 30px rgba(15,44,74,.3);display:flex;gap:.55rem;align-items:flex-start}
+    .c138-toast__i.ok{background:#1f7a4d}.c138-toast__i.err{background:#9a2a1e}
+    .c138-toast__i .ic{flex:0 0 auto;font-weight:800}
+    @media (prefers-reduced-motion:reduce){#c138-toast{transition:none}}
+  </style>
+  <script>
+  (function(){
+    window.c138toast=function(msg,type){
+      var box=document.getElementById('c138-toast');
+      if(!box){ box=document.createElement('div'); box.id='c138-toast'; box.setAttribute('role','status'); box.setAttribute('aria-live','polite'); box.setAttribute('aria-atomic','true'); (document.body||document.documentElement).appendChild(box); }
+      var safe=String(msg==null?'':msg).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});
+      var ic=type==='ok'?'✓':(type==='err'?'!':'•');
+      box.innerHTML='<div class="c138-toast__i '+(type==='ok'?'ok':(type==='err'?'err':''))+'"><span class="ic" aria-hidden="true">'+ic+'</span><span>'+safe+'</span></div>';
+      box.classList.add('show'); clearTimeout(box._t); box._t=setTimeout(function(){ box.classList.remove('show'); }, type==='err'?4800:2800);
+    };
+    window.c138GetTextScale=function(){ try{ return Math.max(1,Math.min(1.4,parseFloat(localStorage.getItem('c138_textscale')||'1')||1)); }catch(e){ return 1; } };
+    window.c138SetTextScale=function(s){ s=Math.max(1,Math.min(1.4,parseFloat(s)||1)); try{ localStorage.setItem('c138_textscale',String(s)); }catch(e){} document.documentElement.style.fontSize=(s===1?'':(s*100)+'%'); document.documentElement.setAttribute('data-ts',String(s)); return s; };
+    // One source of truth for the pathway "your next step" copy (also used by the Mission hub).
+    window.C138_PATHWAY_NEXT={
+      said_yes:{t:'Have you put your trust in Jesus?',t_es:'¿Has puesto tu confianza en Jesús?',p:'The best decision you’ll ever make.',p_es:'La mejor decisión que tomarás en la vida.',mark:'I’ve said yes to Jesus',mark_es:'Le dije que sí a Jesús',link:'/gospel/',linkt:'Walk through the Gospel Story',linkt_es:'Recorre la Historia del Evangelio'},
+      baptized:{t:'Follow him in baptism.',t_es:'Síguelo en el bautismo.',p:'The first step of obedience for a new believer — a public celebration of new life in Jesus.',p_es:'El primer paso de obediencia para un nuevo creyente — una celebración pública de la nueva vida en Jesús.',mark:'I’ve been baptized',mark_es:'Me bauticé',link:'/baptism/',linkt:'Ready to be baptized?',linkt_es:'¿Listo para bautizarte?'},
+      spirit:{t:'Be filled with the Spirit.',t_es:'Sé lleno del Espíritu.',p:'Jesus is the Baptizer with the Holy Spirit — power to live for him, to love, and to witness. It’s for every believer who asks.',p_es:'Jesús es quien bautiza con el Espíritu Santo — poder para vivir para él, para amar y para ser testigo. Es para todo creyente que lo pide.',mark:'I’ve been filled with the Spirit',mark_es:'Fui lleno del Espíritu',link:'/spirit/',linkt:'The baptism in the Spirit',linkt_es:'El bautismo en el Espíritu'},
+      oriented:{t:'Get to know Church 13:8.',t_es:'Conoce a Church 13:8.',p:'A short, self-paced walk through who we are — our heart, rhythms, and how we grow together.',p_es:'Un recorrido breve y a tu ritmo por quiénes somos — nuestro corazón, nuestras rutinas y cómo crecemos juntos.',mark:'I’ve finished orientation',mark_es:'Terminé la orientación',link:'/app-orientation/',linkt:'Start the orientation',linkt_es:'Comienza la orientación'},
+      in_dmc:{t:'Join a few people, becoming like Jesus together.',t_es:'Únete a un grupo pequeño para transformarse en Jesús juntos.',p:'A Disciple-Making Community (DMC) is a few people who meet each week to follow Jesus, cheer each other on, and help each other do the same.',p_es:'Una Comunidad que Hace Discípulos (DMC) es un grupo pequeño que se reúne cada semana para seguir a Jesús, animarse y ayudarse a hacer lo mismo.',link:'/dmc/',linkt:'Find or start a DMC',linkt_es:'Encuentra o inicia un DMC'},
+      leading:{t:'Find your part in the body.',t_es:'Encuentra tu parte en el cuerpo.',p:'Every part matters — lead the Discovery, come alongside as an apprentice (learning to lead), open your home (host), shepherd and care for the people, or drive your group’s mission. Take the part God has gifted you; the facilitator is one gift, not the ceiling.',p_es:'Cada parte importa — dirige el Descubrimiento, acompaña como aprendiz (aprendiendo a dirigir), abre tu casa (anfitrión), pastorea y cuida a las personas, o impulsa la misión de tu grupo. Toma la parte que Dios te regaló; el facilitador es un don, no el límite.',link:'/dmc/',linkt:'Choose your part',linkt_es:'Elige tu parte'},
+      multiplying:{t:'Help your group multiply.',t_es:'Ayuda a tu grupo a multiplicarse.',p:'When your DMC sends out a new group, every part of it shares in the fruit — the host and the shepherd as much as the leader. A disciple-making community that makes more.',p_es:'Cuando tu DMC envía un nuevo grupo, cada parte comparte el fruto — el anfitrión y el pastor tanto como el líder. Una comunidad que hace discípulos y hace más.',link:'/dmc/',linkt:'Open my DMC',linkt_es:'Abre mi DMC'}
+    };
+  })();
+  </script>
 </head>
 <body>
 
@@ -57,6 +157,158 @@
 {{/if}}
 
 {{> header}}
+
+<!-- ===== Global app search overlay ====================================
+     ONE search entry point for the whole app. Opened by the header search
+     button (which only appears in the installed app or when a member is
+     signed in), it works on every page — browser and installed app alike —
+     so a signed-in member can search from anywhere, not just the app home.
+     App-only destinations (the prayer wall) are hidden outside the app. -->
+<div class="c138search" id="c138search" role="dialog" aria-modal="true" aria-label="Search the app" hidden>
+  <div class="c138search__scrim" data-c138search-close></div>
+  <div class="c138search__panel" role="document">
+    <div class="c138search__bar">
+      <svg class="c138search__mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="c138search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false"
+        placeholder="Search — prayer, a devotional, a study, giving…" aria-label="Search the app"
+        role="combobox" aria-expanded="false" aria-controls="c138search-results" aria-autocomplete="list">
+      <button type="button" class="c138search__close" aria-label="Close search" data-c138search-close>Esc</button>
+    </div>
+    <ul class="c138search__results" id="c138search-results" role="listbox" aria-label="Search results"></ul>
+  </div>
+</div>
+<style>
+  .c138search{position:fixed;inset:0;z-index:3000;display:none}
+  .c138search[data-open]{display:block}
+  .c138search__scrim{position:absolute;inset:0;background:rgba(15,28,46,.55)}
+  .c138search__panel{position:relative;max-width:620px;margin:0 auto;background:#fff;border-radius:0 0 18px 18px;
+    box-shadow:0 20px 50px rgba(15,44,74,.3);padding:.8rem;animation:c138searchIn .16s ease}
+  html.in-app .c138search__panel{padding-top:calc(.8rem + env(safe-area-inset-top))}
+  @keyframes c138searchIn{from{transform:translateY(-10px);opacity:.5}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){.c138search__panel{animation:none}}
+  .c138search__bar{display:flex;align-items:center;gap:.5rem;border:1.5px solid var(--border,#e2e2e2);border-radius:14px;padding:.5rem .7rem;background:#fafafa}
+  .c138search__bar:focus-within{border-color:var(--gold,#D7B448);background:#fff}
+  .c138search__mag{width:20px;height:20px;color:var(--accent,#1B4C81);flex:0 0 auto}
+  .c138search__bar input{flex:1 1 auto;min-width:0;border:none;background:none;font:inherit;font-size:1.05rem;outline:none;color:inherit}
+  .c138search__close{flex:0 0 auto;border:1px solid var(--border,#e2e2e2);background:#fff;color:var(--muted2,#777);border-radius:8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:.3rem .5rem;cursor:pointer}
+  .c138search__results{list-style:none;padding:0;margin:.6rem 0 .2rem;display:flex;flex-direction:column;gap:.35rem;max-height:62vh;overflow:auto}
+  .c138search__results a{display:flex;align-items:baseline;gap:.5rem;text-decoration:none;color:var(--accent,#1B4C81);border:1.5px solid var(--border,#eee);border-radius:12px;padding:.6rem .8rem;font-weight:700}
+  .c138search__results a:hover,.c138search__results a.is-active{border-color:var(--gold,#D7B448);background:#fffdf5}
+  .c138search__results .sr-sub{color:var(--muted2,#888);font-weight:500;font-size:.85rem}
+  .c138search__empty{color:var(--muted2,#888);font-size:.92rem;padding:.6rem .3rem}
+</style>
+<script>
+(function(){
+  var ov=document.getElementById('c138search'); if(!ov) return;
+  var inp=document.getElementById('c138search-input'), box=document.getElementById('c138search-results');
+  var inApp=document.documentElement.classList.contains('in-app');
+  // k = search keywords (invisible, bilingual EN+ES so a query in either language
+  // matches; diacritics are stripped at match time so "oracion" finds "oración").
+  // Visible l/s are translated in the DOM by the i18n engine (English stays the
+  // source for matching + English UI).
+  var DEST=[
+    { l:'Glossary — what we mean', h:'/app-orientation/#glossary', s:'B.E.L.L.S., DMC, oikos…', k:'glossary define definition meaning word words jargon insider bells dmc dbs oikos my one foursquare move up in out what does mean explain glosario definicion significado terminos jerga que significa' },
+    { l:'Daily Mission (B.E.L.L.S.)', h:'/bells/', s:'Live sent & journal it', k:'bless eat listen learn sent journal mission log living sent bells daily mision diaria enviado diario registro bitacora habitos' },
+    { l:'My DMC', h:'/dmc/', s:'Your group', k:'dmc disciple making community discovery bible study group become weekly grupo comunidad estudio biblico descubrimiento' },
+    { l:'Gospel Story', h:'/gospel/', s:'Share the good news', k:'gospel good news jesus share evangelism big story believe saved evangelio buena noticia buenas nuevas compartir salvacion historia' },
+    { l:'Mission & Discipleship', h:'/mission/', s:'Your pathway & My One', k:'mission discipleship grow pathway follow become do my one oikos next step journey mision discipulado crece camino sigue transformate haz mi persona siguiente paso' },
+    { l:'What is a disciple?', h:'/disciple/', s:'Our definition', k:'disciple definition meaning what is discipulo definicion que es significado' },
+    { l:'Watch Live', h:'/live/', s:'Messages as they happen', k:'live watch stream streaming video message sermon broadcast youtube online service worship en vivo ver transmision mensaje predica culto en linea adoracion' },
+    { l:'Orientation', h:'/app-orientation/', s:'Get to know us', k:'orientation start here get to know new welcome about orientacion empieza aqui conocenos nuevo bienvenido acerca' },
+    { l:'Equip', h:'/equip/', s:'Short trainings', k:'equip training learn hand it on leader teach equipar capacitacion entrenamiento aprende lider ensenar' },
+    { l:'Family', h:'/family/', s:'Disciple your home', k:'family kids children home family table discipleship parents familia ninos hijos hogar mesa padres' },
+    { l:'Baptism', h:'/baptism/', s:'Follow him in the water', k:'baptism baptized water follow step bautismo bautizado agua seguir paso' },
+    { l:'Filled with the Spirit', h:'/spirit/', s:'Baptism in the Spirit', k:'holy spirit baptism filled power tongues pentecost espiritu santo lleno poder lenguas pentecostes' },
+    { l:'Prayer Wall', h:'/app-home/#prayer', s:'Pray together', k:'prayer pray request wall share need oracion orar peticion muro necesidad', app:true },
+    { l:'21 Days of Prayer', h:'/21-days/', s:'Prayer & fasting', k:'21 days prayer fasting fast january devotional dias oracion ayuno enero devocional' },
+    { l:'Gatherings', h:'/gatherings/', s:'When & where we meet', k:'gatherings worship sunday service meet when where time location reuniones adoracion domingo culto reunirse cuando donde hora lugar' },
+    { l:'Give', h:'/give/', s:'Give online', k:'give giving tithe offering donate generosity money dar ofrendar ofrenda diezmo donar generosidad dinero en linea' },
+    { l:'Say hello', h:'/connect/', s:'Reach out', k:'say hi hello connect contact new here reach out visit saluda hola conectar contacto nuevo aqui escribir visitar' },
+    { l:'What we believe', h:'/beliefs/', s:'Our beliefs', k:'beliefs believe foursquare doctrine faith declaration creencias creer creemos cuadrangular doctrina fe declaracion' }
+  ];
+  var es=false; try{ es=localStorage.getItem('c138_lang')==='es'; }catch(e){}
+  // DEST = the ~18 app SECTIONS (inline, always ready). The DEEP layer —
+  // individual devotionals, equip trainings, Lectio studies — is generated at
+  // build time (/search-extra.js) and lazy-loaded on first open, then merged.
+  var LIST=[];
+  function rebuild(){ LIST=DEST.concat(window.C138_SEARCH_EXTRA||[]).filter(function(d){ return inApp || !d.app; }); }
+  rebuild();
+  var extraTried=false;
+  function loadExtra(cb){
+    if(window.C138_SEARCH_EXTRA||extraTried){ cb(); return; }
+    extraTried=true;
+    var sc=document.createElement('script'); sc.src='/search-extra.js';
+    sc.onload=function(){ rebuild(); cb(); }; sc.onerror=function(){ cb(); };
+    document.head.appendChild(sc);
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  // Fold case + strip diacritics so a Spanish query matches with or without accents.
+  function sNorm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  var active=-1;
+  function dLabel(d){ return (es && d.l_es) ? d.l_es : d.l; }
+  function dSub(d){ return (es && d.s_es) ? d.s_es : d.s; }
+  function results(q){
+    q=sNorm((q||'').trim());
+    var cur = q ? LIST.filter(function(d){ return sNorm((d.l||'')+' '+(d.s||'')+' '+(d.k||'')+' '+(d.l_es||'')+' '+(d.s_es||'')).indexOf(q)>=0; }) : LIST.slice();
+    cur=cur.slice(0,10);
+    if(!cur.length){ box.innerHTML='<li class="c138search__empty">No match — try “pray”, “give”, “DMC”, or “baptism”.</li>'; inp.setAttribute('aria-expanded','true'); active=-1; return; }
+    active=0;
+    box.innerHTML=cur.map(function(d,i){ var S=dSub(d); return '<li role="option"><a href="'+d.h+'" class="'+(i===0?'is-active':'')+'">'+esc(dLabel(d))+(S?' <span class="sr-sub">· '+esc(S)+'</span>':'')+'</a></li>'; }).join('');
+    inp.setAttribute('aria-expanded','true');
+  }
+  function setActive(i){ var as=box.querySelectorAll('a'); if(!as.length) return; active=(i+as.length)%as.length; for(var j=0;j<as.length;j++) as[j].classList.toggle('is-active',j===active); as[active].scrollIntoView({block:'nearest'}); }
+  function open(){ ov.hidden=false; ov.setAttribute('data-open',''); try{document.documentElement.style.overflow='hidden';}catch(e){} inp.value=''; results(''); loadExtra(function(){ results(inp.value); }); setTimeout(function(){ try{inp.focus();}catch(e){} },30); }
+  function close(){ ov.removeAttribute('data-open'); ov.hidden=true; try{document.documentElement.style.overflow='';}catch(e){} inp.value=''; box.innerHTML=''; }
+  window.c138OpenSearch=open;
+  inp.addEventListener('input',function(){ results(inp.value); });
+  inp.addEventListener('keydown',function(e){
+    var as=box.querySelectorAll('a');
+    if(e.key==='ArrowDown'){ e.preventDefault(); setActive(active+1); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); setActive(active-1); }
+    else if(e.key==='Enter'){ if(as[active]){ e.preventDefault(); location.href=as[active].getAttribute('href'); } }
+    else if(e.key==='Escape'){ close(); }
+  });
+  Array.prototype.forEach.call(ov.querySelectorAll('[data-c138search-close]'),function(b){ b.addEventListener('click',close); });
+})();
+</script>
+
+{{#unless page.noindex}}
+<!-- Welcome-back banner: a one-line nudge for a returning member (an app session
+     is saved on this device) to pick up in their hub. Public pages only, website
+     only (not the installed app), dismissible for the session. -->
+<div class="welcomeback" id="welcomeback" hidden>
+  <div class="container welcomeback__inner">
+    <span class="welcomeback__msg"><strong>Welcome back.</strong> Pick up where you left off.</span>
+    <a class="welcomeback__go" href="/mission/">Open your hub &rarr;</a>
+    <button class="welcomeback__x" type="button" aria-label="Dismiss">&times;</button>
+  </div>
+</div>
+<style>
+  .welcomeback{background:var(--navy,#1B4C81);color:#fff;font-family:var(--font-body,system-ui,sans-serif)}
+  .welcomeback__inner{display:flex;align-items:center;gap:.9rem;padding:.55rem 1rem;flex-wrap:wrap}
+  .welcomeback__msg{font-size:.92rem;flex:1 1 auto;min-width:0}
+  .welcomeback__msg strong{color:var(--gold,#D7B448)}
+  .welcomeback__go{flex:0 0 auto;color:#fff;font-weight:800;font-size:.9rem;text-decoration:none;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .8rem}
+  .welcomeback__go:hover{background:rgba(255,255,255,.12)}
+  .welcomeback__x{flex:0 0 auto;background:none;border:none;color:rgba(255,255,255,.75);font-size:1.4rem;line-height:1;cursor:pointer;padding:.1rem .3rem}
+  html.in-app .welcomeback{display:none}
+</style>
+<script>
+  (function(){
+    try{
+      if(document.documentElement.classList.contains('in-app')) return;
+      var t=''; try{ t=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+      if(!t) return;
+      var done=''; try{ done=sessionStorage.getItem('c138_wb_dismiss')||''; }catch(e){}
+      if(done) return;
+      var el=document.getElementById('welcomeback'); if(!el) return;
+      el.hidden=false;
+      var x=el.querySelector('.welcomeback__x');
+      if(x) x.addEventListener('click',function(){ el.hidden=true; try{ sessionStorage.setItem('c138_wb_dismiss','1'); }catch(e){} });
+    }catch(e){}
+  })();
+</script>
+{{/unless}}
 
 <main>
 {{{page.content}}}
@@ -68,11 +320,271 @@
 {{> sticky-cta}}
 {{/unless}}
 
+{{#if pwa}}
+<!-- App bottom tab bar: shown ONLY in the installed app (html.in-app), on every
+     page, so Home is always one tap away. Hidden on the website. -->
+<nav class="app-tabbar" aria-label="App navigation">
+  <a href="/app-home/" data-match="/app-home/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    <span>Home</span>
+  </a>
+  <a href="/mission/" data-match="/mission/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V11"/><path d="M12 13C12 9 8.5 7 4.5 7.5 4 11.5 7.5 13.5 12 13"/><path d="M12 11c0-3.3 3-5.5 7-5 .4 3.6-2.6 5.6-7 5"/></svg>
+    <span>Grow</span>
+  </a>
+  <a href="/rhythms/" data-match="/rhythms/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    <span>Abide</span>
+  </a>
+  <a href="/bells/" data-match="/bells/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.1 4.1l1.7 1.7M18.2 18.2l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.1 19.9l1.7-1.7M18.2 5.8l1.7-1.7"/></svg>
+    <span>Daily Mission</span>
+  </a>
+  <a href="/dmc/" data-match="/dmc/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.6"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M15.5 3.2a4 4 0 0 1 0 7.6"/></svg>
+    <span>DMC</span>
+  </a>
+</nav>
+<style>
+  .app-tabbar{display:none}
+  /* The shared app sub-header (back · title · hub) is app chrome only — never
+     render it on the public website, even on pages that include the partial. */
+  html:not(.in-app) .c138bar{display:none}
+  html.in-app .app-tabbar{
+    display:grid;grid-template-columns:repeat(5,1fr);
+    position:fixed;left:0;right:0;bottom:0;z-index:900;
+    background:var(--card,#fff);border-top:1px solid var(--border);
+    padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -6px 22px rgba(15,44,74,.10);
+  }
+  html.in-app .app-tabbar a, html.in-app .app-tabbar button{
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;
+    padding:.5rem .15rem .55rem;text-decoration:none;color:var(--muted2,#8a8a8a);
+    font-size:.63rem;font-weight:700;letter-spacing:.01em;line-height:1.05;
+    background:none;border:none;cursor:pointer;font-family:inherit;
+    -webkit-tap-highlight-color:transparent;transition:color .15s;
+  }
+  html.in-app .app-tabbar a svg, html.in-app .app-tabbar button svg{width:23px;height:23px;display:block;flex:0 0 auto}
+  html.in-app .app-tabbar span{white-space:normal;text-align:center;max-width:9ch}
+  html.in-app .app-tabbar a.is-active{color:var(--accent)}
+  /* Clear the bar so content and footer aren't hidden behind it. */
+  html.in-app body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  /* The bar replaces the website's bottom sticky CTA inside the app. */
+  html.in-app #sticky-cta{display:none}
+  /* Already in the app: hide the "Get the app" entry points (nav link + the
+     homepage install banner). Direct hits on /app/ redirect to the app home. */
+  html.in-app .nav__link[href="/app/"]{display:none}
+  html.in-app .app-band{display:none}
+  /* In the app the bottom tab bar is the nav, so the footer's duplicate link
+     lists are redundant — keep only the brand, verse, social and copyright. */
+  html.in-app .footer__col{display:none}
+  /* Lift the chat launcher above the bar. */
+  html.in-app .c138chat-launch{bottom:calc(74px + env(safe-area-inset-bottom)) !important}
+
+  /* ---- Gloss: a small "ⓘ" button that reveals a plain-language definition of
+     an insider term. Author it as the term in plain text, followed by
+     <button class="gloss" data-gloss="dmc" type="button"></button> — the term
+     itself stays translatable, and the popover copy comes from C138_TERMS. ---- */
+  .gloss{display:inline-block;vertical-align:-.14em;width:1.02em;height:1.02em;margin-left:.18em;
+    padding:0;border:0;cursor:pointer;-webkit-appearance:none;font-size:inherit;line-height:0;
+    background:no-repeat center/contain;opacity:.85;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C79A3A' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01' stroke-linecap='round'/%3E%3C/svg%3E")}
+  .gloss:hover,.gloss:focus-visible,.gloss[aria-expanded="true"]{opacity:1}
+  .gloss-pop{position:absolute;z-index:1200;max-width:min(20rem,calc(100vw - 2rem));
+    background:var(--accent,#13365f);color:#fff;border-radius:12px;padding:.7rem .85rem;
+    font-size:.88rem;line-height:1.4;font-weight:400;box-shadow:0 10px 30px rgba(0,0,0,.28);
+    opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;pointer-events:none}
+  .gloss-pop.open{opacity:1;transform:none}
+  .gloss-pop__t{display:block;font-weight:700;margin-bottom:.15rem;color:var(--gold,#E6C25A)}
+  .gloss-pop__x{position:absolute;inset:auto .35rem auto auto;top:.3rem;background:none;border:0;color:#fff;opacity:.7;font-size:1rem;line-height:1;cursor:pointer;padding:.15rem}
+</style>
+<script>
+  (function(){
+    if(!document.documentElement.classList.contains('in-app'))return;
+    var here=location.pathname.replace(/index\.html$/,'');
+    if(here.length>1)here=here.replace(/\/$/,'')+'/';
+    document.querySelectorAll('.app-tabbar a').forEach(function(a){
+      var m=a.getAttribute('data-match');
+      if(here===m)a.classList.add('is-active');
+    });
+    // (The bottom tab bar is Home · Grow · Abide · Daily Mission · DMC. Everything
+    // else — Give, Say hello, Watch Live, Baptism, Equip, Family, sign out — lives
+    // in the app menu drawer, reached via the header hamburger.)
+    // In the app, "Home" is the app home: point the logo there, and relabel the
+    // website-home nav link to "Full site" so nothing else is also called "Home".
+    try{
+      var brand=document.querySelector('.brand');
+      if(brand){brand.setAttribute('href','/app-home/');brand.setAttribute('aria-label','Church 13:8 app home');}
+      document.querySelectorAll('.nav .nav__link').forEach(function(a){
+        var href=a.getAttribute('href');
+        if(href==='/'||href==='/index.html')a.textContent='Full site';
+      });
+    }catch(e){}
+  })();
+</script>
+<script>
+  /* ---- Shared term glossary: one plain-language definition per insider word,
+     in English + Spanish, surfaced by any <span class="gloss" data-gloss="KEY">.
+     Keeping the copy here means it's defined ONCE for the whole app. ---- */
+  window.C138_TERMS = {
+    'dmc': {
+      en_t: 'DMC', es_t: 'DMC',
+      en: 'Disciple-Making Community — a few people who meet each week to follow Jesus, cheer each other on, and help each other do the same.',
+      es: 'Comunidad que Multiplica Discípulos — un grupo pequeño que se reúne cada semana para seguir a Jesús, animarse y ayudarse a hacer lo mismo.'
+    },
+    'daily-mission': {
+      en_t: 'Daily Mission', es_t: 'Misión diaria',
+      en: 'Five simple everyday habits (we call them B.E.L.L.S.) for loving and reaching the people right around you — with a place to journal them.',
+      es: 'Cinco hábitos sencillos para cada día (los llamamos B.E.L.L.S.) para amar y alcanzar a quienes te rodean — con un lugar para anotarlos.'
+    },
+    'bells': {
+      en_t: 'B.E.L.L.S.', es_t: 'B.E.L.L.S.',
+      en: 'Bless, Eat, Listen, Learn, Sent — five habits of an everyday missionary, from Michael Frost’s book “Surprise the World.”',
+      es: 'Bless (bendecir), Eat (comer), Listen (escuchar), Learn (aprender), Sent (enviado) — cinco hábitos del misionero cotidiano, del libro “Surprise the World” de Michael Frost.'
+    },
+    'abide': {
+      en_t: 'Abide', es_t: 'Permanece',
+      en: 'Unhurried daily time with Jesus — short prayers through the day, Scripture to pray slowly, and Sabbath rest.',
+      es: 'Tiempo diario sin prisa con Jesús — oraciones breves durante el día, Escritura para orar despacio y descanso sabático.'
+    },
+    'pathway': {
+      en_t: 'Your pathway', es_t: 'Tu camino',
+      en: 'Your next steps with Jesus — from your first “yes,” through baptism and the Spirit, to helping others follow him too.',
+      es: 'Tus próximos pasos con Jesús — desde tu primer “sí”, pasando por el bautismo y el Espíritu, hasta ayudar a otros a seguirlo.'
+    },
+    'discovery-bible-study': {
+      en_t: 'Discovery Bible Study', es_t: 'Estudio Bíblico de Descubrimiento',
+      en: 'A simple, repeatable way to meet with God’s Word together: read a short passage, retell it in your own words, then discover what it says about God and about us — and what you’ll do and who you’ll tell. No expert needed; anyone can lead it.',
+      es: 'Una forma sencilla y repetible de encontrarte con la Palabra de Dios en grupo: lean un pasaje corto, cuéntenlo con sus propias palabras y descubran qué dice sobre Dios y sobre nosotros — y qué harás y a quién se lo contarás. No hace falta un experto; cualquiera puede guiarlo.'
+    },
+    'three-thirds': {
+      en_t: 'three-thirds', es_t: 'tres tercios',
+      en: 'The three-part rhythm of a DMC gathering: Look Back (how did last week go?), Look Up (what is God saying in his Word?), and Look Forward (what will I do, and who will I tell?).',
+      es: 'El ritmo de tres partes de una reunión de DMC: Mira atrás (¿cómo fue la semana?), Mira arriba (¿qué dice Dios en su Palabra?) y Mira adelante (¿qué haré y a quién se lo contaré?).'
+    },
+    'move-up': {
+      en_t: 'Move Up', es_t: 'hacia arriba',
+      en: 'The first of our three Kingdom Rhythms — turning upward to worship Jesus together. Everything starts with him.',
+      es: 'El primero de nuestros tres Ritmos del Reino — volvernos hacia arriba para adorar a Jesús juntos. Todo empieza con él.'
+    },
+    'move-in': {
+      en_t: 'Move In', es_t: 'hacia adentro',
+      en: 'The Kingdom Rhythm of becoming like Jesus together — sharing life in a small community (a DMC).',
+      es: 'El Ritmo del Reino de transformarnos en Jesús juntos — compartiendo la vida en una comunidad pequeña (un DMC).'
+    },
+    'move-out': {
+      en_t: 'Move Out', es_t: 'hacia afuera',
+      en: 'The Kingdom Rhythm of doing what Jesus did — living sent on mission in your everyday places.',
+      es: 'El Ritmo del Reino de hacer lo que Jesús hizo — vivir enviados en misión en tus lugares de cada día.'
+    },
+    'my-one': {
+      en_t: 'My One', es_t: 'Mi Persona',
+      en: 'The people in your everyday life you\u2019re praying toward Jesus and reaching out to \u2014 your \u201coikos,\u201d your few. Start with one.',
+      es: 'Las personas de tu vida diaria por quienes oras hacia Jes\u00fas y a quienes te acercas \u2014 tu \u201coikos,\u201d tus pocos. Empieza con uno.'
+    },
+    'foursquare': {
+      en_t: 'Foursquare', es_t: 'Cuadrangular',
+      en: 'Our church family \u2014 the Foursquare Church, a Spirit-filled, Bible-centered movement that lifts up Jesus as Savior, Baptizer with the Holy Spirit, Healer, and Soon-Coming King.',
+      es: 'Nuestra familia de iglesias \u2014 la Iglesia Cuadrangular, un movimiento lleno del Esp\u00edritu y centrado en la Biblia que exalta a Jes\u00fas como Salvador, el que bautiza con el Esp\u00edritu Santo, Sanador y Rey que pronto viene.'
+    },
+    'live-sent': {
+      en_t: 'Live sent', es_t: 'Vivir enviado',
+      en: 'Living as an everyday missionary \u2014 carrying the love of Jesus into your ordinary places (work, home, the people around you), not just at church.',
+      es: 'Vivir como misionero de cada d\u00eda \u2014 llevar el amor de Jes\u00fas a tus lugares de siempre (el trabajo, la casa, la gente que te rodea), no solo en la iglesia.'
+    },
+    'lectio-divina': {
+      en_t: 'Lectio Divina', es_t: 'Lectio Divina',
+      en: 'An ancient, unhurried way of praying Scripture \u2014 read a short passage slowly, listen for what God highlights, pray it back, and carry it into your day (Read \u00b7 Think \u00b7 Pray \u00b7 Live).',
+      es: 'Una forma antigua y sin prisa de orar la Escritura \u2014 lee despacio un pasaje corto, escucha lo que Dios resalta, \u00f3ralo de vuelta y ll\u00e9valo a tu d\u00eda (Lee \u00b7 Piensa \u00b7 Ora \u00b7 Vive).'
+    },
+    'kingdom-rhythms': {
+      en_t: 'Three rhythms', es_t: 'Tres ritmos',
+      en: 'The three everyday rhythms we live by: Move Up (worship Jesus together), Move In (become like him in community), and Move Out (do what he did, on mission). One life, three directions.',
+      es: 'Los tres ritmos cotidianos que vivimos: hacia arriba (adorar a Jes\u00fas juntos), hacia adentro (ser como \u00e9l en comunidad), y hacia afuera (hacer lo que \u00e9l hizo, en misi\u00f3n). Una vida, tres direcciones.'
+    }
+  };
+  (function(){
+    if(!document.documentElement.classList.contains('in-app'))return;
+    var TERMS = window.C138_TERMS || {};
+    function es(){ try { return localStorage.getItem('c138_lang') === 'es'; } catch(e){ return false; } }
+    var pop = null, openEl = null;
+    function close(){ if(!pop) return; pop.classList.remove('open'); if(openEl){ openEl.setAttribute('aria-expanded','false'); openEl.removeAttribute('aria-describedby'); } openEl = null; }
+    function ensurePop(){
+      if(pop) return pop;
+      pop = document.createElement('div'); pop.className='gloss-pop'; pop.id='c138-gloss-pop'; pop.setAttribute('role','tooltip');
+      pop.innerHTML='<button type="button" class="gloss-pop__x" aria-label="Close">&times;</button><span class="gloss-pop__t"></span><span class="gloss-pop__b"></span>';
+      document.body.appendChild(pop);
+      pop.querySelector('.gloss-pop__x').addEventListener('click', function(ev){ ev.stopPropagation(); close(); });
+      pop.addEventListener('click', function(ev){ ev.stopPropagation(); });
+      return pop;
+    }
+    function place(el){
+      var r = el.getBoundingClientRect(), sx = window.scrollX||window.pageXOffset, sy = window.scrollY||window.pageYOffset;
+      pop.style.left='0px'; pop.style.top='-9999px'; pop.classList.add('open'); // measure
+      var pw = pop.offsetWidth, ph = pop.offsetHeight, pad = 8;
+      var left = Math.min(Math.max(pad + sx, r.left + sx), sx + document.documentElement.clientWidth - pw - pad);
+      var top = r.bottom + sy + 6;
+      if(r.bottom + ph + 14 > window.innerHeight && r.top - ph - 6 > 0) top = r.top + sy - ph - 6; // flip up if no room below
+      pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    }
+    function open(el){
+      var key = el.getAttribute('data-gloss'); var t = TERMS[key]; if(!t) return;
+      if(openEl === el){ close(); return; }
+      close(); ensurePop();
+      var E = es();
+      pop.querySelector('.gloss-pop__t').textContent = (E ? t.es_t : t.en_t) || '';
+      pop.querySelector('.gloss-pop__b').textContent = (E ? t.es : t.en) || '';
+      place(el);
+      el.setAttribute('aria-expanded','true'); el.setAttribute('aria-describedby','c138-gloss-pop'); openEl = el;
+    }
+    // Upgrade authoring markup to accessible buttons (delegation handles the rest,
+    // even for terms the SPA injects later).
+    function upgrade(root){
+      (root||document).querySelectorAll('.gloss[data-gloss]:not([data-gl-ready])').forEach(function(el){
+        el.setAttribute('data-gl-ready','1');
+        if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex','0');
+        el.setAttribute('role','button'); el.setAttribute('aria-expanded','false');
+        var k = el.getAttribute('data-gloss'), t = TERMS[k];
+        if(t && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', (es()? t.es_t : t.en_t) + ' — ' + (es()?'¿qué es?':'what’s this?'));
+      });
+    }
+    document.addEventListener('click', function(ev){
+      var g = ev.target.closest && ev.target.closest('.gloss[data-gloss]');
+      if(g){ ev.preventDefault(); ev.stopPropagation(); open(g); return; }
+      if(openEl) close();
+    });
+    document.addEventListener('keydown', function(ev){
+      if(ev.key==='Escape'){ close(); return; }
+      var g = ev.target.closest && ev.target.closest('.gloss[data-gloss]');
+      if(g && (ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); open(g); }
+    });
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    if(typeof MutationObserver!=='undefined'){ new MutationObserver(function(){ upgrade(document); }).observe(document.body, {childList:true, subtree:true}); }
+    if(document.readyState!=='loading') upgrade(document); else document.addEventListener('DOMContentLoaded', function(){ upgrade(document); });
+    window.c138UpgradeGloss = upgrade;
+  })();
+</script>
+{{/if}}
+
 <!-- Scripts -->
+<!-- In-app language engine (English default; warm "tú" Spanish on toggle). Served
+     from root, precached for offline. The dictionary (/i18n-es.js) is lazy-loaded
+     only when Spanish is active, so English stays fast. -->
+<script src="/i18n.js?v={{cachebust}}"></script>
+<!-- Global "save as you type" safety net for every text box (see /js/autodraft.js). -->
+<script src="/js/autodraft.js?v={{cachebust}}"></script>
 <script src="/js/main.js?v={{cachebust}}"></script>
 <script src="/js/motion.js?v={{cachebust}}"></script>
 <script src="/js/form-handler.js?v={{cachebust}}"></script>
 <script src="/js/tracking.js?v={{cachebust}}"></script>
+{{#if pwa}}<script src="/js/pwa.js?v={{cachebust}}"></script>{{/if}}
+{{#if chatbot.enabled}}
+<script>window.CHURCH138_CHAT={endpoint:"{{{chatbot.endpoint}}}",smsHref:"sms:{{{integrations.pastor_sms}}}",connectHref:"/connect/",turnstileSitekey:"{{{chatbot.turnstile_sitekey}}}"};
+window.CHURCH138_CHAT.context={{{chatbot_context_json}}};</script>
+{{#if chatbot.turnstile_sitekey}}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>{{/if}}
+<script src="/js/chatbot.js?v={{cachebust}}" defer></script>
+{{/if}}
 
 <!-- Church Schema -->
 <script type="application/ld+json">

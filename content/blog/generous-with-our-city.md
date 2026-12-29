@@ -10,7 +10,7 @@ excerpt: "Generosity that stays inside the church walls hasn't finished its jour
 
 We've talked about a grateful heart, and about open hands. Now let's talk about where those open hands are pointed. Because generosity that only ever circulates inside the church family hasn't quite finished its journey. Real generosity moves out.
 
-One of the three rhythms that shape life at Arise is what we call Moving Out: joining what God is already doing across our city. We believe he's at work in Dothan long before we ever show up, and our job is simply to get in on it. Some of that work looks like money. A lot of it looks like time, presence, and plain kindness.
+One of the three rhythms that shape life at Church 13:8 is what we call Moving Out: joining what God is already doing across our city. We believe he's at work in Dothan long before we ever show up, and our job is simply to get in on it. Some of that work looks like money. A lot of it looks like time, presence, and plain kindness.
 
 ## Love has an address
 

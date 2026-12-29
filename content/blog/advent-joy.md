@@ -6,6 +6,8 @@ draft: false
 author: "Pastor Brian"
 category: "Spiritual Life"
 excerpt: "The angels announced 'great joy,' but joy and happiness aren't the same thing. Here's the joy Christmas actually brings, the kind that runs deeper than your circumstances."
+email_ps: |
+  <b>P.S.</b> That news we mentioned? It&rsquo;s almost here. Watch for a short note on <b>Monday, December 21</b>, and the full story on <b>January 1</b>. After a long season of prayer, we believe the Lord is leading us into something for the new year &mdash; not a change of heart, just a clearer way of saying who we&rsquo;ve always been. A fitting thing, maybe, for the week we talk about joy.
 ---
 
 The third candle of Advent is joy, and it's the one we most often get wrong, because we confuse it with something thinner: happiness.

@@ -1,0 +1,207 @@
+<!-- Manage Members — PRIVATE pastor-only account admin.
+     Gated client-side by is_pastor and server-side on every /admin/* route.
+     noindex, not in nav, absent from sitemap/llms/chatbot. Lets the pastor add a
+     member (hands back a temp password), reset a stuck member's login, and remove
+     or restore an account (reversible deactivation — content is kept). -->
+<style>
+  :root{ --m-navy:#1B4C81; --m-navy2:#17406e; --m-gold:#D7B448; --m-ink:#0F2C4A;
+    --m-cream:#fffdf8; --m-soft:#f3f1ea; --m-line:#e6ddcb; --m-muted:#6b6256; --m-yes:#3C9A5F; --m-warn:#9a3b2f; }
+  .mb{max-width:680px;margin:0 auto;padding:0 0 5rem;color:var(--m-ink);font-family:var(--font-body,-apple-system,sans-serif)}
+  .mb *{box-sizing:border-box}
+  .mtopbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.5rem;background:var(--m-navy);color:#fff;padding:.5rem .8rem}
+  .mtopbar__btn{background:rgba(255,255,255,.15);border:none;color:#fff;min-width:34px;height:34px;border-radius:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+  .mtopbar__btn svg{width:17px;height:17px}
+  .mtopbar__t{flex:1 1 auto;text-align:center;font-family:var(--font-heading,Georgia,serif);font-weight:600;font-size:1.06rem}
+  .mwrap{padding:.85rem .9rem}
+  .mcard{background:var(--m-cream);border:1px solid var(--m-line);border-radius:14px;padding:.85rem .9rem;margin:0 0 .75rem;box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .mmuted{color:var(--m-muted)} .mtiny{font-size:.8rem} .mcenter{text-align:center}
+  .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;border:none;border-radius:999px;font-weight:800;font-size:.9rem;padding:.6rem 1rem;cursor:pointer;text-decoration:none;font-family:inherit}
+  .mbtn--gold{background:var(--m-gold);color:#3a2d00} .mbtn--navy{background:var(--m-navy);color:#fff}
+  .mbtn--ghost{background:#fff;color:var(--m-navy);border:1.5px solid var(--m-navy)}
+  .mbtn--warn{background:#fff;color:var(--m-warn);border:1.5px solid #e3bfb8}
+  .mbtn--sm{padding:.4rem .7rem;font-size:.82rem} .mbtn--block{display:flex;width:100%}
+  .mi{width:100%;border:1.5px solid var(--m-line);border-radius:10px;padding:.6rem .7rem;font-size:1rem;font-family:inherit;background:#fff;color:var(--m-ink);margin:.15rem 0 .5rem}
+  .mlabel{display:block;font-weight:700;font-size:.8rem;margin:.5rem 0 .1rem}
+  .mperson{display:flex;align-items:center;gap:.6rem;padding:.6rem .2rem;border-bottom:1px solid var(--m-line);cursor:pointer}
+  .mperson:last-child{border-bottom:none}
+  .mav{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--m-navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.9rem;overflow:hidden}
+  .mav img{width:100%;height:100%;object-fit:cover}
+  .mn{flex:1 1 auto;min-width:0}
+  .mn b{font-size:.98rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mn .ms{font-size:.76rem;color:var(--m-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mpill{display:inline-block;font-size:.58rem;letter-spacing:.04em;text-transform:uppercase;font-weight:800;color:var(--m-navy);background:#eef2f8;border-radius:999px;padding:.12rem .45rem;vertical-align:middle;margin-left:.3rem}
+  .mpill.gold{background:var(--m-gold);color:#3a2d00}
+  .mpill.off{background:#f6e3df;color:var(--m-warn)}
+  .mchev{flex:0 0 auto;color:var(--m-muted);opacity:.6}
+  .msheet{position:fixed;inset:0;z-index:1000;background:rgba(10,20,35,.5);display:none;align-items:flex-end}
+  .msheet.open{display:flex}
+  .msheet__inner{background:var(--m-cream);width:100%;max-width:680px;margin:0 auto;border-radius:18px 18px 0 0;padding:1rem 1rem calc(1.4rem + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+  .mstatus{font-size:.86rem;margin:.5rem 0 0;min-height:1em}
+  .mstatus.err{color:var(--m-warn)} .mstatus.ok{color:var(--m-yes)}
+  .mtemp{background:#fff7e0;border:1px solid var(--m-gold);border-radius:12px;padding:.7rem .8rem;margin:.6rem 0 0;text-align:center}
+  .mtemp b{font-size:1.5rem;font-family:var(--font-heading,Georgia,serif);letter-spacing:.06em;color:var(--m-navy);display:block;margin:.2rem 0}
+  .msearch{position:sticky;top:50px;z-index:20;background:var(--m-soft);padding:.55rem .9rem;border-bottom:1px solid var(--m-line)}
+  .msearch input{margin:0}
+  /* Focused private pastor tool — hide the global app chrome. */
+  .app-tabbar{display:none !important}
+  #sticky-cta{display:none !important}
+  .c138chat-launch{display:none !important}
+  .site-header,.site-footer{display:none !important}
+  html.in-app body{padding-bottom:0 !important}
+  .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--m-line);border-top-color:var(--m-navy);border-radius:50%;animation:msp .8s linear infinite;vertical-align:middle}
+  @keyframes msp{to{transform:rotate(360deg)}}
+</style>
+
+<h1 class="vh">Manage members</h1>
+<div class="mb" id="mb" data-api="{{integrations.dmc_endpoint}}">
+  <div class="mtopbar">
+    <a class="mtopbar__btn" href="/keeper/" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span class="mtopbar__t">Manage members</span>
+    <a class="mtopbar__btn" href="/app-home/" aria-label="App home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
+  </div>
+  <div class="mwrap" id="mdyn"><div class="mcenter" style="padding:2rem"><span class="spin"></span></div></div>
+</div>
+
+<div class="msheet" id="msheet"><div class="msheet__inner" id="msheet-inner"></div></div>
+
+<script>
+(function(){
+  var root=document.getElementById('mb'); if(!root) return;
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  var ME=null, USERS=[], Q='';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function initials(n){ n=(n||'').trim(); if(!n) return '?'; var p=n.split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
+  function api(path,opts){ opts=opts||{}; var h=opts.headers||{}; if(TOKEN) h['X-Bells-Token']=TOKEN; if(opts.body&&typeof opts.body!=='string'){ h['Content-Type']='application/json'; opts.body=JSON.stringify(opts.body); } opts.headers=h;
+    return fetch(API+path,opts).then(function(r){return r.json();}).catch(function(){return {ok:false,network:true,error:'Offline.'};}); }
+
+  function gate(msg){ $('mdyn').innerHTML='<div class="mcard mcenter" style="margin-top:1.4rem"><h3>Private area</h3><p class="mmuted">'+esc(msg||'This part of the app is just for the pastor.')+'</p><div style="margin-top:.8rem"><a class="mbtn mbtn--navy" href="/mission/">Back to Mission &amp; Discipleship</a></div></div>'; }
+
+  function sheet(html){ $('msheet-inner').innerHTML=html; $('msheet').classList.add('open'); }
+  function closeSheet(){ $('msheet').classList.remove('open'); $('msheet-inner').innerHTML=''; }
+  $('msheet').addEventListener('click',function(e){ if(e.target===this) closeSheet(); });
+
+  function load(){ return api('/admin/users').then(function(r){ USERS=(r&&r.users)||[]; }); }
+
+  function render(){
+    var q=Q.trim().toLowerCase();
+    var list=USERS.filter(function(u){ if(!q) return true; return (u.display_name||'').toLowerCase().indexOf(q)>=0 || (u.handle||'').toLowerCase().indexOf(q)>=0 || (u.email||'').toLowerCase().indexOf(q)>=0; });
+    var active=list.filter(function(u){return !u.deactivated;}), removed=list.filter(function(u){return u.deactivated;});
+    var html='';
+    html+='<div class="mwrap" style="padding-top:.2rem"><button class="mbtn mbtn--gold mbtn--block" id="m-add">+ Add a member</button></div>';
+    html+='<div class="msearch"><input class="mi" id="m-search" type="search" placeholder="Search members…" value="'+esc(Q)+'" autocapitalize="none"></div>';
+    html+='<div class="mwrap">';
+    html+='<p class="mtiny mmuted" style="margin:.1rem 0 .5rem">'+active.length+' active'+(removed.length?' · '+removed.length+' removed':'')+'</p>';
+    html+='<div class="mcard" style="padding:.3rem .9rem">';
+    if(!active.length) html+='<p class="mmuted mtiny" style="padding:.6rem 0">No members yet.</p>';
+    active.forEach(function(u){ html+=personRow(u); });
+    html+='</div>';
+    if(removed.length){
+      html+='<p class="mlabel" style="margin-top:1rem">Removed</p><div class="mcard" style="padding:.3rem .9rem">';
+      removed.forEach(function(u){ html+=personRow(u); });
+      html+='</div>';
+    }
+    html+='</div>';
+    $('mdyn').innerHTML=html;
+    $('m-add').addEventListener('click',addForm);
+    var s=$('m-search'); s.addEventListener('input',function(){ Q=s.value; var pos=s.selectionStart; render(); var s2=$('m-search'); if(s2){ s2.focus(); try{ s2.setSelectionRange(pos,pos); }catch(e){} } });
+    [].forEach.call(document.querySelectorAll('[data-uid]'),function(el){ el.addEventListener('click',function(){ openUser(el.getAttribute('data-uid')); }); });
+  }
+
+  function personRow(u){
+    var badges='';
+    if(u.is_lead) badges+='<span class="mpill gold">Lead pastor</span>';
+    else if(u.is_pastor) badges+='<span class="mpill gold">Pastor</span>';
+    if(u.deactivated) badges+='<span class="mpill off">Removed</span>';
+    if(!u.has_recovery && !u.deactivated) badges+='<span class="mpill">No recovery</span>';
+    var sub=esc(u.email||'')||'<span class="mmuted">no email</span>'; if(u.phone) sub+=' · '+esc(u.phone);
+    return '<div class="mperson" data-uid="'+esc(u.id)+'">'
+      +'<div class="mav">'+(u.photo_id?'<img src="'+API+'/media/'+esc(u.photo_id)+'" alt="">':esc(initials(u.display_name)))+'</div>'
+      +'<div class="mn"><b>'+esc(u.display_name||'—')+badges+'</b><span class="ms">@'+esc(u.handle)+' · '+sub+'</span></div>'
+      +'<span class="mchev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>'
+      +'</div>';
+  }
+
+  function openUser(uid){
+    var u=USERS.filter(function(x){return x.id===uid;})[0]; if(!u) return;
+    var meta='@'+esc(u.handle);
+    var h='<h3 style="margin:.1rem 0 .2rem;font-family:var(--font-heading,Georgia,serif)">'+esc(u.display_name||'—')+'</h3>';
+    h+='<p class="mtiny mmuted" style="margin:0 0 .5rem">'+meta+'</p>';
+    h+='<div class="mcard" style="margin:.4rem 0 .8rem;box-shadow:none">';
+    h+='<p class="mtiny" style="margin:.1rem 0"><b>Email</b><br>'+(u.email?esc(u.email):'<span class="mmuted">none</span>')+'</p>';
+    h+='<p class="mtiny" style="margin:.5rem 0 .1rem"><b>Phone</b><br>'+(u.phone?esc(u.phone):'<span class="mmuted">none</span>')+'</p>';
+    h+='<p class="mtiny" style="margin:.5rem 0 .1rem"><b>Address</b><br>'+(u.address?esc(u.address):'<span class="mmuted">none</span>')+'</p>';
+    h+='<p class="mtiny mmuted" style="margin:.5rem 0 0">'+(u.entry_count||0)+' journal entr'+((u.entry_count===1)?'y':'ies')+'</p>';
+    h+='</div>';
+    if(u.deactivated){
+      h+='<p class="mtiny mmuted">This account is removed — the person can’t sign in, but their content is kept.</p>';
+      h+='<button class="mbtn mbtn--navy mbtn--block" id="u-restore" style="margin-top:.5rem">Restore this account</button>';
+    } else {
+      h+='<button class="mbtn mbtn--ghost mbtn--block" id="u-reset" style="margin-top:.3rem">Reset their password</button>';
+      if(!u.is_lead) h+='<button class="mbtn mbtn--warn mbtn--block" id="u-remove" style="margin-top:.5rem">Remove this account</button>';
+    }
+    h+='<p class="mstatus" id="u-status"></p>';
+    h+='<button class="mbtn mbtn--ghost mbtn--block" id="u-close" style="margin-top:.7rem">Close</button>';
+    sheet(h);
+    $('u-close').addEventListener('click',closeSheet);
+    if($('u-reset')) $('u-reset').addEventListener('click',function(){ doReset(u,this); });
+    if($('u-remove')) $('u-remove').addEventListener('click',function(){ doDeactivate(u,true,this); });
+    if($('u-restore')) $('u-restore').addEventListener('click',function(){ doDeactivate(u,false,this); });
+  }
+
+  function doReset(u,btn){ var st=$('u-status');
+    if(!confirm('Reset '+(u.display_name||'@'+u.handle)+'’s password? Their current password stops working and they’re signed out. You’ll get a temporary password to hand them.')) return;
+    btn.disabled=true; st.className='mstatus'; st.textContent='Resetting…';
+    api('/admin/reset-user',{method:'POST',body:{user_id:u.id}}).then(function(r){ btn.disabled=false;
+      if(!r.ok){ st.className='mstatus err'; st.textContent=r.error||'Could not reset.'; return; }
+      st.className='mstatus ok'; st.innerHTML='Done. Give them this temporary password — they’ll change it after signing in as <b>@'+esc(r.handle)+'</b>:<div class="mtemp"><span class="mtiny mmuted">Temporary password</span><b>'+esc(r.temp_password)+'</b></div>'; });
+  }
+
+  function doDeactivate(u,off,btn){ var st=$('u-status');
+    var msg=off?('Remove '+(u.display_name||'@'+u.handle)+'’s account? They’ll be signed out and can’t sign in. Their content is kept, and you can restore them anytime.'):('Restore '+(u.display_name||'@'+u.handle)+'’s account so they can sign in again?');
+    if(!confirm(msg)) return;
+    btn.disabled=true; st.className='mstatus'; st.textContent=off?'Removing…':'Restoring…';
+    api('/admin/user/deactivate',{method:'POST',body:{user_id:u.id,deactivated:off}}).then(function(r){ btn.disabled=false;
+      if(!r.ok){ st.className='mstatus err'; st.textContent=r.error||'Could not update.'; return; }
+      st.className='mstatus ok'; st.textContent=off?'Removed.':'Restored.';
+      load().then(function(){ setTimeout(function(){ closeSheet(); render(); },700); }); });
+  }
+
+  function addForm(){
+    var h='<h3 style="margin:.1rem 0 .4rem;font-family:var(--font-heading,Georgia,serif)">Add a member</h3>';
+    h+='<p class="mtiny mmuted" style="margin:0 0 .6rem">Create an account for someone. You’ll get a temporary password to give them; they change it after signing in.</p>';
+    h+='<label class="mlabel">Their name</label><input class="mi" id="a-name" maxlength="60" placeholder="First and last">';
+    h+='<label class="mlabel">Handle</label><input class="mi" id="a-handle" maxlength="24" placeholder="e.g. jane_d" autocapitalize="none">';
+    h+='<label class="mlabel">Email</label><input class="mi" id="a-email" type="email" maxlength="160" placeholder="name@email.com" autocapitalize="none">';
+    h+='<label class="mlabel">Phone <span class="mmuted" style="font-weight:400">(optional)</span></label><input class="mi" id="a-phone" type="tel" maxlength="40" placeholder="(334) 555-0123">';
+    h+='<label class="mlabel">Address <span class="mmuted" style="font-weight:400">(optional)</span></label><input class="mi" id="a-address" maxlength="240" placeholder="Street, city, state">';
+    h+='<button class="mbtn mbtn--gold mbtn--block" id="a-save" style="margin-top:.6rem">Create account</button>';
+    h+='<p class="mstatus" id="a-status"></p>';
+    h+='<button class="mbtn mbtn--ghost mbtn--block" id="a-close" style="margin-top:.7rem">Close</button>';
+    sheet(h);
+    $('a-close').addEventListener('click',closeSheet);
+    $('a-save').addEventListener('click',function(){ var st=$('a-status');
+      var name=$('a-name').value.trim(), handle=$('a-handle').value.trim(), email=$('a-email').value.trim(), phone=$('a-phone').value.trim(), address=$('a-address').value.trim();
+      if(!name||!handle){ st.className='mstatus err'; st.textContent='Add a name and a handle.'; return; }
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ st.className='mstatus err'; st.textContent='Add their email address.'; return; }
+      var self=this; self.disabled=true; st.className='mstatus'; st.textContent='Creating…';
+      api('/admin/user/create',{method:'POST',body:{display_name:name,handle:handle,email:email,phone:phone,address:address}}).then(function(r){ self.disabled=false;
+        if(!r.ok){ st.className='mstatus err'; st.textContent=r.error||'Could not create.'; return; }
+        st.className='mstatus ok'; st.innerHTML='Account created. Give them this temporary password — they sign in as <b>@'+esc(r.handle)+'</b> and change it:<div class="mtemp"><span class="mtiny mmuted">Temporary password</span><b>'+esc(r.temp_password)+'</b></div>';
+        self.style.display='none';
+        load(); });
+    });
+  }
+
+  function boot(){
+    if(!TOKEN){ gate('Sign in first — then ask a pastor to open this for you.'); return; }
+    api('/me').then(function(r){ ME=r&&r.profile||null;
+      if(!ME){ gate('Please sign in again.'); return; }
+      if(!ME.is_pastor){ gate(); return; }
+      load().then(render);
+    });
+  }
+  boot();
+})();
+</script>

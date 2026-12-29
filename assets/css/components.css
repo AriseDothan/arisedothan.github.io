@@ -1,5 +1,5 @@
 /* ============================================================
-   Arise Dothan — components.css
+   Church 13:8 — components.css
    ============================================================ */
 
 /* ---- Scroll-progress horizon beam ---- */
@@ -46,18 +46,24 @@
 .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 76px; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font-family: var(--font-heading); font-weight: 600; font-size: 1.3rem; color: var(--black); letter-spacing: .01em; }
 .brand:hover { color: var(--black); }
-.brand__logo { width: 44px; height: 44px; border-radius: 50%; transition: transform .5s var(--ease-spring); }
+/* Keep the wordmark on one line — never stack "Church" over "13:8". */
+.brand span { white-space: nowrap; }
+.brand__logo { width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto; transition: transform .5s var(--ease-spring); }
 .brand:hover .brand__logo { transform: rotate(35deg); }
 .brand-group { display: flex; align-items: center; gap: .8rem; }
-.header-fsq { display: inline-flex; align-items: center; transition: transform .25s var(--ease-spring); }
+.header-fsq { display: inline-flex; align-items: center; flex: 0 0 auto; transition: transform .25s var(--ease-spring); }
 .header-fsq:hover { transform: translateY(-1px); }
-.header-fsq img { height: 20px; width: auto; display: block; }
-.nav { display: flex; align-items: center; gap: 1.9rem; }
-.nav__link { position: relative; font-weight: 500; color: var(--black); font-size: .98rem; }
+/* flex:0 0 auto + min-width:auto keep the Foursquare mark at its natural
+   ~5.4:1 ratio — without it, the flex row squeezes the image narrower than
+   its height and object-fit:fill crushes the four symbols. */
+.header-fsq img { height: 20px; width: auto; flex: 0 0 auto; min-width: auto; max-width: none; display: block; }
+.nav { display: flex; align-items: center; gap: 1.3rem; }
+.nav__link { position: relative; font-weight: 500; color: var(--black); font-size: .98rem; white-space: nowrap; }
 .nav__link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .28s var(--ease-out-quart); }
 .nav__link:hover { color: var(--accent); }
 .nav__link:hover::after, .nav__link.is-current::after { transform: scaleX(1); }
 .nav__cta { margin-left: .4rem; }
+.nav__cta .btn { white-space: nowrap; }
 .nav-toggle { display: none; background: none; border: 0; cursor: pointer; padding: .4rem; }
 .nav-toggle span { display: block; width: 26px; height: 2px; background: var(--black); border-radius: 2px; transition: transform .25s, opacity .2s; }
 .nav-toggle span + span { margin-top: 6px; }
@@ -70,7 +76,7 @@
 .hero__bg { position: absolute; inset: 0; width: 100%; height: 116%; object-fit: cover; opacity: .32; z-index: -3; will-change: transform; }
 .hero__overlay { position: absolute; inset: 0; z-index: -2; background:
   radial-gradient(90% 70% at 78% -5%, rgba(var(--dawn-cobalt), .5) 0%, transparent 55%),
-  linear-gradient(180deg, rgba(10,26,46,.5) 0%, rgba(10,26,46,.9) 100%); }
+  linear-gradient(180deg, rgba(15,44,74,.5) 0%, rgba(15,44,74,.9) 100%); }
 /* rising-sun glow, low and center */
 .hero__sun { position: absolute; z-index: -2; left: 50%; bottom: -34%; width: 900px; height: 620px; transform: translateX(-50%);
   background: radial-gradient(ellipse at center, rgba(var(--dawn-amber), .34) 0%, rgba(var(--dawn-rose), .12) 40%, transparent 70%);
@@ -132,7 +138,7 @@
 .split__media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; transition: transform .9s var(--ease-out-quart); }
 .split__media--wide img { aspect-ratio: 3/2; }
 .split__media::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
-  background: linear-gradient(180deg, transparent 55%, rgba(10,26,46,.28) 100%); border-radius: 22px; }
+  background: linear-gradient(180deg, transparent 55%, rgba(15,44,74,.28) 100%); border-radius: 22px; }
 .split:hover .split__media img { transform: scale(1.04); }
 @media (min-width: 900px) { .split { grid-template-columns: 1.02fr .98fr; } .split--reverse .split__media { order: 2; } }
 
@@ -290,6 +296,7 @@
 .footer__social a:hover { background: var(--accent); transform: translateY(-2px); }
 .footer__social svg { width: 20px; height: 20px; }
 .footer__bottom { position: relative; margin-top: 2.8rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; align-items: center; text-align: center; gap: .6rem; font-size: .86rem; color: #8398ba; }
+.footer__bottom .footer__plat { margin-top: .5rem; font-size: .76rem; opacity: .72; }
 
 /* ---- This Week (rotating gathering location — unmissable) ---- */
 .this-week { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap;
@@ -317,7 +324,7 @@
 /* Special one-off announcement banner — navy + gold, sits above the gold find-us card, deliberately distinct so a temporary notice never gets mistaken for the standing gathering info */
 .special-note { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
   background: var(--dark); color: #fff; border-radius: 18px;
-  padding: 1.5rem 1.8rem; margin-bottom: 1.2rem; box-shadow: 0 16px 38px rgba(10,26,46,.3); position: relative; overflow: hidden; }
+  padding: 1.5rem 1.8rem; margin-bottom: 1.2rem; box-shadow: 0 16px 38px rgba(15,44,74,.3); position: relative; overflow: hidden; }
 .special-note::before { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(120deg, rgba(var(--dawn-amber), .16), transparent 60%); }
 .special-note__icon { position: relative; width: 48px; height: 48px; border-radius: 50%; flex: none;
@@ -334,7 +341,7 @@
 .this-week--interest .this-week__badge { background: rgb(var(--dawn-rose)); color: #4a2418; }
 .this-week--interest .this-week__badge::after { display: none; }
 .this-week--interest .this-week__firsttime { color: #9a4f31; }
-/* Arise Dothan — 404 "Page Not Found" page (templates/pages/404.html).
+/* Church 13:8 — 404 "Page Not Found" page (templates/pages/404.html).
    Leans on the shared hero + card system; adds only 404-specific pieces. */
 
 .err404__inner {

@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Church 13:8",
+  "short_name": "Church 13:8",
+  "description": "A Spirit-filled, Scripture-centered church in Dothan, AL. Follow Jesus, become like him, do what he did.",
+  "start_url": "/app-home/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "en-US",
+  "dir": "ltr",
+  "theme_color": "#0F2C4A",
+  "background_color": "#0F2C4A",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Text Pastor Brian", "short_name": "Connect", "url": "/connect/" },
+    { "name": "Gatherings", "url": "/gatherings/" },
+    { "name": "Give", "url": "/give/" }
+  ]
+}

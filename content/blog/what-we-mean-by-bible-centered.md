@@ -5,16 +5,16 @@ published_at: "2026-07-28"
 draft: false
 author: "Pastor Brian"
 category: "Beliefs"
-excerpt: "'Scripture-centered' can sound rigid, or like a fight waiting to happen. Here's what we actually mean by it at Arise: not a rulebook to weaponize, but the place we go to hear God and be changed by him."
+excerpt: "'Scripture-centered' can sound rigid, or like a fight waiting to happen. Here's what we actually mean by it at Church 13:8: not a rulebook to weaponize, but the place we go to hear God and be changed by him."
 ---
 
-On our site and in almost every conversation, you'll hear us describe Arise as a "Spirit-filled, Scripture-centered" church. We've written before about the first half of that phrase. I want to be just as plain about the second, because "Scripture-centered" can land in very different ways depending on what you've lived through. For some it sounds like solid ground. For others it sounds rigid, or like the opening line of an argument you'd rather not have. If that's you, stay with me, because what we mean is probably gentler, and far more hopeful, than you'd expect.
+On our site and in almost every conversation, you'll hear us describe Church 13:8 as a "Spirit-filled, Scripture-centered" church. We've written before about the first half of that phrase. I want to be just as plain about the second, because "Scripture-centered" can land in very different ways depending on what you've lived through. For some it sounds like solid ground. For others it sounds rigid, or like the opening line of an argument you'd rather not have. If that's you, stay with me, because what we mean is probably gentler, and far more hopeful, than you'd expect.
 
 ## Start with what the Bible actually is
 
 Before it's a set of rules or a subject to debate, the Bible is how God has chosen to speak. We believe the Scriptures are his word, trustworthy and true, given not to burden us but to lead us to life. They're not a collection of ancient opinions we're free to take or leave, and they're not a self-help manual with God's name stamped on the cover. They're God telling us who he is, what he's done, and how we were made to live.
 
-That's why we don't just *include* the Bible at Arise, alongside a dozen other voices. We center on it. When it speaks, we listen, even when it corrects us, especially when it corrects us. A church can drift toward whatever's loudest in the culture or whatever the pastor happens to feel strongly about that week. The Bible is the fixed point that keeps us honest, and keeps us pointed at Jesus instead of at ourselves.
+That's why we don't just *include* the Bible at Church 13:8, alongside a dozen other voices. We center on it. When it speaks, we listen, even when it corrects us, especially when it corrects us. A church can drift toward whatever's loudest in the culture or whatever the pastor happens to feel strongly about that week. The Bible is the fixed point that keeps us honest, and keeps us pointed at Jesus instead of at ourselves.
 
 ## Not a rulebook, and not a weapon
 

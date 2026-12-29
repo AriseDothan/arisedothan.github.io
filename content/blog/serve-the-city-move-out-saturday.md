@@ -8,7 +8,7 @@ category: "Mission"
 excerpt: "Once a month we move out together to serve Dothan. Here's what those Saturdays are really about, and how to join us for the next one, no big commitment required."
 ---
 
-One of the three rhythms that shape life at Arise is what we call **Move Out**, participating in God's mission across our city. It isn't an abstract value we put on a page; it has a day on the calendar. On the second Saturday of every month, we move out together to serve Dothan and the Wiregrass.
+One of the three rhythms that shape life at Church 13:8 is what we call **Move Out**, participating in God's mission across our city. It isn't an abstract value we put on a page; it has a day on the calendar. On the second Saturday of every month, we move out together to serve Dothan and the Wiregrass.
 
 Let me tell you what those Saturdays are actually about, because it's one of the easiest ways to get a feel for who we are.
 
@@ -26,7 +26,7 @@ So it's real work and real love with no need for credit, and it's mission in the
 
 ## Come to the next one
 
-Here's the part I most want you to hear: this is one of the easiest possible ways to take a first step with Arise. No membership, nothing to sign, no big commitment. You just show up and serve alongside us for a morning.
+Here's the part I most want you to hear: this is one of the easiest possible ways to take a first step with Church 13:8. No membership, nothing to sign, no big commitment. You just show up and serve alongside us for a morning.
 
 Our next Move Out is coming up on the second Saturday, this month we're serving with **Love in Action**, meeting at **9:00 AM**. If you've been looking for a low-key way to check us out, or you just want to do something good for your city with a few people who mean it, this is a great place to start. Text Pastor Brian and he'll give you the details.
 

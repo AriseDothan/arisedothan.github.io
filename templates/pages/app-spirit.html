@@ -1,0 +1,225 @@
+<!-- The Baptism in the Holy Spirit — a tract inside the Mission & Discipleship
+     house. Teaching (warm, Foursquare, Spirit-filled) + an invitation to be
+     filled + a self-mark for the "Filled with the Spirit" pathway milestone
+     (/journey/milestone key 'spirit') + an "ask us to pray with you" handoff to
+     Pastor Brian. Works signed in (marks the milestone) or via a shared link.
+     Divine pronouns lowercase per house style. Fruit is "the" sign; the gifts
+     are "a" sign; tongues is a prayer language available to every believer. ---->
+<style>
+  :root{ --s-navy:#1B4C81; --s-navy2:#17406e; --s-gold:#D7B448; --s-ink:#0F2C4A;
+    --s-cream:#fffdf8; --s-line:#e6ddcb; --s-muted:#6b6256; --s-flame:#CD7F2F; --s-yes:#3C9A5F; }
+  .sp{max-width:680px;margin:0 auto;padding:1.1rem .9rem 2.4rem;color:var(--s-ink);
+    font-family:var(--font-body)}
+  .sp *{box-sizing:border-box}
+  .sp__eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--s-navy)}
+  .sp h1{font-family:var(--font-heading);font-size:1.7rem;line-height:1.18;margin:.25rem 0 .35rem}
+  .sp__lede{color:var(--s-muted);font-size:.98rem;line-height:1.55;margin:0 0 1.2rem}
+  .sp__lede b{color:var(--s-ink)}
+  .scard{background:var(--s-cream);border:1px solid var(--s-line);border-radius:16px;padding:1.05rem 1.1rem;margin:0 0 .95rem;box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .scard h2{font-family:var(--font-heading);font-size:1.2rem;margin:.1rem 0 .4rem}
+  .scard p{font-size:.93rem;line-height:1.55;margin:0 0 .6rem}
+  .scard p:last-child{margin-bottom:0}
+  .sec-eyebrow{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--s-navy)}
+  .muted{color:var(--s-muted)} .tiny{font-size:.8rem} .center{text-align:center}
+  .vref{color:var(--s-navy);font-style:italic;font-weight:600}
+  .why{list-style:none;margin:.3rem 0 0;padding:0}
+  .why li{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem 0;border-top:1px solid var(--s-line);font-size:.92rem;line-height:1.5}
+  .why li:first-child{border-top:none}
+  .why .ic{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:rgba(205,127,47,.16);color:var(--s-flame);display:grid;place-items:center;font-weight:800;font-size:.9rem;margin-top:.05rem}
+  .why b{color:var(--s-ink)}
+  .pray{background:linear-gradient(135deg,var(--s-navy2),var(--s-navy));color:#eaf1fa;border-radius:16px;padding:1.1rem 1.15rem;margin:0 0 .95rem}
+  .pray .sec-eyebrow{color:var(--s-gold)}
+  .pray h2{font-family:var(--font-heading);font-size:1.2rem;color:#fff;margin:.1rem 0 .5rem}
+  .pray .pq{font-family:var(--font-heading);font-size:1.08rem;line-height:1.5;font-style:italic;color:#fff;border-left:3px solid var(--s-gold);padding-left:.8rem;margin:.2rem 0 .6rem}
+  .pray p{font-size:.9rem;line-height:1.5;color:#dbe6f4;margin:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:999px;font-weight:800;font-size:.95rem;padding:.78rem 1.2rem;cursor:pointer;text-decoration:none;line-height:1;-webkit-tap-highlight-color:transparent}
+  .btn--gold{background:var(--s-gold);color:#3a2d00} .btn--navy{background:var(--s-navy);color:#fff}
+  .btn--ghost{background:#fff;color:var(--s-navy);border:1.5px solid var(--s-navy)}
+  .btn--block{display:flex;width:100%} .btn--sm{padding:.55rem .85rem;font-size:.85rem}
+  .brow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.3rem 0 0}
+  .derr{color:#b3261e;font-size:.85rem;margin:.5rem 0 0;min-height:1em}
+  label.fl{display:block;font-weight:700;font-size:.82rem;margin:.7rem 0 .25rem;color:var(--s-ink)}
+  input.si,textarea.si{width:100%;border:1.5px solid var(--s-line);border-radius:10px;padding:.65rem .75rem;font-size:1rem;font-family:inherit;background:#fff;color:var(--s-ink);box-sizing:border-box}
+  textarea.si{min-height:84px;resize:vertical}
+  .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--s-line);border-top-color:var(--s-navy);border-radius:50%;animation:sspin .8s linear infinite;vertical-align:middle}
+  @keyframes sspin{to{transform:rotate(360deg)}}
+  .done-wrap{text-align:center;padding:1.3rem 1rem}
+  .done-wrap .big{font-size:2.3rem;line-height:1;margin-bottom:.5rem}
+  .foot{text-align:center;color:var(--s-muted);font-size:.8rem;margin-top:1.4rem}
+</style>
+
+{{> app-topbar title="Filled with the Spirit"}}
+<div class="sp" id="sp" data-api="{{integrations.dmc_endpoint}}">
+  <span class="sp__eyebrow">Filled with the Spirit</span>
+  <h1>The baptism in the Holy Spirit</h1>
+  <p class="sp__lede">You were never meant to follow Jesus on your own strength. He is the <b>Baptizer with the Holy Spirit</b> &mdash; and he wants to fill you with power to live for him, to love, and to witness.</p>
+
+  <div id="sp-dyn"></div>
+
+  <p class="foot">Be filled with the Spirit &mdash; it’s for every believer who asks. (Ephesians 5:18)</p>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('sp'); if(!root) return;
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  function api(path,opts){ opts=opts||{}; var h=opts.headers||{}; if(TOKEN) h['X-Bells-Token']=TOKEN; if(opts.body&&typeof opts.body!=='string'){ h['Content-Type']='application/json'; opts.body=JSON.stringify(opts.body); } opts.headers=h; return fetch(API+path,opts).then(function(r){return r.json();}).catch(function(){return {ok:false,error:_L('Network trouble.','Problema de conexión.')};}); }
+  function $(id){ return document.getElementById(id); }
+  function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+  var es=false; try{ es=(localStorage.getItem('c138_lang')==='es'); }catch(e){}
+
+  var TEACH = es ? (''
+    +'<div class="scard"><span class="sec-eyebrow">Qué es</span>'
+    +'<h2>Más que perdonado &mdash; lleno</h2>'
+    +'<p>Cuando le dijiste que sí a Jesús, su Espíritu vino a vivir en ti. El bautismo en el Espíritu Santo es Jesús <b>llenando</b> a ese mismo seguidor de poder &mdash; empapando y desbordando una vida, como los primeros creyentes que fueron “todos llenos del Espíritu Santo” en Pentecostés. <span class="vref">(Hechos 2:4)</span></p>'
+    +'<p>Juan lo dijo claramente acerca de Jesús: “él os bautizará con el Espíritu Santo y fuego.” <span class="vref">(Mateo 3:11)</span> Es una de las cuatro verdades en el corazón de nuestra familia Cuadrangular: Jesús es Salvador, <b>el que bautiza con el Espíritu Santo</b>, Sanador y Rey que pronto viene.</p></div>'
+    +'<div class="scard"><span class="sec-eyebrow">Por qué importa</span>'
+    +'<ul class="why">'
+    +'<li><span class="ic">1</span><div><b>Recibiste poder para esto.</b> Jesús les dijo a sus seguidores: “recibiréis poder cuando haya venido sobre vosotros el Espíritu Santo, y me seréis testigos.” <span class="vref">(Hechos 1:8)</span></div></li>'
+    +'<li><span class="ic">2</span><div><b>Es para todo creyente &mdash; incluyéndote a ti.</b> No para unos pocos especiales. La Escritura simplemente dice: “sed llenos del Espíritu.” <span class="vref">(Efesios 5:18)</span> Con cariño animamos a todo seguidor de Jesús a pedirlo.</div></li>'
+    +'<li><span class="ic">3</span><div><b>Los dones son para hoy.</b> El Espíritu todavía da sus dones para edificar a la iglesia. Y hablar en lenguas está a tu disposición como un lenguaje personal de oración &mdash; un don que con cariño te animamos a buscar. <span class="vref">(1 Corintios 14:2, 4)</span></div></li>'
+    +'</ul></div>'
+    +'<div class="scard"><span class="sec-eyebrow">La señal más segura</span>'
+    +'<h2>El fruto es la prueba</h2>'
+    +'<p>Aquí está el corazón: la evidencia más clara de una vida llena del Espíritu no es un solo don &mdash; un don es <i>una</i> señal. <b>La</b> señal es el <b>fruto</b> del Espíritu: amor, gozo, paz, paciencia, benignidad, y lo demás. <span class="vref">(Gálatas 5:22&ndash;23)</span></p>'
+    +'<p>Una vida que poco a poco se parece cada vez más a Jesús &mdash; esa es la prueba más segura de que el Espíritu está obrando en ti.</p></div>'
+  ) : (''
+    +'<div class="scard"><span class="sec-eyebrow">What it is</span>'
+    +'<h2>More than forgiven &mdash; filled</h2>'
+    +'<p>When you said yes to Jesus, his Spirit came to live in you. The baptism in the Holy Spirit is Jesus <b>filling</b> that same follower with power &mdash; soaking and overflowing a life, the way the first believers were “all filled with the Holy Spirit” at Pentecost. <span class="vref">(Acts 2:4)</span></p>'
+    +'<p>John said it plainly about Jesus: “he will baptize you with the Holy Spirit and fire.” <span class="vref">(Matthew 3:11)</span> It’s one of the four truths at the heart of our Foursquare family: Jesus is Savior, <b>Baptizer with the Holy Spirit</b>, Healer, and soon-coming King.</p></div>'
+    +'<div class="scard"><span class="sec-eyebrow">Why it matters</span>'
+    +'<ul class="why">'
+    +'<li><span class="ic">1</span><div><b>You were given power for this.</b> Jesus told his followers, “you will receive power when the Holy Spirit comes on you; and you will be my witnesses.” <span class="vref">(Acts 1:8)</span></div></li>'
+    +'<li><span class="ic">2</span><div><b>It’s for every believer &mdash; including you.</b> Not a special few. Scripture simply says, “be filled with the Spirit.” <span class="vref">(Ephesians 5:18)</span> We lovingly encourage every follower of Jesus to ask.</div></li>'
+    +'<li><span class="ic">3</span><div><b>The gifts are for today.</b> The Spirit still gives his gifts to build up the church. And speaking in tongues is available to you as a personal prayer language &mdash; a gift we warmly encourage you to seek. <span class="vref">(1 Corinthians 14:2, 4)</span></div></li>'
+    +'</ul></div>'
+    +'<div class="scard"><span class="sec-eyebrow">The surest sign</span>'
+    +'<h2>The fruit is the proof</h2>'
+    +'<p>Here’s the heart of it: the clearest evidence of a Spirit-filled life isn’t any single gift &mdash; a gift is <i>a</i> sign. <b>The</b> sign is the <b>fruit</b> of the Spirit: love, joy, peace, patience, kindness, and the rest. <span class="vref">(Galatians 5:22&ndash;23)</span></p>'
+    +'<p>A life that slowly looks more and more like Jesus &mdash; that’s the surest proof the Spirit is at work in you.</p></div>');
+
+  var PRAY = es ? (''
+    +'<div class="pray"><span class="sec-eyebrow">Pídele ahora mismo</span>'
+    +'<h2>Puedes ser lleno hoy</h2>'
+    +'<p style="margin-bottom:.5rem;color:#dbe6f4">Justo donde estás, con las manos abiertas, simplemente pídele &mdash; y sigue pidiendo, sigue confiando:</p>'
+    +'<div class="pq">“Jesús, lléname de tu Espíritu. Te quiero por completo &mdash; tu poder, tu amor, tu vida en mí.”</div>'
+    +'<p>Luego dale gracias. No tienes que sentir algo en particular; tómale la palabra. Si un nuevo lenguaje de oración brota en ti, recíbelo &mdash; es uno de sus buenos dones.</p></div>'
+  ) : (''
+    +'<div class="pray"><span class="sec-eyebrow">Ask him right now</span>'
+    +'<h2>You can be filled today</h2>'
+    +'<p style="margin-bottom:.5rem;color:#dbe6f4">Right where you are, with open hands, simply ask him &mdash; and keep asking, keep trusting:</p>'
+    +'<div class="pq">“Jesus, fill me with your Spirit. I want all of you &mdash; your power, your love, your life in me.”</div>'
+    +'<p>Then thank him. You don’t have to feel a certain way; take him at his word. If a new language of prayer rises up in you, welcome it &mdash; that’s one of his good gifts.</p></div>');
+
+  function actions(){
+    var sms='sms:+13342161587?&body=' + encodeURIComponent(_L("Hi Pastor Brian — I'd love prayer to be filled with the Holy Spirit.","Hola Pastor Brian — me encantaría recibir oración para ser lleno del Espíritu Santo."));
+    if(!TOKEN){
+      return '<div class="scard"><span class="sec-eyebrow">'+_L('Take a step','Da un paso')+'</span>'
+        +'<p style="margin:.1rem 0 .7rem">'+_L('We’d love to lay hands on you and pray for you to be filled &mdash; it’s one of our favorite things to do. Just reach out.','Nos encantaría imponerte las manos y orar para que seas lleno &mdash; es una de nuestras cosas favoritas. Solo escríbenos.')+'</p>'
+        +'<div class="brow"><a class="btn btn--navy" href="'+sms+'">'+_L('Ask us to pray with you','Pídenos que oremos contigo')+'</a></div>'
+        +'<p class="tiny muted" style="margin-top:.7rem">'+_L('Have the app? Sign in to ask us in-app and check this step on your discipleship pathway.','¿Tienes la app? Inicia sesión para pedírnoslo dentro de la app y marcar este paso en tu camino de discipulado.')+'</p></div>';
+    }
+    return '<div class="scard"><span class="sec-eyebrow">'+_L('Take a step','Da un paso')+'</span>'
+      +'<p style="margin:.1rem 0 .7rem">'+_L('Have you received the baptism in the Holy Spirit? You can mark it on your pathway &mdash; and there’s always more of him to ask for.','¿Has recibido el bautismo en el Espíritu Santo? Puedes marcarlo en tu camino &mdash; y siempre hay más de él que pedir.')+'</p>'
+      +'<div class="brow"><button class="btn btn--gold" id="sp-mark">'+_L('I’ve been filled with the Spirit','Fui lleno del Espíritu')+'</button>'
+      +'<button class="btn btn--navy" id="sp-ask">'+_L('Ask us to pray with you','Pídenos que oremos contigo')+'</button></div>'
+      +'<p class="tiny muted" id="sp-ask-note" style="margin:.5rem 0 0"></p>'
+      +'<div class="derr" id="sp-err"></div></div>';
+  }
+
+  function wireActions(){
+    var m=$('sp-mark'); if(m){
+      m.onclick=function(){ m.innerHTML='<span class="spin"></span>'; m.disabled=true;
+        api('/journey/milestone',{method:'POST',body:{key:'spirit',done:true}}).then(function(r){
+          if(!r.ok){ $('sp-err').textContent=r.error||_L('Could not update.','No se pudo actualizar.'); m.innerHTML=_L('I’ve been filled with the Spirit','Fui lleno del Espíritu'); m.disabled=false; return; }
+          filledState();
+        });
+      };
+    }
+    var a=$('sp-ask'); if(a){
+      a.onclick=function(){ a.innerHTML='<span class="spin"></span>'; a.disabled=true;
+        api('/spirit/request',{method:'POST',body:{note:_L('Would love prayer to be filled with the Holy Spirit.','Me encantaría recibir oración para ser lleno del Espíritu Santo.')}}).then(function(r){
+          if(!r.ok){ var n=$('sp-ask-note'); if(n)n.textContent=r.error||_L('Please try again, or text Pastor Brian.','Por favor, inténtalo de nuevo o escríbele al Pastor Brian.'); a.innerHTML=_L('Ask us to pray with you','Pídenos que oremos contigo'); a.disabled=false; return; }
+          a.outerHTML='<span class="tiny" style="color:var(--s-yes);font-weight:800">'+_L('✓ We’ve got it — someone will reach out to pray with you to be filled.','✓ Lo recibimos — alguien se comunicará para orar contigo y que seas lleno.')+'</span>';
+        });
+      };
+    }
+  }
+
+  function filledState(){
+    $('sp-dyn').innerHTML='<div class="scard"><div class="done-wrap"><div class="big">🔥</div>'
+      +'<h2>'+_L('Filled with his Spirit','Lleno de su Espíritu')+'</h2>'
+      +'<p>'+_L('Wonderful &mdash; it’s checked on your pathway. Keep asking and keep yielding to him; there’s always more. Now go in his power: bless someone, and point them to Jesus.','Maravilloso &mdash; quedó marcado en tu camino. Sigue pidiendo y sigue entregándote a él; siempre hay más. Ahora ve en su poder: bendice a alguien y señálale a Jesús.')+'</p>'
+      +'<div class="brow" style="justify-content:center"><a class="btn btn--navy btn--sm" href="/mission/">'+_L('Back to my pathway &rarr;','Volver a mi camino &rarr;')+'</a></div>'
+      +'</div></div>'+PRAY+TEACH;
+  }
+
+  function fullPage(){ $('sp-dyn').innerHTML=TEACH+PRAY+actions(); wireActions(); }
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function qp(k){ try{ return new URLSearchParams(location.search).get(k)||''; }catch(e){ return ''; } }
+  var HELP = qp('help')==='1';
+
+  // account gate — this teaching is part of the app, viewable only signed in
+  function gate(){
+    $('sp-dyn').innerHTML='<div class="scard"><span class="sec-eyebrow">'+_L('Create your account','Crea tu cuenta')+'</span>'
+      +'<h2>'+_L('This is part of your Church 13:8 app','Esto es parte de tu app de Church 13:8')+'</h2>'
+      +'<p>'+_L('Create your free account (or sign in) to walk through the baptism in the Holy Spirit &mdash; it&rsquo;s the same one account as your Daily Mission and your DMC.','Crea tu cuenta gratis (o inicia sesión) para recorrer el bautismo en el Espíritu Santo &mdash; es la misma cuenta de tu Misión diaria y tu DMC.')+'</p>'
+      +'<div style="margin-top:.7rem"><a class="btn btn--gold btn--block" href="/dmc/">'+_L('Sign in or create an account &rarr;','Inicia sesión o crea una cuenta &rarr;')+'</a></div></div>';
+  }
+
+  // helper mode (?help=1) — a disciple walking SOMEONE ELSE into being filled with
+  // the Spirit. Shows the teaching to share, then lets them tell a leader + pastor
+  // either that the person wants prayer, or that they prayed and the person was
+  // filled. Never marks the helper's own milestone.
+  function helpForm(){
+    return '<div class="scard" id="sp-form"><span class="sec-eyebrow">'+_L('Tell a leader &amp; pastor','Avisa a un líder y a un pastor')+'</span>'
+      +'<h2>'+_L('Walk someone into the fullness of the Spirit','Acompaña a alguien a la plenitud del Espíritu')+'</h2>'
+      +'<p class="muted" style="font-size:.9rem">'+_L('Share who you&rsquo;re helping, then choose what to tell a leader and a pastor.','Comparte a quién estás ayudando y luego elige qué avisarle a un líder y a un pastor.')+'</p>'
+      +'<label class="fl" for="sp-name">'+_L('Their name','Su nombre')+'</label><input class="si" id="sp-name" maxlength="80" placeholder="'+_L('Who you&rsquo;re helping','A quién estás ayudando')+'">'
+      +'<label class="fl" for="sp-note">'+_L('Anything to add? (optional)','¿Algo que agregar? (opcional)')+'</label><textarea class="si" id="sp-note" maxlength="1000" placeholder="'+_L('How you&rsquo;ve been walking with them, what they&rsquo;re asking…','Cómo los has acompañado, qué están pidiendo…')+'"></textarea>'
+      +'<div class="brow" style="margin-top:.9rem"><button class="btn btn--navy" id="sp-want">'+_L('They&rsquo;d like prayer to be filled','Quieren oración para ser llenos')+'</button>'
+      +'<button class="btn btn--gold" id="sp-filled">'+_L('I prayed with them &mdash; they were filled! 🔥','¡Oré con ellos &mdash; fueron llenos! 🔥')+'</button></div>'
+      +'<div class="derr" id="sp-err"></div></div>';
+  }
+  function showHelp(){
+    $('sp-dyn').innerHTML='<div class="scard"><span class="sec-eyebrow">'+_L('Helping someone else','Ayudando a otra persona')+'</span>'
+      +'<h2>'+_L('Help someone be filled with the Spirit','Ayuda a alguien a ser lleno del Espíritu')+'</h2>'
+      +'<p>'+_L('Here&rsquo;s the heart of it, so you can share it simply &mdash; then pray with them, right where you are. Afterward, let a leader and a pastor know below.','Aquí está el corazón, para que puedas compartirlo de forma sencilla &mdash; luego ora con ellos, justo donde estés. Después, avísale a un líder y a un pastor abajo.')+'</p></div>'
+      +TEACH+PRAY+helpForm();
+    function send(kind){
+      var name=$('sp-name').value.trim(), note=$('sp-note').value.trim();
+      if(!name){ $('sp-err').textContent=_L('Please add their name.','Por favor agrega su nombre.'); return; }
+      var lead = kind==='filled' ? _L('✅ Prayed with them — they were filled with the Spirit! Praise God.','✅ Oré con ellos — ¡fueron llenos del Espíritu! Gloria a Dios.') : _L('Would love prayer to be filled with the Holy Spirit.','Me encantaría recibir oración para ser lleno del Espíritu Santo.');
+      var w=$('sp-want'), f=$('sp-filled'); if(w)w.disabled=true; if(f)f.disabled=true;
+      api('/spirit/request',{method:'POST',body:{for_other:true,name:name,note:lead+(note?(' — '+note):'')}}).then(function(r){
+        if(!r.ok){ $('sp-err').textContent=r.error||_L('Please try again.','Por favor, inténtalo de nuevo.'); if(w)w.disabled=false; if(f)f.disabled=false; return; }
+        var msg = kind==='filled'
+          ? '<h2>'+_L('What a joy','Qué alegría')+'</h2><p>'+_L('A leader and pastor now know <b>'+esc(name)+'</b> was filled with the Spirit. They&rsquo;ll celebrate and help them keep growing &mdash; and keep you in the loop.','Un líder y un pastor ya saben que <b>'+esc(name)+'</b> fue lleno del Espíritu. Celebrarán y le ayudarán a seguir creciendo &mdash; y te mantendrán al tanto.')+'</p>'
+          : '<h2>'+_L('Someone will reach out','Alguien se comunicará')+'</h2><p>'+_L('A leader and pastor now know <b>'+esc(name)+'</b> would love prayer to be filled. They&rsquo;ll follow up to pray with them &mdash; and keep you in the loop.','Un líder y un pastor ya saben que <b>'+esc(name)+'</b> quiere oración para ser lleno. Darán seguimiento para orar con esa persona &mdash; y te mantendrán al tanto.')+'</p>';
+        $('sp-dyn').innerHTML='<div class="scard"><div class="done-wrap"><div class="big">🔥</div>'+msg
+          +'<div class="brow" style="justify-content:center;margin-top:.8rem"><a class="btn btn--navy btn--sm" href="/mission/">'+_L('Back to Mission &amp; Discipleship &rarr;','Volver a Misión y Discipulado &rarr;')+'</a></div></div></div>';
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+    }
+    if($('sp-want')) $('sp-want').onclick=function(){ send('want'); };
+    if($('sp-filled')) $('sp-filled').onclick=function(){ send('filled'); };
+  }
+
+  function boot(){
+    if(!TOKEN){ gate(); return; }
+    if(HELP){ showHelp(); return; }
+    $('sp-dyn').innerHTML='<div class="scard center"><span class="spin"></span></div>';
+    api('/journey/mine').then(function(r){
+      var filled=false;
+      if(r&&r.ok&&r.journey&&r.journey.stages){ var s=r.journey.stages.filter(function(x){return x.key==='spirit';})[0]; filled=!!(s&&s.done); }
+      if(filled){ filledState(); return; }
+      fullPage();
+    });
+  }
+
+  boot();
+})();
+</script>

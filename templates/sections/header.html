@@ -13,11 +13,156 @@
       {{#each nav_links}}
       <a class="nav__link" href="{{this.href}}">{{this.label}}</a>
       {{/each}}
+      <!-- Web view: the door INTO the app. Opens the real app home in a separate,
+           reused window (target) so the website stays open behind it. Hidden in
+           app view (you're already in the app). -->
+      <a class="nav__link nav__openapp" href="/app-home/" target="church138-app" rel="noopener">Open the app &#8599;</a>
+      <a class="nav__link nav__account" href="/mission/" data-c138-account>Sign in</a>
       <span class="nav__cta"><a class="btn btn--gold" href="/connect/">Text Pastor Brian</a></span>
+
+      <!-- App view ONLY: the app's own menu (mirrors the home Explore grid),
+           shown in place of the website links when html.in-app. The website
+           links above are hidden in app view; these take their place. -->
+      <div class="nav__app">
+        <a class="nav__link" href="/rhythms/">Abide</a>
+        <a class="nav__link" href="/bells/">Daily Mission</a>
+        <a class="nav__link" href="/dmc/">My DMC</a>
+        <a class="nav__link" href="/gospel/">Gospel Story</a>
+        <a class="nav__link" href="/baptism/">Baptism</a>
+        <a class="nav__link" href="/spirit/">Filled with the Spirit</a>
+        <a class="nav__link" href="/app-orientation/">Orientation</a>
+        <a class="nav__link" href="/equip/">Equip</a>
+        <a class="nav__link" href="/family/">Family</a>
+        <a class="nav__link" href="/live/">Watch Live</a>
+        <a class="nav__link" href="/gatherings/">Gatherings</a>
+        <a class="nav__link" href="/give/">Give</a>
+        <a class="nav__link" href="/connect/">Say hello</a>
+        <a class="nav__link nav__fullsite" href="/?view=web" target="church138-site" rel="noopener">Full site &#8599;</a>
+        <!-- Shown only when signed in (JS below). The ONLY global sign-out, so it
+             doesn't require digging into the Daily Mission profile. -->
+        <a class="nav__link nav__signout" href="#" data-c138-signout style="display:none">Sign out</a>
+      </div>
     </nav>
+
+    <button class="hdr-lang" type="button" data-c138-lang aria-label="Cambiar a Español">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></svg>
+      <span data-c138-lang-label>Español</span>
+    </button>
+
+    <button class="hdr-search" type="button" aria-label="Search the app" data-c138-search hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    </button>
 
     <button class="nav-toggle" type="button" aria-label="Menu" aria-controls="primary-nav" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
   </div>
 </header>
+<style>
+  /* The account link highlights the shared app sign-in. Hidden inside the
+     installed app (you're already in it; the bottom tab bar is the nav). */
+  .nav__account{font-weight:700}
+  html.in-app .nav__account{display:none}
+  /* "Open the app" — the website's door into the app experience; gold so it
+     reads as the primary app action (web view only; hidden in app view with the
+     other website links). */
+  .nav__openapp{font-weight:800;color:var(--gold-deep,#A8822A)}
+  .nav__openapp:hover{color:var(--gold,#D7B448)}
+  /* Header search button — a single app-wide search entry point. Hidden by
+     default; revealed by the script below only in the installed app or when a
+     member is signed in, so it's an in-app tool, not a public-site feature. */
+  .hdr-search{display:none;flex:0 0 auto;align-items:center;justify-content:center;width:40px;height:40px;
+    border-radius:999px;border:none;background:transparent;color:var(--accent,#1B4C81);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;margin-left:.2rem}
+  .hdr-search.is-on{display:inline-flex}
+  .hdr-search:hover{background:rgba(27,76,129,.08)}
+  .hdr-search svg{width:22px;height:22px}
+  /* Language toggle — always visible (web + app), compact. Flips the whole app
+     to Spanish (warm "tú") and back; the choice is remembered on the device. */
+  .hdr-lang{display:inline-flex;align-items:center;gap:.32rem;flex:0 0 auto;margin-left:.3rem;
+    border:1.5px solid var(--border,#e2e2e2);background:#fff;color:var(--accent,#1B4C81);
+    border-radius:999px;padding:.32rem .66rem;font:inherit;font-size:.78rem;font-weight:700;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;line-height:1}
+  .hdr-lang:hover{border-color:var(--gold,#D7B448)}
+  .hdr-lang svg{width:15px;height:15px;flex:0 0 auto;opacity:.85}
+  @media (max-width:560px){ .hdr-lang{padding:.32rem .5rem} .hdr-lang svg{width:16px;height:16px} }
+  /* On phones the brand wordmark + language pill + search + menu don't all fit,
+     so the language pill collapses to a globe-only circle (its aria-label keeps
+     it clear to screen readers). This stops the pill from overlapping the
+     "Church 13:8" wordmark at narrow widths. */
+  @media (max-width:480px){
+    .hdr-lang [data-c138-lang-label]{ display:none; }
+    .hdr-lang{ padding:.42rem; gap:0; }
+    .site-header__inner{ gap:.55rem; }
+  }
+
+  /* ---- App-only menu ----
+     In app view the hamburger opens the app's OWN menu (not the website's), at
+     every width — a clean vertical drawer. The website links + CTA are hidden
+     and the .nav__app list takes their place. Web view is untouched. */
+  .nav__app{display:none}
+  html.in-app .nav-toggle{display:block}
+  html.in-app #primary-nav{
+    position:fixed; inset:76px 0 auto 0; flex-direction:column; align-items:stretch; gap:0;
+    background:#fff; border-bottom:1px solid var(--border); padding:.5rem 1.6rem 1.5rem;
+    box-shadow:0 22px 44px rgba(14,23,38,.14); transform:translateY(-140%);
+    transition:transform .3s var(--ease-out-quart,ease); visibility:hidden;
+    /* Stop the drawer above the bottom tab bar (58px + safe area) so the last
+       item ("Full site") never hides behind it; scroll within if it's tall. */
+    max-height:calc(100dvh - 76px - 58px - env(safe-area-inset-bottom));
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding-bottom:calc(1.1rem + env(safe-area-inset-bottom));
+  }
+  html.in-app #primary-nav.is-open{ transform:translateY(0); visibility:visible; }
+  /* hide the website links, account link and CTA (direct children) in app view */
+  html.in-app #primary-nav>.nav__link, html.in-app #primary-nav>.nav__cta{display:none}
+  /* show the app menu */
+  html.in-app .nav__app{display:block}
+  html.in-app .nav__app .nav__link{display:block; padding:.95rem 0; border-bottom:1px solid var(--border); white-space:normal; font-weight:600}
+  html.in-app .nav__app .nav__link::after{display:none}
+  html.in-app .nav__fullsite{border-bottom:0; margin-top:.5rem; color:var(--gold-deep,#A8822A); font-weight:700}
+  html.in-app .nav__signout{color:var(--muted2,#6b6256); font-weight:600}
+</style>
+<script>
+  /* ONE app door for everyone: the gold "Open the app ↗" link opens /app-home/
+     in a reused new window (target), exactly like the button on the /app/ page.
+     /app-home/ then routes itself — the first-run "Welcome, we're so glad
+     you're here" screen for a newcomer, the app home for a signed-in member.
+     "Sign in" is only useful while signed out, so once a Church 13:8 session is
+     saved on this device we hide it — leaving the single door, no duplicate. */
+  (function(){
+    try{
+      var el=document.querySelector('[data-c138-account]'); if(!el) return;
+      var t=''; try{ t=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+      if(t){ el.style.display='none'; }
+    }catch(e){}
+  })();
+
+  /* Reveal the header search button for people actually using the app —
+     inside the installed app, or when a saved sign-in exists — and open the
+     global search overlay (defined in the layout) on tap. */
+  (function(){
+    var b=document.querySelector('[data-c138-search]'); if(!b) return;
+    var inApp=document.documentElement.classList.contains('in-app');
+    var tok=''; try{ tok=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+    if(inApp||tok){ b.hidden=false; b.classList.add('is-on'); }
+    b.addEventListener('click',function(){ if(window.c138OpenSearch) window.c138OpenSearch(); });
+  })();
+
+  /* Global sign-out in the app menu — shown only when an account session exists
+     on this device, so you don't have to dig into the Daily Mission profile.
+     Best-effort tells the server, then clears the device token and returns to
+     the app home (which shows the signed-out "create your account" state). */
+  (function(){
+    var so=document.querySelector('[data-c138-signout]'); if(!so) return;
+    var tok=''; try{ tok=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+    if(tok) so.style.display='block';
+    so.addEventListener('click',function(ev){
+      ev.preventDefault();
+      var t=''; try{ t=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+      try{ fetch('https://church138-bells.church138-chat.workers.dev/signout',{method:'POST',headers:{'X-Bells-Token':t}}); }catch(e){}
+      try{ localStorage.removeItem('c138_bells_token'); }catch(e){}
+      location.href='/app-home/';
+    });
+  })();
+</script>

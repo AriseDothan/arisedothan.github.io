@@ -1,0 +1,240 @@
+<!-- Equip micro-trainings ------------------------------------------------------
+     Four short, phone-sized trainings that turn a disciple into a disciple-MAKER:
+     share your story, walk someone through the Gospel Story, lead a Discovery
+     Bible Study, and help someone follow Jesus in baptism. Self-contained (no
+     backend); progress saved in localStorage (c138_equip). Ephesians-4 equipping
+     in the pocket. Divine pronouns lowercase per house style. ------------------->
+<style>
+  :root{ --e-navy:#1B4C81; --e-navy2:#17406e; --e-gold:#D7B448; --e-ink:#0F2C4A;
+    --e-cream:#fffdf8; --e-line:#e6ddcb; --e-muted:#6b6256; --e-yes:#3C9A5F; }
+  .eq{max-width:680px;margin:0 auto;padding:1.1rem .9rem 2.4rem;color:var(--e-ink);
+    font-family:var(--font-body)}
+  .eq *{box-sizing:border-box}
+  .eq__eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--e-navy)}
+  .eq h1{font-family:var(--font-heading);font-size:1.7rem;line-height:1.18;margin:.25rem 0 .35rem}
+  .eq__lede{color:var(--e-muted);font-size:.98rem;line-height:1.55;margin:0 0 1.2rem}
+  .eq__lede b{color:var(--e-ink)}
+
+  .tcard{background:var(--e-cream);border:1px solid var(--e-line);border-radius:16px;padding:0;margin:0 0 .85rem;box-shadow:0 2px 10px rgba(15,44,74,.05);overflow:hidden}
+  .thead{display:flex;align-items:center;gap:.8rem;padding:.95rem 1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tnum{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--e-navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.95rem;font-family:var(--font-heading)}
+  .tcard.done .tnum{background:var(--e-yes)}
+  .thead .tt{flex:1 1 auto;min-width:0}
+  .thead .tt b{display:block;font-size:1.04rem;line-height:1.25;font-family:var(--font-heading)}
+  .thead .tt .ts{font-size:.76rem;color:var(--e-muted)}
+  .chev{flex:0 0 auto;color:var(--e-muted);transition:transform .2s} .tcard.open .chev{transform:rotate(180deg)}
+  .tbody{display:none;padding:0 1.05rem 1.1rem;border-top:1px solid var(--e-line)}
+  .tcard.open .tbody{display:block}
+  .tbody h3{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--e-navy);margin:1rem 0 .35rem}
+  .tbody p{font-size:.93rem;line-height:1.55;margin:0 0 .6rem}
+  .steps{list-style:none;margin:.2rem 0 .3rem;padding:0;counter-reset:s}
+  .steps li{position:relative;padding:.4rem 0 .4rem 2rem;font-size:.93rem;line-height:1.5;border-top:1px solid var(--e-line);counter-increment:s}
+  .steps li:first-child{border-top:none}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:.45rem;width:22px;height:22px;border-radius:50%;background:rgba(215,180,72,.22);color:#9a7b1f;font-weight:800;font-size:.78rem;display:grid;place-items:center}
+  .steps li b{color:var(--e-ink)}
+  .vref{color:var(--e-navy);font-style:italic;font-weight:600}
+  .tryit{background:#f3f7fc;border:1px solid #cfe0f2;border-radius:12px;padding:.75rem .85rem;margin:.8rem 0 0;font-size:.9rem;line-height:1.5}
+  .tryit b{color:var(--e-navy)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:999px;font-weight:800;font-size:.9rem;padding:.65rem 1rem;cursor:pointer;text-decoration:none;line-height:1;-webkit-tap-highlight-color:transparent}
+  .btn--gold{background:var(--e-gold);color:#3a2d00} .btn--ghost{background:#fff;color:var(--e-navy);border:1.5px solid var(--e-navy)}
+  .brow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.85rem 0 0}
+  .doneflag{display:inline-flex;align-items:center;gap:.3rem;color:var(--e-yes);font-weight:800;font-size:.85rem}
+  .prog{font-size:.8rem;color:var(--e-muted);margin:0 0 1rem}
+  .foot{text-align:center;color:var(--e-muted);font-size:.8rem;margin-top:1.4rem}
+</style>
+
+{{> app-topbar title="Equip"}}
+<div class="eq" id="eq" data-api="{{integrations.dmc_endpoint}}">
+  <span class="eq__eyebrow">Equip</span>
+  <h1>Learn to hand it on</h1>
+  <p class="eq__lede">Five short tools, each one simple enough to <b>use with someone else this week</b>. That&rsquo;s how a disciple becomes a disciple-maker &mdash; and the Spirit does the multiplying.</p>
+  <p class="prog" id="eq-prog"></p>
+  <div id="eq-list"></div>
+  <p class="foot">Equipped to do what he did &mdash; in the power of his Spirit. (Ephesians 4:12)</p>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('eq'); if(!root) return;
+  function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+  var KEY='c138_equip';
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } }
+  function pushServer(o){ if(!TOKEN||!API) return; try{ fetch(API+'/kv',{method:'POST',headers:{'Content-Type':'application/json','X-Bells-Token':TOKEN},keepalive:true,body:JSON.stringify({k:'equip',value:o})}); }catch(e){} }
+  function save(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} pushServer(o); }
+  var state=load();
+  var es=(function(){ try{ return localStorage.getItem('c138_lang')==='es'; }catch(e){ return false; } })();
+
+  var T_EN=[
+    { id:'story', title:'Share your story in 3 minutes', sub:'Your testimony — short, honest, pointing to Jesus',
+      why:'Nobody can argue with your story. You don&rsquo;t need to be a Bible expert to tell what Jesus has done in your life &mdash; and a short, clear story opens more hearts than a long one.',
+      steps:[
+        '<b>Before.</b> What life was like before Jesus &mdash; the ache, the emptiness, what you leaned on. Keep it honest but brief (about 1 minute).',
+        '<b>How.</b> How you met Jesus &mdash; who or what God used, and the moment you said yes. Point to him, not to yourself (about 1 minute).',
+        '<b>Now.</b> What&rsquo;s different now &mdash; not a perfect life, but a changed one. Name one real way he&rsquo;s at work in you today (about 1 minute).'
+      ],
+      vref:'&ldquo;Always be ready to give an answer&hellip; for the hope that is in you, yet with humility and respect.&rdquo; <span class="vref">(1 Peter 3:15)</span>',
+      tryit:'<b>Try it this week:</b> Write your 3 minutes out, then say it out loud once to a friend or family member. Ready-made moment: post it as a <b>story</b> in your Daily Mission.',
+      cta:{href:'/bells/',label:'Share it in Daily Mission'} },
+    { id:'gospel', title:'Walk someone through the Gospel Story', sub:'Use the Big Story as a simple, shareable tool',
+      why:'The Gospel Story in the app is built to be shared. In <b>present mode</b> you can walk a friend through the whole good news &mdash; Designed for Good, Damaged by Evil, Restored for Better, Sent Together to Heal &mdash; without memorizing a thing.',
+      steps:[
+        '<b>Open it in present mode.</b> Sit beside them and move through the four movements at their pace. Let the pictures do the work.',
+        '<b>Ask, don&rsquo;t preach.</b> At each movement ask, &ldquo;What stands out to you?&rdquo; Listen more than you talk.',
+        '<b>Land on Jesus.</b> The restoration is a person &mdash; Jesus, who died and rose to bring us home. Make that plain and warm.',
+        '<b>Invite a response.</b> Gently ask, &ldquo;Is there anything keeping you from saying yes to him today?&rdquo; If they&rsquo;re ready, pray with them right there.'
+      ],
+      vref:'&ldquo;I am not ashamed of the Good News of Christ, for it is the power of God for salvation.&rdquo; <span class="vref">(Romans 1:16)</span>',
+      tryit:'<b>Try it this week:</b> Walk through the Gospel Story yourself once so you know the flow, then pray for one person from your <b>My One</b> list to share it with.',
+      cta:{href:'/gospel/',label:'Open the Gospel Story'} },
+    { id:'dbs', title:'Lead a Discovery Bible Study', sub:'You don&rsquo;t teach it — you facilitate it',
+      why:'A Discovery Bible Study is the simplest reproducible way to help people meet Jesus in his Word. The questions never change, so a brand-new believer can lead it the first week. You&rsquo;re not the expert &mdash; the Word and the Spirit are the teachers.',
+      steps:[
+        '<b>Look Back.</b> Open by asking how everyone did with last week&rsquo;s &ldquo;I will&rdquo; and &ldquo;I will tell.&rdquo; Celebrate and encourage.',
+        '<b>Look Up.</b> Read the passage aloud, then have someone retell it in their own words. Ask: <b>What does this show us about God? About people?</b>',
+        '<b>Look Forward.</b> Ask: <b>&ldquo;I will&hellip;&rdquo;</b> &mdash; how will I obey this passage this week? and <b>&ldquo;I will tell&hellip;&rdquo;</b> &mdash; who will I share it with?',
+        '<b>Facilitate, don&rsquo;t lecture.</b> Keep pointing the group back to the text. &ldquo;Where do you see that here?&rdquo; Let the Spirit lead the room.'
+      ],
+      vref:'&ldquo;Everyone who hears these words of mine, and does them, is like a wise man who built his house on the rock.&rdquo; <span class="vref">(Matthew 7:24)</span>',
+      tryit:'<b>Try it this week:</b> Open the DMC room, start a meeting, and run the three-thirds with even one other person. The built-in guide walks you through every step.',
+      cta:{href:'/dmc/',label:'Open my DMC'} },
+    { id:'baptize', title:'Help someone follow Jesus in baptism', sub:'Don&rsquo;t let a new &ldquo;yes&rdquo; wait',
+      why:'In the Bible, new believers were baptized right away &mdash; it&rsquo;s the first step of obedience and a joyful public start. You don&rsquo;t have to do the baptizing yourself; your job is to encourage the step and connect them to the church.',
+      steps:[
+        '<b>Celebrate their yes.</b> When someone trusts Jesus, tell them how good this news is &mdash; for them and for heaven.',
+        '<b>Explain it simply.</b> Baptism is going public with your faith: down into the water pictures dying to the old life, up out of it pictures new life with Jesus. It doesn&rsquo;t save us &mdash; Jesus does &mdash; it says yes out loud.',
+        '<b>Answer the fear.</b> &ldquo;You don&rsquo;t need to be good enough first. It&rsquo;s a beginning, not a graduation.&rdquo;',
+        '<b>Make the next step easy.</b> Point them to the baptism page, or loop in Pastor Brian, so a real person helps them set a date.'
+      ],
+      vref:'&ldquo;Those who received his word were baptized&hellip; and that day about three thousand were added.&rdquo; <span class="vref">(Acts 2:41)</span>',
+      tryit:'<b>Try it this week:</b> Think of one person who&rsquo;s said yes to Jesus but hasn&rsquo;t been baptized. Encourage them &mdash; and send them the baptism page.',
+      cta:{href:'/baptism/?help=1',label:'Open the baptism page'} },
+    { id:'spirit', title:'Help someone be filled with the Spirit', sub:'Lead others into the baptism in the Holy Spirit &mdash; and a Spirit-led life',
+      why:'You can help a friend receive what Jesus loves to give &mdash; the fullness of his Spirit, and power to live for him. You don&rsquo;t make it happen; you point them to Jesus the Baptizer and pray with them. And it&rsquo;s not a one-time event &mdash; you help them keep walking in step with the Spirit, day by day.',
+      steps:[
+        '<b>Take the fear and the hype out of it.</b> It&rsquo;s for every believer, not a special few, and it&rsquo;s gentle, not strange. Share simply that Jesus is the Baptizer with the Holy Spirit, and he loves to fill those who ask.',
+        '<b>Help them simply ask.</b> With open hands: &ldquo;Jesus, fill me with your Spirit.&rdquo; If they&rsquo;re willing, lay a hand on them and pray. Encourage them to receive by faith &mdash; they don&rsquo;t have to feel a certain way.',
+        '<b>Welcome his gifts without forcing anything.</b> If a prayer language rises up, welcome it &mdash; tongues is a prayer language available to every believer. Never manufacture, coach, or pressure a response; keep it calm and orderly.',
+        '<b>Point to the fruit, and keep walking.</b> The surest sign isn&rsquo;t a feeling or one gift &mdash; it&rsquo;s the fruit of the Spirit growing over time. Help them &ldquo;keep in step with the Spirit&rdquo; by listening and obeying, day by day.'
+      ],
+      vref:'&ldquo;Since we live by the Spirit, let us keep in step with the Spirit.&rdquo; <span class="vref">(Galatians 5:25)</span>',
+      tryit:'<b>Try it this week:</b> Ask the Spirit to fill you fresh, then pray for one person to be filled too &mdash; and walk the Spirit tract together.',
+      cta:{href:'/spirit/?help=1',label:'Open the Spirit tract'} }
+  ];
+  var T_ES=[
+    { id:'story', title:'Comparte tu historia en 3 minutos', sub:'Tu testimonio — corto, sincero, que señala a Jesús',
+      why:'Nadie puede discutir con tu historia. No necesitas ser experto en la Biblia para contar lo que Jesús ha hecho en tu vida &mdash; y una historia corta y clara abre más corazones que una larga.',
+      steps:[
+        '<b>Antes.</b> Cómo era la vida antes de Jesús &mdash; el dolor, el vacío, en qué te apoyabas. Mantenlo sincero pero breve (alrededor de 1 minuto).',
+        '<b>Cómo.</b> Cómo conociste a Jesús &mdash; a quién o qué usó Dios, y el momento en que dijiste que sí. Señálalo a él, no a ti (alrededor de 1 minuto).',
+        '<b>Ahora.</b> Qué es diferente ahora &mdash; no una vida perfecta, sino una vida cambiada. Nombra una manera real en que él obra en ti hoy (alrededor de 1 minuto).'
+      ],
+      vref:'&ldquo;Estad siempre preparados para responder&hellip; de la esperanza que hay en vosotros, pero con humildad y respeto.&rdquo; <span class="vref">(1 Pedro 3:15)</span>',
+      tryit:'<b>Pruébalo esta semana:</b> Escribe tus 3 minutos, luego dilos en voz alta una vez a un amigo o familiar. Momento listo: publícalo como una <b>historia</b> en tu Misión diaria.',
+      cta:{href:'/bells/',label:'Compártela en Misión diaria'} },
+    { id:'gospel', title:'Acompaña a alguien por la Historia del Evangelio', sub:'Usa la Gran Historia como una herramienta sencilla para compartir',
+      why:'La Historia del Evangelio en la app está hecha para compartirse. En <b>modo compartir</b> puedes acompañar a un amigo por toda la buena noticia &mdash; Diseñado para el bien, Dañado por el mal, Restaurado para algo mejor, Enviados juntos a sanar &mdash; sin memorizar nada.',
+      steps:[
+        '<b>Ábrela en modo compartir.</b> Siéntate a su lado y avancen por los cuatro movimientos a su ritmo. Deja que las imágenes hagan el trabajo.',
+        '<b>Pregunta, no prediques.</b> En cada movimiento pregunta: &ldquo;¿Qué te llama la atención?&rdquo; Escucha más de lo que hablas.',
+        '<b>Aterriza en Jesús.</b> La restauración es una persona &mdash; Jesús, que murió y resucitó para traernos a casa. Dilo claro y con calidez.',
+        '<b>Invita a responder.</b> Pregunta con suavidad: &ldquo;¿Hay algo que te impida decirle que sí a él hoy?&rdquo; Si están listos, ora con ellos ahí mismo.'
+      ],
+      vref:'&ldquo;No me avergüenzo del evangelio de Cristo, porque es poder de Dios para salvación.&rdquo; <span class="vref">(Romanos 1:16)</span>',
+      tryit:'<b>Pruébalo esta semana:</b> Recorre tú mismo la Historia del Evangelio una vez para conocer el flujo, luego ora por una persona de tu lista <b>Mi Persona</b> para compartirla.',
+      cta:{href:'/gospel/',label:'Abre la Historia del Evangelio'} },
+    { id:'dbs', title:'Dirige un Estudio Bíblico de Descubrimiento', sub:'No lo enseñas &mdash; lo facilitas',
+      why:'Un Estudio Bíblico de Descubrimiento es la forma reproducible más sencilla de ayudar a las personas a encontrarse con Jesús en su Palabra. Las preguntas nunca cambian, así que un creyente nuevo puede dirigirlo la primera semana. Tú no eres el experto &mdash; la Palabra y el Espíritu son los maestros.',
+      steps:[
+        '<b>Mira atrás.</b> Empieza preguntando cómo le fue a cada uno con el &ldquo;Yo haré&rdquo; y el &ldquo;Yo le diré&rdquo; de la semana pasada. Celebra y anima.',
+        '<b>Mira arriba.</b> Lee el pasaje en voz alta, luego pide que alguien lo vuelva a contar con sus propias palabras. Pregunta: <b>¿Qué nos muestra esto acerca de Dios? ¿Acerca de las personas?</b>',
+        '<b>Mira adelante.</b> Pregunta: <b>&ldquo;Yo haré&hellip;&rdquo;</b> &mdash; ¿cómo obedeceré este pasaje esta semana? y <b>&ldquo;Yo le diré&hellip;&rdquo;</b> &mdash; ¿a quién se lo compartiré?',
+        '<b>Facilita, no des cátedra.</b> Sigue llevando al grupo de regreso al texto. &ldquo;¿Dónde lo ves aquí?&rdquo; Deja que el Espíritu dirija la sala.'
+      ],
+      vref:'&ldquo;Cualquiera que me oye estas palabras, y las hace, le compararé a un hombre prudente, que edificó su casa sobre la roca.&rdquo; <span class="vref">(Mateo 7:24)</span>',
+      tryit:'<b>Pruébalo esta semana:</b> Abre la sala del DMC, inicia una reunión y corre los tres tercios aunque sea con una sola persona más. La guía integrada te lleva por cada paso.',
+      cta:{href:'/dmc/',label:'Abre mi DMC'} },
+    { id:'baptize', title:'Ayuda a alguien a seguir a Jesús en el bautismo', sub:'No dejes esperando un nuevo &ldquo;sí&rdquo;',
+      why:'En la Biblia, los nuevos creyentes se bautizaban de inmediato &mdash; es el primer paso de obediencia y un comienzo público lleno de gozo. No tienes que bautizar tú mismo; tu tarea es animar el paso y conectarlos con la iglesia.',
+      steps:[
+        '<b>Celebra su sí.</b> Cuando alguien confía en Jesús, dile lo buena que es esta noticia &mdash; para esa persona y para el cielo.',
+        '<b>Explícalo sencillo.</b> El bautismo es hacer pública tu fe: bajar al agua representa morir a la vida vieja, salir representa la nueva vida con Jesús. No nos salva &mdash; eso lo hace Jesús &mdash; dice que sí en voz alta.',
+        '<b>Responde al miedo.</b> &ldquo;No necesitas ser suficientemente bueno primero. Es un comienzo, no una graduación.&rdquo;',
+        '<b>Haz fácil el siguiente paso.</b> Señálales la página de bautismo, o incluye al Pastor Brian, para que una persona real les ayude a fijar una fecha.'
+      ],
+      vref:'&ldquo;Los que recibieron su palabra fueron bautizados&hellip; y se añadieron aquel día como tres mil personas.&rdquo; <span class="vref">(Hechos 2:41)</span>',
+      tryit:'<b>Pruébalo esta semana:</b> Piensa en una persona que le haya dicho que sí a Jesús pero aún no se ha bautizado. Anímala &mdash; y envíale la página de bautismo.',
+      cta:{href:'/baptism/?help=1',label:'Abre la página de bautismo'} },
+    { id:'spirit', title:'Ayuda a alguien a ser lleno del Espíritu', sub:'Guía a otros al bautismo en el Espíritu Santo &mdash; y a una vida guiada por el Espíritu',
+      why:'Puedes ayudar a un amigo a recibir lo que a Jesús le encanta dar &mdash; la plenitud de su Espíritu, y poder para vivir para él. Tú no lo haces suceder; lo señalas a Jesús, el que bautiza, y oras con él. Y no es un evento único &mdash; le ayudas a seguir caminando al paso del Espíritu, día a día.',
+      steps:[
+        '<b>Quítale el miedo y la exageración.</b> Es para todo creyente, no para unos pocos especiales, y es apacible, no extraño. Comparte con sencillez que Jesús es quien bautiza con el Espíritu Santo, y le encanta llenar a quienes lo piden.',
+        '<b>Ayúdale a simplemente pedir.</b> Con las manos abiertas: &ldquo;Jesús, lléname de tu Espíritu.&rdquo; Si está dispuesto, impón una mano sobre él y ora. Anímale a recibir por fe &mdash; no tiene que sentir algo en particular.',
+        '<b>Recibe sus dones sin forzar nada.</b> Si surge un lenguaje de oración, recíbelo &mdash; las lenguas son un lenguaje de oración disponible para todo creyente. Nunca fabriques, dirijas ni presiones una respuesta; mantenlo tranquilo y en orden.',
+        '<b>Señala el fruto, y sigue caminando.</b> La señal más segura no es un sentimiento ni un solo don &mdash; es el fruto del Espíritu que crece con el tiempo. Ayúdale a &ldquo;andar en el Espíritu&rdquo; escuchando y obedeciendo, día a día.'
+      ],
+      vref:'&ldquo;Si vivimos por el Espíritu, andemos también por el Espíritu.&rdquo; <span class="vref">(Gálatas 5:25)</span>',
+      tryit:'<b>Pruébalo esta semana:</b> Pídele al Espíritu que te llene de nuevo, luego ora para que una persona también sea llena &mdash; y recorran juntos la página del Espíritu.',
+      cta:{href:'/spirit/?help=1',label:'Abre la página del Espíritu'} }
+  ];
+  var T=es?T_ES:T_EN;
+
+  function esc(s){ return String(s==null?'':s); }
+  function render(){
+    var doneCount=T.filter(function(t){return state[t.id];}).length;
+    document.getElementById('eq-prog').innerHTML = doneCount===T.length
+      ? (es?'✓ Las cinco &mdash; ahora ve y pásalas a otros.':'✓ All five &mdash; now go hand them on.')
+      : (es?(doneCount+' de '+T.length+' practicadas'):(doneCount+' of '+T.length+' practiced'));
+    document.getElementById('eq-list').innerHTML = T.map(function(t,i){
+      var done=!!state[t.id];
+      return '<div class="tcard'+(done?' done':'')+'" data-card="'+t.id+'">'
+        +'<div class="thead" data-toggle="'+t.id+'">'
+          +'<div class="tnum">'+(done?'✓':(i+1))+'</div>'
+          +'<div class="tt"><b>'+t.title+'</b><span class="ts">'+t.sub+'</span></div>'
+          +'<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+        +'</div>'
+        +'<div class="tbody">'
+          +'<h3>'+(es?'Por qué importa':'Why it matters')+'</h3><p>'+t.why+'</p>'
+          +'<h3>'+(es?'Cómo hacerlo':'How to do it')+'</h3><ul class="steps">'+t.steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ul>'
+          +'<p style="margin-top:.7rem">'+t.vref+'</p>'
+          +'<div class="tryit">'+t.tryit+'</div>'
+          +'<div class="brow"><a class="btn btn--gold" href="'+t.cta.href+'">'+t.cta.label+' &rarr;</a>'
+            +'<button class="btn btn--ghost" data-done="'+t.id+'">'+(done?(es?'<span class="doneflag">✓ Practicada</span>':'<span class="doneflag">✓ Practiced</span>'):(es?'Marcar practicada':'Mark practiced'))+'</button></div>'
+        +'</div></div>';
+    }).join('');
+    wire();
+  }
+  function wire(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-toggle]'),function(h){ h.onclick=function(e){
+      if(e.target.closest('[data-done]')||e.target.closest('a')) return;
+      h.parentNode.classList.toggle('open');
+    }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-done]'),function(b){ b.onclick=function(e){
+      e.stopPropagation(); var idv=b.getAttribute('data-done'); state[idv]=!state[idv]; save(state);
+      var open=document.querySelector('[data-card="'+idv+'"]').classList.contains('open'); render();
+      if(open){ var c=document.querySelector('[data-card="'+idv+'"]'); if(c) c.classList.add('open'); }
+    }; });
+  }
+  function gate(){
+    document.getElementById('eq-prog').innerHTML='';
+    document.getElementById('eq-list').innerHTML='<div class="tcard" style="padding:1rem 1.05rem"><p style="margin:.1rem 0 .8rem">'+_L('These trainings are part of your Church 13:8 app. Create your free account (or sign in) to use them &mdash; it&rsquo;s the same one account as your Daily Mission and your DMC.','Estos entrenamientos son parte de tu app de Church 13:8. Crea tu cuenta gratis (o inicia sesión) para usarlos &mdash; es la misma cuenta de tu Misión diaria y tu DMC.')+'</p><a class="btn btn--gold" href="/dmc/">'+_L('Sign in or create an account &rarr;','Inicia sesión o crea una cuenta &rarr;')+'</a></div>';
+  }
+  // Deep link from global search: /equip/#<id> opens that training.
+  function openByHash(){
+    var id=(location.hash||'').replace(/^#/,''); if(!id) return;
+    var c=document.querySelector('[data-card="'+id+'"]'); if(!c) return;
+    c.classList.add('open'); try{ c.scrollIntoView({block:'start'}); }catch(e){}
+  }
+  if(!TOKEN){ gate(); return; }
+  render();
+  openByHash();
+  window.addEventListener('hashchange', openByHash);
+  // cross-device sync: pull a signed-in disciple's progress and union it with local
+  if(TOKEN&&API){ fetch(API+'/kv?k=equip',{headers:{'X-Bells-Token':TOKEN}}).then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.ok) return;
+    if(d.value&&typeof d.value==='object'){ var out={}; [d.value,state].forEach(function(s){ for(var k in s){ if(s[k]) out[k]=true; } }); state=out; save(state); render(); openByHash(); }
+    else { pushServer(state); }
+  }).catch(function(){}); }
+})();
+</script>

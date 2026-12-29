@@ -1,0 +1,36 @@
+<!-- Shared app top bar for the content pages (baptism, spirit, equip, family,
+     orientation). One lockup with the room pages (DMC / Daily Mission): the same
+     navy chrome, the same compass "Hub" glyph, the same back chevron — Back ·
+     page name · Hub. Back is history-aware (returns where you came from, falls
+     back to the Mission hub). Pass a short page name via the partial's title arg. -->
+<nav class="c138bar" aria-label="Page navigation">
+  <button type="button" class="c138bar__btn c138bar__back" aria-label="Go back"{{#if back}} data-back="{{back}}"{{/if}}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <span class="c138bar__title">{{title}}</span>
+  <a class="c138bar__btn c138bar__hub" href="{{#if hub}}{{hub}}{{else}}/mission/{{/if}}" aria-label="{{#if hublabel}}{{hublabel}}{{else}}Mission &amp; Discipleship hub{{/if}}">
+    {{#if hub}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>{{else}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>{{/if}}
+  </a>
+</nav>
+<style>
+  .c138bar{display:flex;align-items:center;gap:.6rem;background:#1B4C81;color:#fff;padding:.5rem .8rem;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .c138bar__btn{flex:0 0 auto;background:rgba(255,255,255,.15);border:none;color:#fff;min-width:34px;height:34px;
+    border-radius:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .c138bar__btn:hover{background:rgba(255,255,255,.25)}
+  .c138bar__btn svg{width:17px;height:17px}
+  .c138bar__title{flex:1 1 auto;min-width:0;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:600;
+    font-size:1.06rem;line-height:1.1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script>
+  (function(){
+    var el=document.querySelector('.c138bar__back'); if(!el) return;
+    var hubEl=document.querySelector('.c138bar__hub');
+    var hub=(hubEl&&hubEl.getAttribute('href'))||'/mission/';
+    var fallback=el.getAttribute('data-back')||hub;
+    el.addEventListener('click',function(){
+      try{ if(window.history.length>1 && (!document.referrer || document.referrer.indexOf(location.origin)===0)){ history.back(); return; } }catch(e){}
+      location.href=fallback;
+    });
+  })();
+</script>

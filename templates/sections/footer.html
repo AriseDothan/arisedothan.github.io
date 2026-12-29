@@ -19,7 +19,6 @@
       </div>
 
       <div class="footer__col">
-        <h4>Explore</h4>
         <ul class="footer__links">
           {{#each nav_links}}<li><a href="{{this.href}}">{{this.label}}</a></li>{{/each}}
           <li><a href="/connect/">Say hello</a></li>
@@ -27,7 +26,6 @@
       </div>
 
       <div class="footer__col">
-        <h4>Gather &amp; Connect</h4>
         <ul class="footer__links">
           <li><a href="/connect/">Text Pastor Brian</a></li>
           <li><a href="tel:{{business.phone_raw}}">{{business.phone}}</a></li>
@@ -36,10 +34,38 @@
       </div>
     </div>
 
+    <div class="footer__a11y" role="group" aria-label="Text size">
+      <span class="footer__a11y-label">Text size</span>
+      <button type="button" class="footer__a11y-b" data-ts="1" aria-label="Normal text size">A</button>
+      <button type="button" class="footer__a11y-b" data-ts="1.15" aria-label="Large text size" style="font-size:1.06em">A</button>
+      <button type="button" class="footer__a11y-b" data-ts="1.3" aria-label="Largest text size" style="font-size:1.2em">A</button>
+    </div>
+
     <div class="footer__bottom">
-      <span>&copy; {{year}} {{business.name}}. All rights reserved.</span>
+      <span class="footer__copyr"><span class="footer__yr">&copy; {{year}} {{business.name}}.</span> <span>All rights reserved.</span></span>
       <span>{{business.tagline}}</span>
       <span>A Foursquare church plant</span>
+      <span class="footer__copyr footer__plat"><span>Site &amp; platform</span> <span class="footer__yr">&copy; {{year}} PageTurner Publishers LLC &middot;</span> <span>built for Church 13:8.</span></span>
     </div>
   </div>
+
+  <style>
+    .footer__a11y{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:1rem 0 .2rem;flex-wrap:wrap}
+    .footer__a11y-label{font-size:.78rem;opacity:.8;margin-right:.2rem}
+    .footer__a11y-b{min-width:40px;line-height:1;background:transparent;color:inherit;border:1.5px solid currentColor;opacity:.75;
+      border-radius:999px;padding:.35rem .6rem;font-weight:800;cursor:pointer;font-family:inherit}
+    .footer__a11y-b:hover{opacity:1}
+    .footer__a11y-b[aria-pressed="true"]{opacity:1;background:var(--gold,#D7B448);color:#3a2d00;border-color:var(--gold,#D7B448)}
+  </style>
+  <script>
+  (function(){
+    var wrap=document.querySelector('.footer__a11y'); if(!wrap||!window.c138SetTextScale) return;
+    var opts=[1,1.15,1.3];
+    function nearest(v){ return opts.reduce(function(a,b){return Math.abs(b-v)<Math.abs(a-v)?b:a;},1); }
+    var btns=wrap.querySelectorAll('.footer__a11y-b');
+    function sync(v){ for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', parseFloat(btns[i].getAttribute('data-ts'))===v?'true':'false'); }
+    sync(nearest(window.c138GetTextScale()));
+    for(var i=0;i<btns.length;i++){ (function(b){ b.addEventListener('click',function(){ var v=window.c138SetTextScale(parseFloat(b.getAttribute('data-ts'))); sync(nearest(v)); if(window.c138toast) window.c138toast('Text size updated.','ok'); }); })(btns[i]); }
+  })();
+  </script>
 </footer>

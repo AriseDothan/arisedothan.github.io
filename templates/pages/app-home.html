@@ -1,0 +1,1150 @@
+<!-- Church 13:8 — APP-ONLY HOME (Level 1 "hidden" proof-of-concept).
+     Renders its exclusive content ONLY when the page is running as the
+     installed PWA (display-mode: standalone). In a normal browser tab it
+     shows a gentle "install the app" gate instead. Kept off the website:
+     noindex (base.html), excluded from the sitemap (build.js), and never
+     added to nav_links / chatbot knowledge. -->
+
+<style>
+  /* Default: hide BOTH states so the website never flashes exclusive content. */
+  .apphome-app, .apphome-web { display: none; }
+  html.in-app .apphome-app { display: block; }
+  html.in-web .apphome-web { display: block; }
+
+  .apphome { padding: 2.2rem 0 3rem; }
+  .apphome .container { max-width: 680px; }
+
+  /* Welcome */
+  .ah-hello { text-align: center; margin-bottom: 1.6rem; }
+  .ah-hello .eyebrow { justify-content: center; }
+  .ah-hello h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.1; margin: .4rem 0 .3rem; }
+  .ah-hello p { color: var(--muted); margin: 0 auto; max-width: 42ch; }
+  .ah-hello .ah-identity { color: var(--gold-deep, #A8822A); font-weight: 600; font-size: .9rem; margin-top: .55rem; }
+
+  /* Cards */
+  .ah-card { background: var(--card, #fff); border: 1px solid var(--border); border-radius: 18px;
+    padding: 1.5rem 1.4rem; margin-bottom: 1.1rem; box-shadow: 0 10px 30px rgba(15,44,74,.07); }
+  .ah-card__eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--accent); margin-bottom: .7rem; }
+  .ah-tag { flex: 0 0 auto; white-space: nowrap; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+    color: var(--gold-deep, #A8822A); background: rgba(215,180,72,.18); padding: .18rem .5rem; border-radius: 999px; }
+
+  /* Devotional (hero card, heritage blue) */
+  .ah-devo { background: var(--accent); color: var(--cream); border: 0; }
+  .ah-devo .ah-card__eyebrow { color: var(--gold); }
+  /* On the navy card the default translucent-gold pill goes muddy; use a bright
+     gold pill with navy text so "App only" stays crisp and readable. */
+  .ah-devo .ah-tag { background: var(--gold, #D7B448); color: var(--ink, #0A1E33); }
+
+  /* Mission card: pin the "Follow · Become · Do" pill to the top-right corner so
+     it never stacks directly above the identical heading. The pill stays one
+     line; the "Mission & Discipleship" label takes the left (wraps if tight). */
+  .ah-mission .ah-card__eyebrow { flex-wrap: nowrap; align-items: flex-start; }
+  .ah-mission .ah-card__eyebrow .ah-tag { margin-left: auto; font-size: .56rem; letter-spacing: .09em; padding: .2rem .5rem; }
+
+  /* Watch Live card */
+  .ah-live .ah-card__eyebrow { color: #c62f2f; }
+  .ah-live-dot { width: .55rem; height: .55rem; border-radius: 50%; background: #e23b3b; display: inline-block; animation: ahlivepulse 1.8s infinite; }
+  @keyframes ahlivepulse { 0% { box-shadow: 0 0 0 0 rgba(226,59,59,.5); } 70% { box-shadow: 0 0 0 .4rem rgba(226,59,59,0); } 100% { box-shadow: 0 0 0 0 rgba(226,59,59,0); } }
+  .ah-live-cta { display: inline-flex; align-items: center; gap: .3rem; color: var(--gold-deep); font-weight: 800; font-size: .95rem; }
+  .ah-devo__ref { font-family: var(--font-accent); font-style: italic; color: var(--gold); font-size: 1.02rem; margin-bottom: .5rem; }
+  .ah-devo__verse { font-size: 1.28rem; line-height: 1.45; font-family: var(--font-heading); margin: 0 0 1rem; }
+  .ah-devo__reflect { color: rgba(250,248,236,.9); margin: 0 0 1.1rem; }
+  .ah-devo__prayer { border-top: 1px solid rgba(250,248,236,.22); padding-top: .9rem; font-style: italic; color: rgba(250,248,236,.92); }
+  .ah-devo__prayer b { font-style: normal; color: var(--gold); display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: .3rem; }
+
+  /* Early access */
+  .ah-card h3 { font-size: 1.2rem; margin: 0 0 .4rem; color: var(--accent); }
+  .ah-card p { margin: 0 0 .6rem; }
+  .ah-card p:last-child { margin-bottom: 0; }
+
+  /* Personalized next step — the single most important thing, so it leads and
+     is set off with a gold ring. */
+  .ah-next { border: 1.5px solid var(--gold, #D7B448); box-shadow: 0 10px 30px rgba(215,180,72,.14); }
+  .ah-next .ah-card__eyebrow { color: var(--gold-deep, #A8822A); }
+  .ah-next__row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .3rem; }
+  .ah-next__row .btn { flex: 0 0 auto; }
+
+  /* Prayer wall */
+  #prayer { scroll-margin-top: 90px; }
+  .ah-wall__list { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: .7rem; }
+  .ah-wall__item { background: var(--card2, #faf8ec); border: 1px solid var(--border); border-radius: 12px; padding: .75rem .9rem; }
+  .ah-wall__item p { margin: 0 0 .25rem; font-size: .97rem; }
+  .ah-wall__who { font-size: .76rem; color: var(--muted2); font-weight: 600; }
+  .ah-wall__meta { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-top: .3rem; }
+  .ah-wall__btns { display: flex; align-items: center; gap: .6rem; }
+  .ah-wall__act { background: none; border: none; padding: 0; font: inherit; font-size: .76rem; font-weight: 700; color: var(--accent, #1B4C81); cursor: pointer; }
+  .ah-wall__act--del { color: var(--muted2, #6b6256); }
+  .ah-wall__edit { margin: .3rem 0 0; display: grid; gap: .4rem; }
+  .ah-wall__edit textarea { width: 100%; font: inherit; font-size: .95rem; border: 1px solid var(--border); border-radius: 10px; padding: .5rem .6rem; }
+  .ah-wall__editbtns { display: flex; gap: .4rem; }
+  .ah-pray-btn { font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--accent); border-radius: 999px; padding: .3rem .75rem; white-space: nowrap; transition: border-color .15s; }
+  .ah-pray-btn:hover { border-color: var(--gold); }
+  .ah-pray-btn.is-prayed, .ah-pray-btn:disabled { background: rgba(215,180,72,.18); color: var(--gold-deep, #A8822A); border-color: transparent; cursor: default; }
+  .ah-wall__empty { list-style: none; text-align: center; color: var(--muted2); padding: 1.2rem .6rem; background: var(--card2, #faf8ec); border: 1px dashed var(--border); border-radius: 12px; }
+  .ah-wall__form { margin-top: 1rem; display: grid; gap: .6rem; }
+  .ah-wall__form textarea, .ah-wall__form input { width: 100%; font: inherit; font-size: .95rem; border: 1px solid var(--border);
+    border-radius: 10px; padding: .6rem .7rem; background: #fff; }
+  .ah-wall__form textarea:focus, .ah-wall__form input:focus { outline: none; border-color: var(--gold); }
+  .ah-note { font-size: .78rem; color: var(--muted2); margin-top: .8rem; line-height: 1.5; }
+  /* Answered prayers (praise reports) */
+  .ah-wall__answered { margin-top: 1.3rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .ah-wall__ans-toggle { background: none; border: none; padding: 0; font: inherit; font-size: .8rem; font-weight: 800; letter-spacing: .04em; color: var(--gold-deep, #A8822A); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
+  .ah-wall__item--answered { border-color: rgba(168,130,42,.4); background: rgba(215,180,72,.09); }
+  .ah-wall__badge { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-deep, #A8822A); background: rgba(215,180,72,.18); border-radius: 999px; padding: .12rem .5rem; margin-bottom: .35rem; }
+  .ah-wall__praise { margin: .35rem 0 0; font-size: .9rem; font-style: italic; color: var(--ink2, #4a4336); }
+
+  /* Push */
+  .ah-push__status { font-size: .9rem; color: var(--muted); margin-top: .6rem; }
+
+  /* App settings (collapsible strip: push + text size) */
+  .ah-settings { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+  .ah-settings__sum { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: .5rem; list-style: none; }
+  .ah-settings__sum::-webkit-details-marker { display: none; }
+  .ah-settings__sum::after { content: '›'; font-size: 1.35rem; line-height: 1; color: var(--muted2, #6b6256); transform: rotate(90deg); transition: transform .2s; }
+  .ah-settings[open] .ah-settings__sum::after { transform: rotate(-90deg); }
+  .ah-settings[open] .ah-settings__body { margin-top: 1rem; }
+  .ah-settings__body h3 { font-size: 1.15rem; margin: 0 0 .4rem; color: var(--accent); }
+
+  /* Text size (accessibility) */
+  .ah-ts { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+  .ah-ts__b { flex: 1 1 auto; min-width: 92px; background: var(--card2, #faf8ec); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: .75rem .6rem; font-weight: 700; color: var(--accent); cursor: pointer; font-family: inherit; line-height: 1; }
+  .ah-ts__b[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Quick links */
+  .ah-links { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: .3rem; }
+  .ah-links a { display: flex; align-items: center; justify-content: center; text-align: center; gap: .4rem;
+    background: var(--card2, #faf8ec); border: 1px solid var(--border); border-radius: 12px; padding: .85rem .6rem;
+    color: var(--accent); font-weight: 600; font-size: .95rem; text-decoration: none; transition: border-color .15s; }
+  .ah-links a:hover { border-color: var(--gold); }
+
+  /* Explore list — every tool with a one-line plain-language gloss, so the
+     vocabulary (Abide, DMC, Daily Mission/B.E.L.L.S.) teaches itself. */
+  .ah-explore { list-style: none; padding: 0; margin: .4rem 0 0; display: flex; flex-direction: column; gap: .5rem; }
+  .ah-explore__lnk { display: flex; align-items: flex-start; gap: .7rem; text-decoration: none; color: inherit;
+    background: var(--card2, #faf8ec); border: 1px solid var(--border); border-radius: 12px; padding: .7rem .8rem; transition: border-color .15s; }
+  .ah-explore__lnk:hover { border-color: var(--gold); }
+  .ah-explore__ic { flex: 0 0 auto; font-size: 1.25rem; line-height: 1.3; width: 1.6rem; text-align: center; }
+  .ah-explore__tx { display: block; min-width: 0; }
+  .ah-explore__lnk strong { display: block; color: var(--accent); font-size: .98rem; line-height: 1.25; }
+  .ah-explore__lnk .d { display: block; color: var(--muted); font-size: .82rem; line-height: 1.4; margin-top: .1rem; }
+
+  /* Replay the first-run welcome (a quiet "New here?" door back in). */
+  .ah-replay { text-align: center; margin: 1rem 0 0; }
+  .ah-replay button { background: none; border: none; font: inherit; font-size: .86rem; color: var(--muted2, #6b6256); text-decoration: underline; cursor: pointer; }
+  .ah-replay button:hover { color: var(--accent); }
+
+  /* First-run welcome — a brand-new person's front door. A warm, plain-language
+     orientation shown ONCE (JS), only when not signed in and not yet welcomed,
+     so the first thing a newcomer meets is "here's what this is + one easy step"
+     instead of a dense feed. Full-screen takeover; dismiss reveals the home. */
+  .ah-welcome { position: fixed; inset: 0; z-index: 1200; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: linear-gradient(180deg, #f7f3e8 0%, #fff 48%);
+    padding: calc(env(safe-area-inset-top) + 2rem) 1.3rem calc(env(safe-area-inset-bottom) + 2.2rem); }
+  .ah-welcome.is-on { display: block; }
+  .ah-welcome__inner { max-width: 430px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .ah-welcome__mark { width: 66px; height: 66px; border-radius: 50%; margin: 0 auto 1rem; box-shadow: 0 8px 22px rgba(15,44,74,.18); }
+  .ah-welcome .eyebrow { justify-content: center; color: var(--gold-deep, #A8822A); }
+  .ah-welcome h2 { font-size: clamp(1.8rem, 7vw, 2.3rem); line-height: 1.12; margin: .5rem 0 .5rem; color: var(--accent); }
+  .ah-welcome__sub { color: var(--muted); max-width: 34ch; margin: 0 auto 1.5rem; }
+  .ah-welcome__list { list-style: none; padding: 0; margin: 0 0 1.4rem; display: flex; flex-direction: column; gap: .8rem; text-align: left; }
+  .ah-welcome__row { display: flex; align-items: flex-start; gap: .8rem; background: #fff; border: 1px solid var(--border);
+    border-radius: 14px; padding: .85rem .95rem; box-shadow: 0 6px 18px rgba(15,44,74,.05); }
+  .ah-welcome__ico { flex: 0 0 auto; font-size: 1.5rem; line-height: 1.35; }
+  .ah-welcome__txt { display: block; }
+  .ah-welcome__row strong { display: block; color: var(--accent); font-size: 1.02rem; margin-bottom: .1rem; }
+  .ah-welcome__row .d { display: block; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+  .ah-welcome__ico svg { width: 25px; height: 25px; display: block; color: var(--accent); margin-top: .1rem; }
+  .ah-welcome__tip { font-size: .86rem; color: var(--muted2, #6b6256); max-width: 38ch; margin: -.3rem auto 1.3rem; line-height: 1.5; }
+  .ah-welcome__tip strong { color: var(--accent); }
+  .ah-welcome__tip .ii { display: inline-block; color: var(--gold-deep, #A8822A); font-weight: 700; }
+  .ah-welcome__reassure { font-size: .9rem; color: var(--muted2, #6b6256); max-width: 38ch; margin: 0 auto 1.3rem; line-height: 1.5; }
+  .ah-welcome__cta { display: flex; flex-direction: column; gap: .6rem; align-items: stretch; }
+  .ah-welcome__cta .btn { width: 100%; }
+  .ah-welcome__signin { margin: 1.1rem 0 0; font-size: .9rem; color: var(--muted2, #6b6256); }
+  .ah-welcome__signin a { color: var(--accent); font-weight: 700; }
+  .ah-welcome__foot { margin: 1.6rem auto 0; font-size: .74rem; color: var(--muted2, #6b6256); max-width: 34ch; line-height: 1.5; }
+  body.ah-locked { overflow: hidden; }
+  /* While the first-run welcome is up, hide the floating chat launcher so it
+     doesn't overlap the welcome's primary button. */
+  body.ah-locked .c138chat-launch, body.ah-locked .c138chat-panel { display: none !important; }
+
+  /* Web gate (shown on the website, not the app) */
+  .apphome-web { text-align: center; padding: 2.6rem 0; }
+  .ah-gate__mark { width: 80px; height: 80px; margin: 0 auto 1.2rem; }
+  .apphome-web h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); margin: 0 0 .6rem; }
+  .apphome-web p { color: var(--muted); max-width: 46ch; margin: 0 auto 1.4rem; }
+</style>
+
+<!-- App-vs-web detection runs once in base.html <head> (sets html.in-app /
+     html.in-web before paint), so this page relies on that single source. -->
+
+<section class="apphome section">
+  <div class="container">
+
+    <!-- ===================== APP-ONLY (installed app) ===================== -->
+    <div class="apphome-app">
+
+      <!-- First-run welcome (brand-new people). Hidden by default; the script
+           below shows it once, only when not signed in and not yet welcomed. -->
+      <div class="ah-welcome" id="ah-welcome" role="dialog" aria-modal="true" aria-label="Welcome to the Church 13:8 app">
+        <div class="ah-welcome__inner">
+          <img class="ah-welcome__mark" src="/images/logo.webp" width="66" height="66" alt="Church 13:8">
+          <span class="eyebrow">Welcome</span>
+          <h2>We&rsquo;re so glad you&rsquo;re here.</h2>
+          <p class="ah-welcome__sub">This is the Church 13:8 app &mdash; a simple place to follow Jesus with us. Five tabs run along the bottom; here&rsquo;s what each one is for:</p>
+          <ul class="ah-welcome__list">
+            <li class="ah-welcome__row"><span class="ah-welcome__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><span class="ah-welcome__txt"><strong>Home</strong><span class="d">today&rsquo;s word, a prayer, and your next step</span></span></li>
+            <li class="ah-welcome__row"><span class="ah-welcome__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M12 13C12 9 8.5 7 4.5 7.5 4 11.5 7.5 13.5 12 13"/><path d="M12 11c0-3.3 3-5.5 7-5 .4 3.6-2.6 5.6-7 5"/></svg></span><span class="ah-welcome__txt"><strong>Grow</strong><span class="d">your whole path to following Jesus, in one place</span></span></li>
+            <li class="ah-welcome__row"><span class="ah-welcome__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span class="ah-welcome__txt"><strong>Abide</strong><span class="d">a few quiet, unhurried minutes with Jesus each day</span></span></li>
+            <li class="ah-welcome__row"><span class="ah-welcome__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.1 4.1l1.7 1.7M18.2 18.2l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.1 19.9l1.7-1.7M18.2 5.8l1.7-1.7"/></svg></span><span class="ah-welcome__txt"><strong>Daily Mission</strong><span class="d">simple, everyday ways to love the people around you</span></span></li>
+            <li class="ah-welcome__row"><span class="ah-welcome__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.6"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M15.5 3.2a4 4 0 0 1 0 7.6"/></svg></span><span class="ah-welcome__txt"><strong>DMC &mdash; your small group</strong><span class="d">a few friends who meet each week to follow Jesus together</span></span></li>
+          </ul>
+          <p class="ah-welcome__tip"><strong>New word?</strong> Tap the <span class="ii">ⓘ</span> beside it anywhere in the app for a plain, everyday meaning.</p>
+          <p class="ah-welcome__reassure">No account needed to look around &mdash; create one free anytime to save your place.</p>
+          <div class="ah-welcome__cta">
+            <button class="btn btn--gold" type="button" id="ah-wel-create">Create account</button>
+            <button class="btn btn--ghost" type="button" id="ah-wel-explore">Just look around</button>
+          </div>
+          <p class="ah-welcome__signin"><span>Already have an account?</span> <a href="/dmc/?next=/app-home/" id="ah-wel-signin">Sign in</a></p>
+          <p class="ah-welcome__foot">A Spirit-filled, Scripture-centered Foursquare church in the Wiregrass.</p>
+        </div>
+      </div>
+
+      <div class="ah-hello">
+        <span class="eyebrow" id="ah-eyebrow">Church 13:8 · App</span>
+        <h1 id="ah-greeting">Welcome back.</h1>
+        <p>A quiet corner just for our church family here in the Wiregrass — a word for today, a first look, and a place to pray together.</p>
+        <p class="ah-identity">A Spirit-filled, Scripture-centered Foursquare church,<button class="gloss" data-gloss="foursquare" type="button"></button> following Jesus into the heart of the Wiregrass.</p>
+      </div>
+
+      <!-- Your next step (personalized from the pathway; hidden until it loads) -->
+      <div class="ah-card ah-next" id="ah-next" hidden>
+        <span class="ah-card__eyebrow">Your next step</span>
+        <h3 id="ah-next-title"></h3>
+        <p id="ah-next-body"></p>
+        <div class="ah-next__row">
+          <a class="btn btn--gold" id="ah-next-link" href="#"></a>
+          <a class="btn btn--ghost" id="ah-next-see" href="/mission/">See your pathway &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Daily devotional -->
+      <div class="ah-card ah-devo" id="todaysword" style="scroll-margin-top:84px">
+        <span class="ah-card__eyebrow"><span id="devo-wordlabel">Today's Word</span> <span class="ah-tag" id="devo-tag">App only</span></span>
+        <div class="ah-devo__ref" id="devo-ref"></div>
+        <p class="ah-devo__verse" id="devo-verse"></p>
+        <p class="ah-devo__reflect" id="devo-reflect"></p>
+        <div class="ah-devo__prayer"><b>Pray</b><span id="devo-prayer"></span></div>
+        <!-- Share today's Word — builds a clean verse card to text or post (labels set by JS, bilingual) -->
+        <div class="ah-devo__share" id="devo-share-row" hidden>
+          <button type="button" class="ah-devo__sharebtn" id="devo-share">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+            <span id="devo-share-label">Share today&rsquo;s Word</span>
+          </button>
+          <button type="button" class="ah-devo__savebtn" id="devo-save" hidden><span id="devo-save-label">Save image</span></button>
+        </div>
+      </div>
+
+      <!-- Prayer wall -->
+      <div class="ah-card ah-wall" id="prayer">
+        <span class="ah-card__eyebrow">Prayer Wall <span class="ah-tag">Our family</span></span>
+        <h3>Pray with one another</h3>
+        <p>Share something you're carrying, and lift up the prayers of others in our church family.</p>
+
+        <form class="ah-wall__form" id="wall-form" autocomplete="off">
+          <textarea id="wall-text" rows="2" maxlength="240" placeholder="Share a prayer request…" required></textarea>
+          <input id="wall-name" type="text" maxlength="40" placeholder="First name or initial (optional)">
+          <button class="btn btn--gold" type="submit">Post to the wall</button>
+        </form>
+
+        <ul class="ah-wall__list" id="wall-list"></ul>
+
+        <p class="ah-note" id="wall-note"></p>
+
+        <!-- Answered prayers (praise reports) — filled by JS so copy stays bilingual -->
+        <div class="ah-wall__answered" id="wall-answered-wrap" hidden>
+          <button class="ah-wall__ans-toggle" id="wall-answered-toggle" type="button" aria-expanded="false"></button>
+          <ul class="ah-wall__list" id="wall-answered" hidden></ul>
+        </div>
+      </div>
+
+      <!-- (Grow home card removed 2026-12-16: the permanent bottom "Grow" tab goes
+           to this same /mission/ hub, the "Your next step" card above carries a
+           "See your pathway →" link, and Grow stays in the Explore grid below —
+           so a dedicated home card just duplicated the tab.) -->
+
+      <!-- First Look — one card for both the time-sensitive 21 Days event (lead,
+           with signup) and the evergreen early-access note (Pentecost night +
+           first looks). Merged so the two "First Look" cards aren't back-to-back.
+           Sits right under Grow so home leads with what's new/next (the launching
+           campaign) before the evergreen Watch Live + Text Pastor Brian cards. -->
+      <div class="ah-card">
+        <a href="/21-days/" style="display:block;text-decoration:none;color:inherit">
+          <span class="ah-card__eyebrow">First Look <span class="ah-tag">Starts Jan 4</span></span>
+          <img src="/images/21-days.webp" alt="21 Days of Prayer and Fasting — Learning to pray like Jesus — January 4 to 24, 2027" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;margin:.1rem 0 .7rem">
+          <h3>21 Days of Prayer &amp; Fasting</h3>
+          <p>To start the new year we&rsquo;re joining Foursquare churches worldwide for <strong>21 days of prayer &amp; fasting, January 4&ndash;24</strong> &mdash; <em>&ldquo;Learning to pray like Jesus.&rdquo;</em> Daily Scripture, devotionals, and a fasting guide.</p>
+          <span style="display:inline-flex;align-items:center;gap:.3rem;color:var(--gold-deep);font-weight:800;font-size:.95rem">Learn more &amp; sign up &rarr;</span>
+        </a>
+        <p class="ah-note" style="border-top:1px solid var(--border);margin-top:.9rem;padding-top:.8rem">
+          <strong style="color:var(--accent)">You hear it here first.</strong> Our first public <strong>Pentecost Worship Night</strong> is coming the week of May 16 &mdash; the app family gets the exact date before anyone else, and new blog posts land here before the website.
+        </p>
+      </div>
+
+      <!-- Watch Live room -->
+      <a class="ah-card ah-live" href="/live/" style="display:block;text-decoration:none;color:inherit">
+        <span class="ah-card__eyebrow"><span class="ah-live-dot" aria-hidden="true"></span> Watch Live</span>
+        <h3>Messages, as they happen</h3>
+        <p>When we&rsquo;re live, join the message right here in the app &mdash; and catch past messages anytime.</p>
+        <span class="ah-live-cta">Enter the live room &rarr;</span>
+      </a>
+
+      <!-- Text Pastor Brian: a direct one-tap line to his phone. The web has the
+           floating bubble; in the app that bubble is hidden, so this card is the
+           app's direct-SMS path (distinct from "Say hi"=form and the AI chat). -->
+      <div class="ah-card ah-brian">
+        <span class="ah-card__eyebrow">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:1rem;height:1rem"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM7 9h10v2H7V9zm7 5H7v-2h7v2z"/></svg>
+          Questions? <span class="ah-tag">Straight to his phone</span>
+        </span>
+        <h3>Text Pastor Brian</h3>
+        <p>Not a form or an office inbox &mdash; your message goes straight to Brian&rsquo;s phone, and you&rsquo;ll hear back from him personally.</p>
+        <a class="btn btn--gold" href="sms:{{integrations.pastor_sms}}?&body=Hi%20Pastor%20Brian!%20I%27m%20in%20the%20Church%2013%3A8%20app%20and%20wanted%20to%20say%20hello.">Text Pastor Brian &rarr;</a>
+      </div>
+
+      <!-- Invite a friend — one-tap, tailored invitations (DMC / Serve / Worship /
+           Interest Night). All copy + the option list are set by JS so they stay
+           bilingual (the language toggle reloads). Distinct from "Share the app". -->
+      <div class="ah-card ah-invite" id="invite">
+        <span class="ah-card__eyebrow" id="ah-invite-eyebrow"></span>
+        <h3 id="ah-invite-title"></h3>
+        <p id="ah-invite-lede"></p>
+        <div class="ah-invite__list" id="ah-invite-list"></div>
+        <p class="ah-invite__alt"><a href="#" id="ah-invite-alt"></a></p>
+        <p class="ah-invite__status" id="ah-invite-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Share the app — hand someone the app itself. The Share button opens the
+           phone's native share sheet with the install link; /app/ has the full QR. -->
+      <div class="ah-card ah-share">
+        <span class="ah-card__eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1rem;height:1rem"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3M20 14v3M14 20h3M20 18v3"/></svg>
+          The app <span class="ah-tag">QR or a link</span>
+        </span>
+        <h3>Share the app</h3>
+        <p>Know someone who&rsquo;d love this? Send them the app &mdash; it opens right in their browser, no app store needed.</p>
+        <div class="btn-row" style="margin-top:.2rem">
+          <button type="button" class="btn btn--gold" id="ah-share-btn">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:.3rem"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share the app
+          </button>
+          <button type="button" class="btn btn--ghost" id="ah-share-qr-btn" aria-expanded="false">Show a QR code &rarr;</button>
+        </div>
+        <div class="ah-share__qrwrap" id="ah-share-qrwrap" hidden>
+          <div class="ah-share__qr"><div id="ah-share-qr" aria-hidden="true"></div></div>
+          <p class="ah-share__scan">Have them scan this to open the app</p>
+          <div class="ah-share__link">
+            <span id="ah-share-url">church138.com/app</span>
+            <button type="button" id="ah-share-copy" aria-label="Copy link">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+        <p class="ah-share__status" id="ah-share-status" role="status" aria-live="polite" style="font-size:.9rem;color:var(--gold-deep,#A8822A);font-weight:700;min-height:1.1em;margin:.5rem 0 0"></p>
+      </div>
+
+      <!-- Explore the app — a launcher so every tool is one tap from home. Each
+           tool carries a one-line plain-language gloss so the vocabulary
+           (Abide, DMC, Daily Mission/B.E.L.L.S.) teaches itself to a newcomer. -->
+      <div class="ah-card">
+        <span class="ah-card__eyebrow">Explore the app</span>
+        <ul class="ah-explore">
+          <li><a class="ah-explore__lnk" href="/rhythms/"><span class="ah-explore__ic" aria-hidden="true">🕊️</span><span class="ah-explore__tx"><strong>Abide</strong><span class="d">A few quiet minutes with Jesus — morning, midday, and evening</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/bells/"><span class="ah-explore__ic" aria-hidden="true">🌱</span><span class="ah-explore__tx"><strong>Daily Mission</strong><span class="d">Small daily habits of love — and a place to journal them</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/dmc/"><span class="ah-explore__ic" aria-hidden="true">👥</span><span class="ah-explore__tx"><strong>My DMC</strong><span class="d">A few people growing like Jesus together, every week</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/gospel/"><span class="ah-explore__ic" aria-hidden="true">✝️</span><span class="ah-explore__tx"><strong>Gospel Story</strong><span class="d">The big story of Jesus — explore it, or share it with a friend</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/baptism/"><span class="ah-explore__ic" aria-hidden="true">💧</span><span class="ah-explore__tx"><strong>Baptism</strong><span class="d">Follow Jesus into the water — what it is and how to take the step</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/spirit/"><span class="ah-explore__ic" aria-hidden="true">🔥</span><span class="ah-explore__tx"><strong>Filled with the Spirit</strong><span class="d">The baptism in the Holy Spirit — power for every believer</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/app-orientation/"><span class="ah-explore__ic" aria-hidden="true">🧭</span><span class="ah-explore__tx"><strong>Orientation</strong><span class="d">New here? Get to know Church 13:8 — our heart and rhythms</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/equip/"><span class="ah-explore__ic" aria-hidden="true">🛠️</span><span class="ah-explore__tx"><strong>Equip</strong><span class="d">Five short trainings to help you grow and hand it on</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/family/"><span class="ah-explore__ic" aria-hidden="true">🏡</span><span class="ah-explore__tx"><strong>Family</strong><span class="d">Disciple your home — the Family Table &amp; Kids&rsquo; B.E.L.L.S.</span></span></a></li>
+          <li><a class="ah-explore__lnk" href="/live/"><span class="ah-explore__ic" aria-hidden="true">▶️</span><span class="ah-explore__tx"><strong>Watch Live</strong><span class="d">Pastor Brian&rsquo;s messages — live, or catch up anytime</span></span></a></li>
+        </ul>
+        <div class="ah-links" style="margin-top:.9rem">
+          <a href="/gatherings/">Gatherings</a>
+          <a href="/give/">Give</a>
+          <a href="/connect/">Say Hello</a>
+          <a href="/?view=web" target="church138-site" rel="noopener">Full site &#8599;</a>
+        </div>
+      </div>
+
+      <!-- App settings — push notifications + text size, tucked into one
+           collapsible strip so they aren't two separate cards. Inner markup/ids
+           (push-card/push-pitch/push-on/push-btn/push-status and .ah-ts) are
+           unchanged, so the existing scripts below still drive them. -->
+      <details class="ah-card ah-settings">
+        <summary class="ah-settings__sum"><span class="ah-card__eyebrow" style="margin:0;display:inline">App settings <span style="color:var(--muted2,#6b6256);font-weight:600;text-transform:none;letter-spacing:0">· notifications &amp; text size</span></span></summary>
+        <div class="ah-settings__body">
+
+          <!-- Push notifications (the pitch collapses to a slim confirmation once on) -->
+          <div class="ah-push" id="push-card">
+            <div id="push-pitch">
+              <h3>Turn on notifications</h3>
+              <p>Get gentle nudges from the church — a prayer prompt, a Serve the City reminder, word of the next gathering.</p>
+            </div>
+            <h3 id="push-on" hidden style="display:flex;align-items:center;gap:.45rem"><span aria-hidden="true" style="color:var(--gold-deep,#A8822A)">✓</span> Notifications are on</h3>
+            <button class="btn btn--primary" id="push-btn" type="button">Enable notifications</button>
+            <p class="ah-push__status" id="push-status"></p>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:1.2rem 0">
+
+          <!-- Text size (accessibility) -->
+          <div>
+            <h3>Text size</h3>
+            <p>Make everything in the app easier to read. Your choice is remembered on this device.</p>
+            <div class="ah-ts" role="group" aria-label="Text size">
+              <button type="button" class="ah-ts__b" data-ts="1">Normal</button>
+              <button type="button" class="ah-ts__b" data-ts="1.15" style="font-size:1.08rem">Large</button>
+              <button type="button" class="ah-ts__b" data-ts="1.3" style="font-size:1.22rem">Largest</button>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <!-- Quiet door back into the first-run welcome, for anyone who's new. -->
+      <p class="ah-replay"><button type="button" id="ah-replay">New here? Replay the welcome</button></p>
+
+    </div>
+
+    <!-- ===================== WEB GATE (normal browser) ===================== -->
+    <div class="apphome-web">
+      <img class="ah-gate__mark" src="/images/logo.webp" width="80" height="80" alt="Church 13:8" loading="lazy">
+      <h1>This is the app home screen</h1>
+      <p>The daily word, first looks, and our prayer wall open once you add the app to your home screen. You don't have to wait, though — your <strong>Mission &amp; Discipleship</strong> hub, Daily Mission, and DMC all work right here in your browser.</p>
+      <div class="btn-row" style="justify-content:center">
+        <a class="btn btn--primary btn--lg" href="/mission/">Open Mission &amp; Discipleship</a>
+        <a class="btn btn--ghost btn--lg" href="/app/">Get the app</a>
+        <a class="btn btn--ghost btn--lg" href="/">Back to site</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script src="/js/devotionals.js"></script>
+<script>
+  (function () {
+    if (!document.documentElement.classList.contains('in-app')) return; // website: do nothing
+
+    function toast(m, t) { if (window.c138toast) window.c138toast(m, t); }
+
+    /* ---- First-run welcome (brand-new people) ----
+       Shown ONCE, only when nobody is signed in on this device and the welcome
+       hasn't been seen. Orients the newcomer (what this is + one easy first
+       step) before the feed. Returning/signed-in people never see it. */
+    (function(){
+      var wel = document.getElementById('ah-welcome'); if (!wel) return;
+      function dismiss(){
+        try { localStorage.setItem('c138_welcomed', '1'); } catch (e) {}
+        wel.classList.remove('is-on');
+        document.body.classList.remove('ah-locked');
+        setTimeout(function(){ wel.setAttribute('hidden', ''); }, 50);
+      }
+      function show(){
+        wel.removeAttribute('hidden');
+        wel.classList.add('is-on');
+        document.body.classList.add('ah-locked');
+        window.scrollTo(0, 0);
+      }
+      window.c138ShowWelcome = show;   // the "New here? Replay the welcome" link reuses this
+
+      // Bind the tour's buttons once, up front, so replay works too.
+      var create = document.getElementById('ah-wel-create');
+      var expl = document.getElementById('ah-wel-explore');
+      var sign = document.getElementById('ah-wel-signin');
+      // "Create account" → the full signup flow, returning to the app home once done.
+      if (create) create.addEventListener('click', function(){
+        try { localStorage.setItem('c138_welcomed', '1'); } catch (e) {}
+        window.location.href = '/bells/?next=/app-home/#create';
+      });
+      if (expl) expl.addEventListener('click', function(){ dismiss(); window.scrollTo(0, 0); });
+      // the sign-in link navigates on its own; just mark the welcome as seen
+      if (sign) sign.addEventListener('click', function(){ try { localStorage.setItem('c138_welcomed', '1'); } catch (e) {} });
+      document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && wel.classList.contains('is-on')) dismiss(); });
+      var replay = document.getElementById('ah-replay');
+      if (replay) replay.addEventListener('click', function(){ show(); });
+      // Show on first run only: nobody signed in on this device and not yet seen.
+      var seen = false, tk = '';
+      try { seen = localStorage.getItem('c138_welcomed') === '1'; } catch (e) {}
+      try { tk = localStorage.getItem('c138_bells_token') || ''; } catch (e) {}
+      if (!seen && !tk) show();
+    })();
+
+    /* ---- Greeting (time of day; language-aware so a signed-out Spanish
+            visitor sees "Buenos días." not "Good morning.") ---- */
+    try {
+      var h = new Date().getHours();
+      var gES = false; try { gES = (localStorage.getItem('c138_lang') === 'es'); } catch (e) {}
+      var part = gES
+        ? (h < 12 ? 'Buenos días' : (h < 17 ? 'Buenas tardes' : 'Buenas noches'))
+        : (h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening'));
+      var g = document.getElementById('ah-greeting');
+      if (g) g.textContent = part + '.';
+    } catch (e) {}
+
+    /* ---- Daily devotional (date-driven: New Year + 21 Days pin to exact dates;
+            every other day rotates through the pool). Content: /js/devotionals.js ---- */
+    try {
+      var D = window.C138_DEVOTIONALS || { dated: {}, pool: [] };
+      var now = new Date();
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      var key = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      // Deep link from global search: /app-home/?devo=<YYYY-MM-DD> or ?devo=pool:<i>
+      // shows that exact devotional instead of today's, with a way back to today.
+      var pickedKey = ''; try { pickedKey = new URLSearchParams(location.search).get('devo') || ''; } catch (e) {}
+      var d = null, isPicked = false;
+      if (pickedKey) {
+        if (pickedKey.indexOf('pool:') === 0) { var pi = parseInt(pickedKey.slice(5), 10); var pl = D.pool || []; if (!isNaN(pi) && pl[pi]) { d = pl[pi]; isPicked = true; } }
+        else if (D.dated && D.dated[pickedKey]) { d = D.dated[pickedKey]; isPicked = true; }
+      }
+      window.__C138_DEVO_PICKED = isPicked;
+      if (!d) {
+        d = (D.dated && D.dated[key]) ? D.dated[key] : null;
+        if (!d) {
+          var pool = D.pool || [];
+          if (pool.length) {
+            var start = new Date(now.getFullYear(), 0, 0);
+            var doy = Math.floor((now - start) / 86400000);
+            d = pool[((doy % pool.length) + pool.length) % pool.length];
+          }
+        }
+      }
+      // Spanish toggle: show the _es twin fields when the app language is Español.
+      var devoLabel = document.getElementById('devo-wordlabel');
+      if (devoLabel) devoLabel.textContent = isPicked ? (gES ? 'Devocional' : 'Devotional') : (gES ? 'La Palabra de hoy' : "Today's Word");
+      if (d) {
+        var dpick = function (en, es) { return (gES && es) ? es : (en || ''); };
+        document.getElementById('devo-tag').textContent = dpick(d.tag, d.tag_es);
+        document.getElementById('devo-ref').textContent = dpick(d.ref, d.ref_es);
+        document.getElementById('devo-verse').textContent = dpick(d.verse, d.verse_es);
+        document.getElementById('devo-reflect').textContent = dpick(d.reflect, d.reflect_es);
+        document.getElementById('devo-prayer').textContent = ' ' + dpick(d.prayer, d.prayer_es);
+        if (isPicked) {
+          var backEl = document.getElementById('devo-back');
+          if (!backEl) {
+            backEl = document.createElement('a');
+            backEl.id = 'devo-back';
+            backEl.href = '/app-home/';
+            backEl.style.cssText = 'display:inline-block;margin:.2rem 0 .5rem;font-size:.82rem;font-weight:700;color:var(--accent,#1B4C81);text-decoration:none';
+            var refEl = document.getElementById('devo-ref');
+            if (refEl && refEl.parentNode) refEl.parentNode.insertBefore(backEl, refEl);
+          }
+          backEl.textContent = gES ? '← Volver a la Palabra de hoy' : '← Back to today’s Word';
+        }
+      }
+    } catch (e) {}
+
+    /* ---- Prayer wall (shared, live, via the prayer worker) ---- */
+    var PRAYER_API = 'https://church138-prayer.church138-chat.workers.dev';
+    var WALL_BELLS = 'https://church138-bells.church138-chat.workers.dev';
+    var wallNote = document.getElementById('wall-note');
+    // Posts are anonymous — the poster "owns" their prayer via a secret token the
+    // server returns once and we keep on this device (so only they can edit/delete).
+    var WALL_IS_PASTOR = false, WALL_BELLS_TOKEN = '';
+    try{ WALL_BELLS_TOKEN = localStorage.getItem('c138_bells_token') || ''; }catch(e){}
+    function wallOwners(){ try{ return JSON.parse(localStorage.getItem('c138_wall_owner') || '{}'); }catch(e){ return {}; } }
+    function wallSaveOwner(id, tok){ try{ var m=wallOwners(); m[id]=tok; localStorage.setItem('c138_wall_owner', JSON.stringify(m)); }catch(e){} }
+    function wallMyOwner(id){ return wallOwners()[id] || ''; }
+    // Push subscription (saved by the push code below) so we can ask the push
+    // worker to nudge me when my own prayers get prayed for.
+    function wallPushSub(){ try{ return JSON.parse(localStorage.getItem('c138_push_sub')||'null'); }catch(e){ return null; } }
+    function wallSavePushSub(sub){ try{ localStorage.setItem('c138_push_sub', JSON.stringify(sub && sub.toJSON ? sub.toJSON() : sub)); }catch(e){} }
+    // Register "nudge me when these prayers get prayed for" (by owner token).
+    function wallRegisterWatch(owners){
+      var sub = wallPushSub(); if(!sub) return;
+      owners = (owners||[]).filter(Boolean); if(!owners.length) return;
+      try{ fetch(PUSH_API + '/prayer/watch', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ owners: owners, subscription: sub, lang: wallEs()?'es':'en' }) }).catch(function(){}); }catch(e){}
+    }
+    function wallRegisterAllOwned(){ try{ wallRegisterWatch(Object.keys(wallOwners()).map(function(id){ return wallOwners()[id]; })); }catch(e){} }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+    function wallEs(){ try{ return localStorage.getItem('c138_lang')==='es'; }catch(e){ return false; } }
+    function timeAgo(ts) {
+      var s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      var es = wallEs();
+      if (s < 60) return es ? 'ahora mismo' : 'just now';
+      var m = Math.floor(s / 60); if (m < 60) return es ? ('hace '+m+'m') : (m + 'm ago');
+      var h = Math.floor(m / 60); if (h < 24) return es ? ('hace '+h+'h') : (h + 'h ago');
+      var d = Math.floor(h / 24); return es ? ('hace '+d+'d') : (d + 'd ago');
+    }
+    function prayedSet() { try { return JSON.parse(localStorage.getItem('c138_prayed') || '{}'); } catch (e) { return {}; } }
+    function markPrayed(id) { try { var s = prayedSet(); s[id] = 1; localStorage.setItem('c138_prayed', JSON.stringify(s)); } catch (e) {} }
+    function wallItemHtml(p, es, mineSet) {
+      var mine = mineSet[p.id];
+      var count = p.prayed ? ' · ' + p.prayed : '';
+      var own = wallMyOwner(p.id);
+      var answered = p.answered;
+      var ctrls = '';
+      if (own && !answered) ctrls += '<button class="ah-wall__act" data-wedit="' + p.id + '">' + (es ? 'Editar' : 'Edit') + '</button>';
+      if (own && !answered) ctrls += '<button class="ah-wall__act" data-wans="' + p.id + '">' + (es ? 'Respondida 🙌' : 'Answered 🙌') + '</button>';
+      if (own && answered) ctrls += '<button class="ah-wall__act" data-wreopen="' + p.id + '">' + (es ? 'Reabrir' : 'Reopen') + '</button>';
+      if (own || WALL_IS_PASTOR) ctrls += '<button class="ah-wall__act ah-wall__act--del" data-wdel="' + p.id + '">' + (es ? 'Eliminar' : 'Delete') + '</button>';
+      var badge = answered ? '<span class="ah-wall__badge">' + (es ? '🙌 Respondida' : '🙌 Answered') + '</span>' : '';
+      var praise = (answered && p.praise) ? '<p class="ah-wall__praise">' + esc(p.praise) + '</p>' : '';
+      var prayLabel = mine ? (es ? 'Ya oré' : 'Prayed') : (es ? 'Oré' : 'I prayed');
+      return '<li class="ah-wall__item' + (answered ? ' ah-wall__item--answered' : '') + '" data-wid="' + p.id + '">'
+        + badge + '<p class="ah-wall__text">' + esc(p.text) + '</p>' + praise
+        + '<div class="ah-wall__meta"><span class="ah-wall__who">' + esc(p.name || (es ? 'Un amigo' : 'A friend')) + ' · ' + timeAgo(p.ts) + '</span>'
+        + '<span class="ah-wall__btns">' + ctrls
+        + '<button class="ah-pray-btn' + (mine ? ' is-prayed' : '') + '" data-id="' + p.id + '"' + (mine ? ' disabled' : '') + '>🙏 ' + prayLabel + count + '</button>'
+        + '</span></div></li>';
+    }
+    function wallBind(container) {
+      container.querySelectorAll('.ah-pray-btn').forEach(function (b) { b.addEventListener('click', function () { prayFor(b.getAttribute('data-id'), b); }); });
+      container.querySelectorAll('[data-wedit]').forEach(function (b) { b.addEventListener('click', function () { wallEdit(b.getAttribute('data-wedit')); }); });
+      container.querySelectorAll('[data-wdel]').forEach(function (b) { b.addEventListener('click', function () { wallDelete(b.getAttribute('data-wdel')); }); });
+      container.querySelectorAll('[data-wans]').forEach(function (b) { b.addEventListener('click', function () { wallAnswer(b.getAttribute('data-wans')); }); });
+      container.querySelectorAll('[data-wreopen]').forEach(function (b) { b.addEventListener('click', function () { wallReopen(b.getAttribute('data-wreopen')); }); });
+    }
+    function answeredLabel(es, n) { return (es ? 'Oraciones respondidas 🙌 · ' : 'Answered prayers 🙌 · ') + n; }
+    function renderPrayers(list) {
+      var ul = document.getElementById('wall-list');
+      var es = wallEs();
+      var mineSet = prayedSet();
+      list = list || [];
+      var open = list.filter(function (p) { return !p.answered; });
+      var answered = list.filter(function (p) { return p.answered; });
+      if (!open.length) {
+        ul.innerHTML = es ? '<li class="ah-wall__empty">Sé el primero en compartir una oración — tu familia de la iglesia orará contigo.</li>' : '<li class="ah-wall__empty">Be the first to share a prayer — your church family will pray with you.</li>';
+      } else {
+        ul.innerHTML = open.map(function (p) { return wallItemHtml(p, es, mineSet); }).join('');
+        wallBind(ul);
+      }
+      var wrap = document.getElementById('wall-answered-wrap'), aul = document.getElementById('wall-answered'), toggle = document.getElementById('wall-answered-toggle');
+      if (wrap && aul && toggle) {
+        if (!answered.length) { wrap.hidden = true; }
+        else {
+          wrap.hidden = false;
+          aul.innerHTML = answered.map(function (p) { return wallItemHtml(p, es, mineSet); }).join('');
+          wallBind(aul);
+          var openNow = toggle.getAttribute('aria-expanded') === 'true';
+          aul.hidden = !openNow;
+          toggle.textContent = (openNow ? '▾ ' : '▸ ') + answeredLabel(es, answered.length);
+          toggle.onclick = function () {
+            var nowOpen = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+            aul.hidden = !nowOpen;
+            toggle.textContent = (nowOpen ? '▾ ' : '▸ ') + answeredLabel(es, answered.length);
+          };
+        }
+      }
+    }
+    function fetchPrayers() {
+      fetch(PRAYER_API + '/prayers').then(function (r) { return r.json(); })
+        .then(function (d) { renderPrayers(d.prayers || []); })
+        .catch(function () { if (wallNote) wallNote.textContent = wallEs() ? 'El muro de oración se cargará cuando vuelvas a estar en línea.' : 'The prayer wall will load when you’re back online.'; });
+    }
+    function prayFor(id, btn) {
+      if (btn) { btn.disabled = true; btn.classList.add('is-prayed'); btn.textContent = wallEs() ? '🙏 Ya oré' : '🙏 Prayed'; }
+      markPrayed(id);
+      fetch(PRAYER_API + '/pray', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id }) })
+        .then(function (r) { return r.json(); }).then(function () { fetchPrayers(); }).catch(function () {});
+    }
+    // edit my own prayer (inline)
+    function wallEdit(id){ var li=document.querySelector('.ah-wall__item[data-wid="'+id+'"]'); if(!li||li.querySelector('.ah-wall__edit')) return; var p=li.querySelector('.ah-wall__text'); if(!p) return; var cur=p.textContent;
+      var ed=document.createElement('div'); ed.className='ah-wall__edit';
+      ed.innerHTML='<textarea rows="2" maxlength="240"></textarea><div class="ah-wall__editbtns"><button class="btn btn--gold btn--sm" data-save>'+(wallEs()?'Guardar':'Save')+'</button><button class="btn btn--ghost btn--sm" data-cancel>'+(wallEs()?'Cancelar':'Cancel')+'</button></div>';
+      p.style.display='none'; p.insertAdjacentElement('afterend',ed); var ta=ed.querySelector('textarea'); ta.value=cur; ta.focus();
+      ed.querySelector('[data-cancel]').addEventListener('click',function(){ ed.remove(); p.style.display=''; });
+      ed.querySelector('[data-save]').addEventListener('click',function(){ var t=(ta.value||'').trim(); if(!t) return;
+        fetch(PRAYER_API+'/prayer/edit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,text:t,owner:wallMyOwner(id)})}).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});}).then(function(res){ if(!res.ok){ toast((res.d&&res.d.error)||(wallEs()?'No se pudo guardar.':'Could not save.'),'err'); return; } toast(wallEs()?'Petición actualizada.':'Prayer updated.','ok'); fetchPrayers(); }).catch(function(){ toast(wallEs()?'No se pudo guardar — revisa tu conexión.':'Couldn’t save — check your connection.','err'); }); });
+    }
+    // delete a prayer — my own (owner token) or, if pastor, anyone's
+    function wallDelete(id){ if(!confirm(wallEs()?'¿Eliminar esta petición de oración?':'Delete this prayer request?')) return;
+      fetch(PRAYER_API+'/prayer/delete',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,owner:wallMyOwner(id),bells_token:(WALL_IS_PASTOR?WALL_BELLS_TOKEN:'')})}).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});}).then(function(res){ if(!res.ok){ toast((res.d&&res.d.error)||(wallEs()?'No se pudo eliminar.':'Could not delete.'),'err'); return; } toast(wallEs()?'Petición eliminada.':'Prayer removed.','ok'); fetchPrayers(); }).catch(function(){ toast(wallEs()?'No se pudo eliminar — revisa tu conexión.':'Couldn’t delete — check your connection.','err'); });
+    }
+    // mark my own prayer answered (with an optional praise note), or reopen it
+    function wallAnswer(id){
+      var es=wallEs();
+      var praise=prompt(es?'¡Gloria a Dios! Si quieres, comparte en una línea cómo Dios respondió (opcional):':'Praise God! If you like, share in a line how God answered (optional):');
+      if(praise===null) return; // cancelled
+      fetch(PRAYER_API+'/prayer/answered',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,owner:wallMyOwner(id),answered:true,praise:(praise||'').trim()})}).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});}).then(function(res){ if(!res.ok){ toast((res.d&&res.d.error)||(es?'No se pudo actualizar.':'Could not update.'),'err'); return; } toast(es?'¡Gloria a Dios! 🙌':'Praise God! 🙌','ok'); fetchPrayers(); }).catch(function(){ toast(es?'No se pudo actualizar — revisa tu conexión.':'Couldn’t update — check your connection.','err'); });
+    }
+    function wallReopen(id){
+      fetch(PRAYER_API+'/prayer/answered',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,owner:wallMyOwner(id),answered:false})}).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});}).then(function(res){ if(!res.ok){ toast((res.d&&res.d.error)||(wallEs()?'No se pudo actualizar.':'Could not update.'),'err'); return; } fetchPrayers(); }).catch(function(){});
+    }
+    var form = document.getElementById('wall-form');
+    if (form) {
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var text = (document.getElementById('wall-text').value || '').trim();
+        if (!text) return;
+        var name = (document.getElementById('wall-name').value || '').trim();
+        var btn = form.querySelector('button[type=submit]');
+        if (btn) { btn.disabled = true; btn.textContent = wallEs() ? 'Publicando…' : 'Posting…'; }
+        fetch(PRAYER_API + '/prayer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text, name: name }) })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (btn) { btn.disabled = false; btn.textContent = wallEs() ? 'Publicar en el muro' : 'Post to the wall'; }
+            if (!res.ok) { if (wallNote) wallNote.textContent = (res.d && res.d.error) || (wallEs() ? 'Algo salió mal — por favor, inténtalo de nuevo.' : 'Something went wrong — please try again.'); return; }
+            if (res.d && res.d.owner && res.d.prayer) { wallSaveOwner(res.d.prayer.id, res.d.owner); wallRegisterWatch([res.d.owner]); }
+            form.reset();
+            if (wallNote) wallNote.textContent = wallEs() ? 'Gracias — tu familia de la iglesia orará contigo.' : 'Thank you — your church family will pray with you.';
+            toast(wallEs() ? 'Publicado — tu familia de la iglesia orará contigo. 🙏' : 'Posted — your church family will pray with you. 🙏', 'ok');
+            fetchPrayers();
+          })
+          .catch(function () {
+            if (btn) { btn.disabled = false; btn.textContent = wallEs() ? 'Publicar en el muro' : 'Post to the wall'; }
+            if (wallNote) wallNote.textContent = wallEs() ? 'No se pudo publicar ahora — revisa tu conexión e inténtalo de nuevo.' : 'Couldn’t post right now — check your connection and try again.';
+            toast(wallEs() ? 'No se pudo publicar ahora — revisa tu conexión.' : 'Couldn’t post right now — check your connection.', 'err');
+          });
+      });
+    }
+    if (wallNote) wallNote.textContent = wallEs() ? 'Se comparte con todos en la app. Por favor, cuídala con amabilidad — nuestro equipo vela por el muro.' : 'Shared with everyone in the app. Please keep it kind — our team watches over the wall.';
+    fetchPrayers();
+    // if this device is the pastor's, enable delete on every prayer
+    if (WALL_BELLS_TOKEN) { fetch(WALL_BELLS + '/me', { headers: { 'X-Bells-Token': WALL_BELLS_TOKEN } }).then(function (r) { return r.json(); }).then(function (d) { if (d && d.profile && d.profile.is_pastor) { WALL_IS_PASTOR = true; fetchPrayers(); } }).catch(function () {}); }
+
+    /* ---- Push notifications (REAL Web Push via the push worker) ---- */
+    var PUSH_API = 'https://church138-push.church138-chat.workers.dev';
+    var PUSH_VAPID = 'BIg8mTvKHEJCQe7yIlAcpRY-WgrbRWEEisLYznqiJfU-RGxpy9RGb-i2IaxwNDfEgBkqNXfgZfiU630SFQCaOO0';
+    var BELLS_API = 'https://church138-bells.church138-chat.workers.dev';
+    // Link a push subscription to the signed-in account so the church can send
+    // PERSONAL nudges (your DMC meets today, your commitment, pray for __). We
+    // send the sign-in token itself; the push worker verifies it and derives the
+    // account id server-side, so a device can only ever be linked to its own
+    // account — never to someone else's reminders.
+    function bellsToken(){ try{ return localStorage.getItem('c138_bells_token')||''; }catch(e){ return ''; } }
+    function linkSub(sub){ try{ wallSavePushSub(sub); wallRegisterAllOwned(); }catch(e){} return fetch(PUSH_API+'/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({subscription:(sub.toJSON?sub.toJSON():sub),bells_token:bellsToken()})}); }
+    var btn = document.getElementById('push-btn');
+    // Once notifications are on, collapse the pitch to a slim confirmation so the
+    // card stops nagging people who've already said yes.
+    function collapsePushCard(){
+      var pitch = document.getElementById('push-pitch'); if (pitch) pitch.hidden = true;
+      var on = document.getElementById('push-on'); if (on) on.hidden = false;
+      if (btn) { btn.textContent = wallEs() ? 'Envíame una prueba' : 'Send me a test'; btn.classList.remove('btn--primary'); btn.classList.add('btn--ghost'); }
+    }
+    var status = document.getElementById('push-status');
+    function setStatus(msg) { if (status) status.textContent = msg; }
+    function urlB64ToU8(s) {
+      var pad = '='.repeat((4 - s.length % 4) % 4);
+      var b = (s + pad).replace(/-/g, '+').replace(/_/g, '/');
+      var raw = atob(b); var u = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i);
+      return u;
+    }
+    function localTest(withHint) {
+      var es = false; try { es = localStorage.getItem('c138_lang') === 'es'; } catch (e) {}
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          return reg.showNotification('Church 13:8', { body: es ? 'Las notificaciones están activadas. Nos alegra que estés aquí.' : 'Notifications are on. We’re glad you’re here.', icon: '/android-chrome-192x192.png', badge: '/favicon-32x32.png', tag: 'c138-welcome', data: { url: '/app-home/' } });
+        }).then(function () {
+          // iOS/Android hide a notification banner while its app is in the foreground —
+          // the #1 reason "nothing happened" when you tap test. Point people to the lock screen.
+          if (withHint) setStatus(es
+            ? 'Prueba enviada 🔔  Si no la ves, bloquea el teléfono o cambia de app un momento —los teléfonos ocultan las notificaciones mientras estás en la app— y luego mira la pantalla de bloqueo o el centro de notificaciones.'
+            : 'Test sent 🔔  If you don’t see it, lock your phone or switch apps for a moment — phones hide notifications while you’re looking at the app — then check your lock screen or notification center.');
+        }).catch(function () {
+          if (withHint) setStatus(es
+            ? 'Tu teléfono no mostró la prueba. Revisa que las notificaciones estén permitidas para la app en los Ajustes de tu teléfono.'
+            : 'Your phone didn’t show the test. Check that notifications are allowed for the app in your phone’s Settings.');
+        });
+      }
+    }
+    var pushOK = ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window);
+    if (!pushOK) {
+      if (btn) btn.disabled = true;
+      setStatus('This device doesn’t support notifications.');
+    } else {
+      navigator.serviceWorker.ready
+        .then(function (reg) { return reg.pushManager.getSubscription(); })
+        .then(function (sub) {
+          if (sub) { setStatus('You’ll get gentle nudges from the church.'); collapsePushCard(); linkSub(sub).catch(function(){}); }
+          else if (Notification.permission === 'denied') { setStatus('Notifications are blocked — re-enable them in your device settings.'); }
+        }).catch(function () {});
+      if (btn) btn.addEventListener('click', function () { enablePush(); });
+    }
+    function enablePush() {
+      if (btn) btn.disabled = true;
+      navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (existing) {
+          if (existing) return { sub: existing, isNew: false };
+          return Notification.requestPermission().then(function (perm) {
+            if (perm !== 'granted') throw new Error('perm-' + perm);
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(PUSH_VAPID) })
+              .then(function (sub) { return { sub: sub, isNew: true }; });
+          });
+        });
+      }).then(function (r) {
+        if (!r.isNew) { if (btn) btn.disabled = false; localTest(true); return null; } // already subscribed -> just show a test (with the foreground hint)
+        return linkSub(r.sub)
+          .then(function () {
+            if (btn) btn.disabled = false;
+            collapsePushCard();
+            setStatus('You’re subscribed! We’ll send gentle nudges — a prayer prompt, the next Serve the City, word of a gathering.');
+            localTest();
+          });
+      }).catch(function (e) {
+        if (btn) btn.disabled = false;
+        var m = (e && e.message) || '';
+        if (m.indexOf('perm-denied') >= 0) setStatus('Notifications are blocked — re-enable them in your device settings.');
+        else if (m.indexOf('perm-') >= 0) setStatus('No problem — you can turn these on anytime.');
+        else setStatus('Couldn’t turn on notifications right now — please try again.');
+      });
+    }
+
+    /* ---- Your next step (reuses the server-computed pathway from /journey/mine,
+            and the shared copy in base.html, so it matches the Mission hub). ---- */
+    (function(){
+      var card = document.getElementById('ah-next'); if (!card) return;
+      var NX = window.C138_PATHWAY_NEXT || {};
+      var tEl = document.getElementById('ah-next-title'), bEl = document.getElementById('ah-next-body'),
+          lnk = document.getElementById('ah-next-link'), see = document.getElementById('ah-next-see');
+      // Language-aware here: the two buttons live in one inline row that the
+      // translation engine keys as a single leaf, so JS (not the engine) must
+      // set their final text — otherwise a late .textContent write lands on a
+      // node the engine has already swapped out, leaving an empty button.
+      var ES = false; try { ES = (localStorage.getItem('c138_lang') === 'es'); } catch (e) {}
+      var LT = { 'Walk through the Gospel Story':'Recorre la Historia del Evangelio', 'Ready to be baptized?':'¿Listo para bautizarte?', 'The baptism in the Spirit':'El bautismo en el Espíritu', 'Start the orientation':'Comienza la orientación', 'Find or start a DMC':'Encuentra o inicia un DMC', 'Choose your part':'Elige tu parte', 'Open my DMC':'Abre mi DMC' };
+      function linkT(linkt){ var s = ES ? (LT[linkt] || linkt || 'Da el siguiente paso') : (linkt || 'Take the next step'); return s + ' →'; }
+      var SEE = ES ? 'Mira tu camino →' : 'See your pathway →';
+      var token = ''; try { token = localStorage.getItem('c138_bells_token') || ''; } catch (e) {}
+      function showSignedOut(){
+        // A returning member (an account has existed on this device, even after a
+        // sign-out) gets "Welcome back / Sign in" — never "Create your account".
+        var known = false; try { known = (localStorage.getItem('c138_has_account') === '1'); } catch (e) {}
+        if (known) {
+          tEl.textContent = ES ? 'Bienvenido de nuevo' : 'Welcome back';
+          bEl.textContent = ES ? 'Inicia sesión para retomar donde lo dejaste — tus oraciones, tu grupo y tus próximos pasos están guardados en tu cuenta.' : 'Sign in to pick up where you left off — your prayers, your group, and your next steps are saved to your account.';
+          lnk.textContent = ES ? 'Inicia sesión →' : 'Sign in →'; lnk.setAttribute('href', '/dmc/?next=/app-home/');
+        } else {
+          tEl.textContent = ES ? 'Empieza aquí' : 'Start here';
+          bEl.textContent = ES ? 'Crea tu cuenta gratis para guardar tu lugar, unirte a un grupo pequeño y llevar contigo tus oraciones y tus próximos pasos — un solo acceso para toda la app.' : 'Create your free account to save your place, join a small group, and keep your prayers and next steps with you — one login for the whole app.';
+          lnk.textContent = ES ? 'Crea tu cuenta →' : 'Create your account →'; lnk.setAttribute('href', '/dmc/?next=/app-home/');
+        }
+        see.hidden = true; card.hidden = false;
+      }
+      function personalizeGreeting(name){
+        try { if (!name) return; var g = document.getElementById('ah-greeting'); if (!g) return;
+          var h = new Date().getHours();
+          var part = ES ? (h < 12 ? 'Buenos días' : (h < 17 ? 'Buenas tardes' : 'Buenas noches')) : (h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening'));
+          g.textContent = part + ', ' + String(name).trim().split(/\s+/)[0] + '.';
+        } catch (e) {}
+      }
+      if (!token) { showSignedOut(); return; }
+      fetch(BELLS_API + '/journey/mine', { headers: { 'X-Bells-Token': token } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || j.ok === false) { if (j && j.signed_in === false) { try { localStorage.removeItem('c138_bells_token'); } catch (e) {} showSignedOut(); } return; }
+          try { localStorage.setItem('c138_has_account', '1'); } catch (e) {} // remember them as a returning member after a future sign-out
+          personalizeGreeting(j.name);
+          var next = j.journey && j.journey.next;
+          if (next && NX[next.key]) { var n = NX[next.key];
+            tEl.textContent = (ES && n.t_es) ? n.t_es : n.t; bEl.textContent = (ES && n.p_es) ? n.p_es : n.p;
+            lnk.textContent = linkT(n.linkt); lnk.setAttribute('href', n.link || '/mission/');
+            see.textContent = SEE; see.hidden = false;
+          } else {
+            tEl.textContent = ES ? 'Te estás multiplicando — ¡sigue adelante!' : 'You’re multiplying — keep going!';
+            bEl.textContent = ES ? 'Discípulos que hacen discípulos. Gracias por tu sí.' : 'Disciples who make disciples. Thank you for your yes.';
+            lnk.textContent = ES ? 'Abre mi DMC →' : 'Open my DMC →'; lnk.setAttribute('href', '/dmc/');
+            see.textContent = SEE; see.hidden = false;
+          }
+          card.hidden = false;
+        })
+        .catch(function () { /* offline — leave the card hidden rather than flash an error */ });
+    })();
+
+    /* ---- Text size control (sets the global scale from base.html) ---- */
+    (function(){
+      var wrap = document.querySelector('.ah-ts'); if (!wrap || !window.c138SetTextScale) return;
+      var opts = [1, 1.15, 1.3];
+      function nearest(v){ return opts.reduce(function (a, b) { return Math.abs(b - v) < Math.abs(a - v) ? b : a; }, 1); }
+      var btns = wrap.querySelectorAll('.ah-ts__b');
+      function sync(v){ btns.forEach(function (b) { b.setAttribute('aria-pressed', parseFloat(b.getAttribute('data-ts')) === v ? 'true' : 'false'); }); }
+      sync(nearest(window.c138GetTextScale()));
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = window.c138SetTextScale(parseFloat(b.getAttribute('data-ts')));
+          sync(nearest(v));
+          if (window.c138toast) window.c138toast('Text size updated.', 'ok');
+        });
+      });
+    })();
+
+  })();
+</script>
+
+<style>
+  .ah-share__qrwrap{margin-top:1rem;display:flex;flex-direction:column;align-items:center}
+  .ah-share__qrwrap[hidden]{display:none}
+  .ah-share__qr{background:#fff;border:1px solid var(--line,#e6ddcb);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(15,44,74,.08)}
+  .ah-share__qr #ah-share-qr img,.ah-share__qr #ah-share-qr canvas{display:block;border-radius:6px}
+  .ah-share__scan{font-size:.85rem;color:var(--muted,#5b6a7a);margin:.6rem 0 .5rem;text-align:center}
+  .ah-share__link{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid var(--line,#d9cfb8);border-radius:999px;padding:.35rem .4rem .35rem .9rem;max-width:320px;width:100%}
+  .ah-share__link span#ah-share-url{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem;color:var(--navy,#1B4C81);text-align:left}
+  .ah-share__link button#ah-share-copy{flex:0 0 auto;display:inline-flex;align-items:center;gap:.3rem;background:var(--navy,#1B4C81);color:#fff;border:none;border-radius:999px;padding:.4rem .75rem;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit}
+  /* Share today's Word (on the navy devotional card) */
+  .ah-devo__share{margin-top:1.1rem;border-top:1px solid rgba(250,248,236,.22);padding-top:.9rem;display:flex;gap:.5rem;flex-wrap:wrap}
+  .ah-devo__sharebtn,.ah-devo__savebtn{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;border-radius:999px;padding:.5rem .9rem}
+  .ah-devo__sharebtn{background:var(--gold,#D7B448);color:var(--ink,#0A1E33);border:none}
+  .ah-devo__savebtn{background:transparent;color:var(--cream,#faf8ec);border:1px solid rgba(250,248,236,.4)}
+  .ah-devo__share svg{width:16px;height:16px}
+  /* Invite a friend */
+  .ah-invite__list{display:grid;gap:.55rem;margin-top:.9rem}
+  .ah-invite__opt{display:flex;align-items:flex-start;gap:.7rem;width:100%;text-align:left;background:var(--card2,#faf8ec);border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem;font:inherit;cursor:pointer}
+  .ah-invite__opt:hover,.ah-invite__opt:focus-visible{border-color:var(--gold,#D7B448);outline:none}
+  .ah-invite__ic{flex:0 0 auto;font-size:1.25rem;line-height:1.3}
+  .ah-invite__tx{display:flex;flex-direction:column;min-width:0}
+  .ah-invite__tx b{font-size:.98rem;color:var(--ink,#0A1E33)}
+  .ah-invite__tx span{font-size:.82rem;color:var(--muted2,#6b6256)}
+  .ah-invite__alt{margin:.85rem 0 0;font-size:.85rem}
+  .ah-invite__alt a{color:var(--accent,#1B4C81);font-weight:700}
+  .ah-invite__status{font-size:.9rem;color:var(--gold-deep,#A8822A);font-weight:700;min-height:1.1em;margin:.55rem 0 0}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // Share the app — native share sheet, plus an inline QR you can reveal in-app
+  // (the /app/ page redirects to the app home when opened inside the installed app,
+  // so the QR must live here rather than linking out to /app/).
+  (function () {
+    var btn = document.getElementById('ah-share-btn'); if (!btn) return;
+    var st = document.getElementById('ah-share-status');
+    // Always share the clean public /app/ link. Each Cloudflare Pages deploy is
+    // its own hashed origin (e.g. 0a4f6bf5.church138-apptest.pages.dev); if the
+    // app was opened/installed from one of those, location.origin would leak the
+    // hash into the shared link — so collapse any hashed apptest host back to the
+    // stable alias. No-op on church138.com (and localhost) at launch.
+    var _h = location.host; if (/\.church138-apptest\.pages\.dev$/i.test(_h)) _h = 'church138-apptest.pages.dev';
+    var url = location.protocol + '//' + _h + '/app/';
+    function flash(m) { if (st) { st.textContent = m; setTimeout(function () { if (st.textContent === m) st.textContent = ''; }, 2600); } }
+    function copyLink(ok) {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function () { flash(ok); }).catch(fb); }
+      else fb();
+      function fb() {
+        var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'absolute'; t.style.left = '-9999px';
+        document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); flash(ok); } catch (e) { flash('Press and hold the link to copy it.'); }
+        document.body.removeChild(t);
+      }
+    }
+    btn.addEventListener('click', function () {
+      var es = false; try { es = localStorage.getItem('c138_lang') === 'es'; } catch (e) {}
+      var data = {
+        title: es ? 'App de Church 13:8' : 'Church 13:8 app',
+        text: es ? 'Sigue a Jesús con nosotros \u2014 aquí está la app de Church 13:8:' : 'Follow Jesus with us \u2014 here\u2019s the Church 13:8 app:',
+        url: url
+      };
+      if (navigator.share) { navigator.share(data).catch(function () {}); }
+      else { copyLink(es ? 'Enlace copiado \u2014 pégalo donde quieras' : 'Link copied \u2014 paste it anywhere'); }
+    });
+    // Inline QR reveal
+    var qrBtn = document.getElementById('ah-share-qr-btn');
+    var wrap = document.getElementById('ah-share-qrwrap');
+    var built = false;
+    var urlEl = document.getElementById('ah-share-url');
+    if (urlEl) urlEl.textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (qrBtn && wrap) qrBtn.addEventListener('click', function () {
+      var show = wrap.hasAttribute('hidden');
+      if (show) {
+        wrap.removeAttribute('hidden');
+        qrBtn.setAttribute('aria-expanded', 'true');
+        qrBtn.innerHTML = es ? 'Ocultar el código QR' : 'Hide QR code';
+        if (!built) {
+          try { new QRCode(document.getElementById('ah-share-qr'), { text: url, width: 168, height: 168, colorDark: '#1B4C81', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); built = true; } catch (e) {}
+        }
+      } else {
+        wrap.setAttribute('hidden', '');
+        qrBtn.setAttribute('aria-expanded', 'false');
+        qrBtn.innerHTML = (es ? 'Mostrar un código QR' : 'Show a QR code') + ' \u2192';
+      }
+    });
+    var copyBtn = document.getElementById('ah-share-copy');
+    if (copyBtn) copyBtn.addEventListener('click', function () { copyLink(es ? 'Enlace copiado' : 'Link copied'); });
+  })();
+
+  /* ---- Invite a friend + Share today's Word ---------------------------------
+     Two "two-tap" handoffs: a tailored invitation to a DMC or a gathering, and
+     a clean verse card from Today's Word. All copy is inline EN/ES (the language
+     toggle reloads, so reading the lang at load is always correct). Links point
+     at public pages (origin-normalized) so details stay accurate + live. ---- */
+  (function () {
+    var es = false; try { es = localStorage.getItem('c138_lang') === 'es'; } catch (e) {}
+    // Origin-normalized base (collapse a hashed apptest deploy host to the alias).
+    var _h = location.host; if (/\.church138-apptest\.pages\.dev$/i.test(_h)) _h = 'church138-apptest.pages.dev';
+    var BASE = location.protocol + '//' + _h;
+    var GATHER = BASE + '/gatherings/';
+
+    function flash(elId, m) { var el = document.getElementById(elId); if (el) { el.textContent = m; setTimeout(function () { if (el.textContent === m) el.textContent = ''; }, 3000); } }
+    function copyText(str, elId, ok) {
+      function fb() { var t = document.createElement('textarea'); t.value = str; t.setAttribute('readonly', ''); t.style.position = 'absolute'; t.style.left = '-9999px'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); flash(elId, ok); } catch (e) { flash(elId, es ? 'Mantén pulsado para copiar.' : 'Press and hold to copy.'); } document.body.removeChild(t); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(str).then(function () { flash(elId, ok); }).catch(fb); else fb();
+    }
+    // Share plain text + url; fall back to copying the whole thing.
+    function shareText(data, elId) {
+      var copied = es ? 'Copiado — pégalo donde quieras' : 'Copied — paste it anywhere';
+      if (navigator.share) { navigator.share(data).catch(function () {}); }
+      else { copyText((data.text ? data.text + ' ' : '') + (data.url || ''), elId, copied); }
+    }
+
+    /* -------- Invite a friend -------- */
+    var INV = [
+      { id: 'dmc', ic: '👥',
+        label: es ? 'A un DMC' : 'To a DMC',
+        sub:   es ? 'Unos amigos creciendo en la fe juntos' : 'A few friends growing in faith together',
+        title: es ? 'Ven conmigo a un grupo' : 'Come with me to a group',
+        text:  es ? 'Formo parte de un grupo pequeño de Church 13:8 — unos cuantos nos juntamos para hablar de la vida, la fe y seguir a Jesús. No necesitas experiencia en la iglesia. Me encantaría que vinieras conmigo.'
+                  : 'I’m part of a little group from Church 13:8 — a few of us get together to talk about life, faith, and following Jesus. No church background needed. I’d love for you to come with me sometime.',
+        url: GATHER },
+      { id: 'serve', ic: '🤝',
+        label: es ? 'A Servir a la ciudad' : 'To Serve the City',
+        sub:   es ? 'Amar a nuestros vecinos juntos, una vez al mes' : 'Love our neighbors together, once a month',
+        title: es ? 'Sirve a la ciudad conmigo' : 'Serve the City with me',
+        text:  es ? 'Church 13:8 ama a nuestra ciudad con un día de servicio cada mes. Ven a servir conmigo — aquí está la información:'
+                  : 'Church 13:8 loves our city with a serve day once a month. Come serve alongside me — here’s the info:',
+        url: GATHER },
+      { id: 'worship', ic: '🎵',
+        label: es ? 'A una Noche de Adoración' : 'To a Worship Night',
+        sub:   es ? 'Una noche para adorar a Jesús juntos' : 'An evening to worship Jesus together',
+        title: es ? 'Ven a adorar conmigo' : 'Come worship with me',
+        text:  es ? 'Me encantaría que vinieras a una Noche de Adoración con Church 13:8 — una noche para adorar a Jesús juntos. Aquí puedes ver cuándo es la próxima:'
+                  : 'I’d love for you to come to a Worship Night with Church 13:8 — an evening to worship Jesus together. Here’s where to find the next one:',
+        url: GATHER },
+      { id: 'interest', ic: '☕',
+        label: es ? 'A conocer a la familia' : 'To meet the family',
+        sub:   es ? 'Una Interest Night relajada para los que llegan' : 'A relaxed Interest Night for newcomers',
+        title: es ? 'Ven a conocer a la familia' : 'Come meet the family',
+        text:  es ? 'Hay una noche relajada para conocer a la familia de Church 13:8 — sin presión, solo buena gente. ¿Vienes conmigo? Los detalles aquí:'
+                  : 'There’s a relaxed night to meet the Church 13:8 family — no pressure, just good people. Come with me? Details here:',
+        url: GATHER }
+    ];
+    // DMC invite worded for someone ALREADY part of the church (the "alt" link).
+    var DMC_CONNECTED = {
+      title: es ? 'Únete a mi DMC' : 'Join my DMC',
+      text:  es ? 'Me encantaría que te unieras a mi DMC en Church 13:8 — unos cuantos creciendo en Jesús cada semana. ¿Vienes conmigo?'
+                : 'I’d love for you to join my DMC at Church 13:8 — a few of us growing in Jesus together each week. Come with me?',
+      url: BASE + '/dmc/'
+    };
+
+    var eyebrow = document.getElementById('ah-invite-eyebrow');
+    if (eyebrow) eyebrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1rem;height:1rem;vertical-align:-2px"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> ' + (es ? 'Invita a un amigo' : 'Invite a friend') + ' <span class="ah-tag">' + (es ? 'Dos toques' : 'Two taps') + '</span>';
+    var titleEl = document.getElementById('ah-invite-title'); if (titleEl) titleEl.textContent = es ? 'Invita a un amigo' : 'Invite a friend';
+    var ledeEl = document.getElementById('ah-invite-lede'); if (ledeEl) ledeEl.textContent = es ? '¿Alguien en tu corazón? Invítalo a caminar contigo — elige lo que encaje y tu teléfono te ayuda a enviarlo.' : 'Someone on your heart? Invite them to come alongside you — pick what fits, and your phone will help you send it.';
+    var listEl = document.getElementById('ah-invite-list');
+    if (listEl) {
+      listEl.innerHTML = INV.map(function (o) {
+        return '<button type="button" class="ah-invite__opt" data-invite="' + o.id + '"><span class="ah-invite__ic" aria-hidden="true">' + o.ic + '</span><span class="ah-invite__tx"><b>' + o.label + '</b><span>' + o.sub + '</span></span></button>';
+      }).join('');
+      listEl.querySelectorAll('.ah-invite__opt').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var o = INV.filter(function (x) { return x.id === b.getAttribute('data-invite'); })[0];
+          if (o) shareText({ title: o.title, text: o.text, url: o.url }, 'ah-invite-status');
+        });
+      });
+    }
+    var altEl = document.getElementById('ah-invite-alt');
+    if (altEl) {
+      altEl.textContent = es ? '¿Invitas a alguien que ya es parte de la iglesia? →' : 'Inviting someone already part of the church? →';
+      altEl.addEventListener('click', function (ev) { ev.preventDefault(); shareText(DMC_CONNECTED, 'ah-invite-status'); });
+    }
+
+    /* -------- Share today's Word (verse card) -------- */
+    (function () {
+      var row = document.getElementById('devo-share-row'), shareBtn = document.getElementById('devo-share'), saveBtn = document.getElementById('devo-save');
+      if (!row || !shareBtn) return;
+      // When a specific devotional is open via ?devo= (from search), the "Share
+      // today's Word" card would share the wrong day — so keep it hidden there.
+      if (window.__C138_DEVO_PICKED) { row.hidden = true; return; }
+      // Recompute today's entry independently (same date/pool logic as the render).
+      var D = window.C138_DEVOTIONALS || { dated: {}, pool: [] };
+      var now = new Date(); function pad(n) { return (n < 10 ? '0' : '') + n; }
+      var key = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      var d = (D.dated && D.dated[key]) ? D.dated[key] : null;
+      if (!d) { var pool = D.pool || []; if (pool.length) { var start = new Date(now.getFullYear(), 0, 0); var doy = Math.floor((now - start) / 86400000); d = pool[((doy % pool.length) + pool.length) % pool.length]; } }
+      if (!d) return; // no devotional today → leave the share row hidden
+      row.hidden = false;
+      var shLbl = document.getElementById('devo-share-label'); if (shLbl) shLbl.textContent = es ? 'Comparte la Palabra de hoy' : 'Share today’s Word';
+      var svLbl = document.getElementById('devo-save-label'); if (svLbl) svLbl.textContent = es ? 'Guardar imagen' : 'Save image';
+      // Can this device share image FILES? true on phones (the native share sheet's
+      // "Save Image"/"Save to Photos" is how you save there); false on most desktops.
+      var canFiles = false;
+      try { canFiles = !!(window.File && navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 't.png', { type: 'image/png' })] })); } catch (e) { canFiles = false; }
+      // Hide the HTML "Save image" download on phones (iOS ignores it, so it saved
+      // nowhere) — the Share sheet saves to Photos there; show it only on desktop.
+      if (saveBtn) saveBtn.hidden = canFiles;
+      var pick = function (en, esv) { return (es && esv) ? esv : (en || ''); };
+      var ref = pick(d.ref, d.ref_es), verse = pick(d.verse, d.verse_es);
+      var wordUrl = BASE + '/app-home/';
+      var shareBody = ref + ' —\n“' + verse + '”\n\n' + (es ? 'La Palabra de hoy, de la app de Church 13:8:' : 'Today’s Word from the Church 13:8 app:');
+
+      // Build a branded 1080×1080 verse card on a canvas.
+      function wrap(ctx, text, maxW) {
+        var words = String(text).split(' '), lines = [], line = '';
+        for (var i = 0; i < words.length; i++) { var test = line ? line + ' ' + words[i] : words[i]; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = words[i]; } else line = test; }
+        if (line) lines.push(line); return lines;
+      }
+      function makeCanvas() {
+        var S = 1080, c = document.createElement('canvas'); c.width = S; c.height = S; var ctx = c.getContext('2d');
+        ctx.fillStyle = '#0F2C4A'; ctx.fillRect(0, 0, S, S);
+        ctx.strokeStyle = 'rgba(215,180,72,.55)'; ctx.lineWidth = 4; ctx.strokeRect(48, 48, S - 96, S - 96);
+        var pad2 = 120, maxW = S - pad2 * 2;
+        // reference (gold)
+        ctx.fillStyle = '#D7B448'; ctx.textAlign = 'center';
+        ctx.font = '600 italic 44px Fraunces, Georgia, serif';
+        ctx.fillText(ref, S / 2, 250);
+        // verse (cream, wrapped)
+        ctx.fillStyle = '#faf8ec'; ctx.font = '600 60px Fraunces, Georgia, serif';
+        var lines = wrap(ctx, '“' + verse + '”', maxW), lh = 84, total = lines.length * lh, y = (S - total) / 2 + 40;
+        for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], S / 2, y + i * lh);
+        // footer
+        ctx.fillStyle = '#D7B448'; ctx.font = '700 40px Jost, Helvetica, Arial, sans-serif';
+        ctx.fillText('CHURCH 13:8', S / 2, S - 150);
+        ctx.fillStyle = 'rgba(250,248,236,.72)'; ctx.font = '400 30px Jost, Helvetica, Arial, sans-serif';
+        ctx.fillText(_h, S / 2, S - 100);
+        return c;
+      }
+      function withFonts(cb) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(cb).catch(cb); else cb(); }
+      function toBlob(c) { return new Promise(function (res) { if (c.toBlob) c.toBlob(res, 'image/png'); else res(null); }); }
+
+      function toastMsg(m, t) { if (window.c138toast) window.c138toast(m, t || 'ok'); }
+      shareBtn.addEventListener('click', function () {
+        withFonts(function () {
+          var canvas = makeCanvas();
+          toBlob(canvas).then(function (blob) {
+            var file = blob && window.File ? new File([blob], 'todays-word.png', { type: 'image/png' }) : null;
+            // Phone: share the IMAGE via the native sheet — that sheet is where you
+            // "Save Image" / "Save to Photos", text it, or post it.
+            if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], text: shareBody + ' ' + wordUrl }).catch(function () {});
+            } else if (navigator.share) {
+              navigator.share({ title: es ? 'La Palabra de hoy' : 'Today’s Word', text: shareBody, url: wordUrl }).catch(function () {});
+            } else {
+              // Desktop with no share sheet: copy the text + link.
+              var full = shareBody + ' ' + wordUrl;
+              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(function () { toastMsg(es ? 'Copiado — pégalo donde quieras' : 'Copied — paste it anywhere'); }).catch(function () {});
+              else toastMsg(es ? 'Mantén pulsado para copiar.' : 'Press and hold to copy.', 'err');
+            }
+          });
+        });
+      });
+      // Desktop-only download (hidden on phones, where the Share sheet saves). Uses
+      // a blob URL — more reliable than a data: URL for the download attribute.
+      if (saveBtn) saveBtn.addEventListener('click', function () {
+        withFonts(function () {
+          var canvas = makeCanvas();
+          toBlob(canvas).then(function (blob) {
+            try {
+              var url = (blob && window.URL && URL.createObjectURL) ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+              var a = document.createElement('a'); a.download = 'todays-word.png'; a.href = url; a.rel = 'noopener';
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              if (url.indexOf('blob:') === 0) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+              toastMsg(es ? 'Imagen descargada.' : 'Image downloaded.');
+            } catch (e) { toastMsg(es ? 'No se pudo descargar.' : 'Couldn’t download.', 'err'); }
+          });
+        });
+      });
+    })();
+  })();
+</script>

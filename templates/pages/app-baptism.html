@@ -1,0 +1,209 @@
+<!-- Baptism pathway ------------------------------------------------------------
+     A "Ready to be baptized?" page: a short teaching on what baptism is and why,
+     then a request that drops into the leader baptism queue (see app-mission.html
+     + the church138-bells Worker /baptism/* routes). Works signed in (ties to the
+     account so the pathway's "Baptized" milestone flips when it happens) or as a
+     plain request from a shared link. Divine pronouns lowercase per house style. -->
+<style>
+  :root{ --b-navy:#1B4C81; --b-navy2:#17406e; --b-gold:#D7B448; --b-ink:#0F2C4A;
+    --b-cream:#fffdf8; --b-line:#e6ddcb; --b-muted:#6b6256; --b-yes:#3C9A5F; }
+  .bz{max-width:680px;margin:0 auto;padding:1.1rem .9rem 2.4rem;color:var(--b-ink);
+    font-family:var(--font-body)}
+  .bz *{box-sizing:border-box}
+  .bz__eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--b-navy)}
+  .bz h1{font-family:var(--font-heading);font-size:1.7rem;line-height:1.18;margin:.25rem 0 .35rem}
+  .bz__lede{color:var(--b-muted);font-size:.98rem;line-height:1.55;margin:0 0 1.2rem}
+  .bz__lede b{color:var(--b-ink)}
+  .bcard{background:var(--b-cream);border:1px solid var(--b-line);border-radius:16px;padding:1.05rem 1.1rem;margin:0 0 .95rem;box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .bcard h2{font-family:var(--font-heading);font-size:1.2rem;margin:.1rem 0 .4rem}
+  .bcard p{font-size:.93rem;line-height:1.55;margin:0 0 .6rem}
+  .bcard p:last-child{margin-bottom:0}
+  .sec-eyebrow{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--b-navy)}
+  .muted{color:var(--b-muted)} .tiny{font-size:.8rem} .center{text-align:center}
+  .vref{color:var(--b-navy);font-style:italic;font-weight:600}
+  .why{list-style:none;margin:.3rem 0 0;padding:0}
+  .why li{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem 0;border-top:1px solid var(--b-line);font-size:.92rem;line-height:1.5}
+  .why li:first-child{border-top:none}
+  .why .ic{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:rgba(215,180,72,.2);color:#9a7b1f;display:grid;place-items:center;font-weight:800;font-size:.9rem;margin-top:.05rem}
+  .why b{color:var(--b-ink)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:999px;font-weight:800;font-size:.95rem;padding:.78rem 1.2rem;cursor:pointer;text-decoration:none;line-height:1;-webkit-tap-highlight-color:transparent}
+  .btn--gold{background:var(--b-gold);color:#3a2d00} .btn--navy{background:var(--b-navy);color:#fff}
+  .btn--ghost{background:#fff;color:var(--b-navy);border:1.5px solid var(--b-navy)}
+  .btn--block{display:flex;width:100%} .btn--sm{padding:.55rem .85rem;font-size:.85rem}
+  label.fl{display:block;font-weight:700;font-size:.82rem;margin:.7rem 0 .25rem}
+  input.bi,textarea.bi{width:100%;border:1.5px solid var(--b-line);border-radius:10px;padding:.65rem .75rem;font-size:1rem;font-family:inherit;background:#fff;color:var(--b-ink)}
+  textarea.bi{min-height:84px;resize:vertical}
+  .derr{color:#b3261e;font-size:.85rem;margin:.5rem 0 0;min-height:1em}
+  .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--b-line);border-top-color:var(--b-navy);border-radius:50%;animation:bspin .8s linear infinite;vertical-align:middle}
+  @keyframes bspin{to{transform:rotate(360deg)}}
+  .done-wrap{text-align:center;padding:1.4rem 1rem}
+  .done-wrap .big{font-size:2.4rem;line-height:1;margin-bottom:.5rem}
+  .foot{text-align:center;color:var(--b-muted);font-size:.8rem;margin-top:1.4rem}
+</style>
+
+{{> app-topbar title="Baptism" back="/disciple/"}}
+<div class="bz" id="bz" data-api="{{integrations.dmc_endpoint}}">
+  <span class="bz__eyebrow">Baptism</span>
+  <h1>Follow Jesus into the water</h1>
+  <p class="bz__lede">Baptism is how a follower of Jesus goes public &mdash; a joyful first step of obedience that says, <b>&ldquo;I belong to him.&rdquo;</b> If you&rsquo;ve said yes to Jesus, this is your next step.</p>
+
+  <div id="bz-dyn"></div>
+
+  <p class="foot">Buried with him, raised to new life &mdash; in the power of his Spirit.</p>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('bz'); if(!root) return;
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  function api(path,opts){ opts=opts||{}; var h=opts.headers||{}; if(TOKEN) h['X-Bells-Token']=TOKEN; if(opts.body&&typeof opts.body!=='string'){ h['Content-Type']='application/json'; opts.body=JSON.stringify(opts.body); } opts.headers=h; return fetch(API+path,opts).then(function(r){return r.json();}).catch(function(){return {ok:false,error:_L('Network trouble.','Problema de conexión.')};}); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function $(id){ return document.getElementById(id); }
+  function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+  var es=false; try{ es=(localStorage.getItem('c138_lang')==='es'); }catch(e){}
+  var ME=null;
+
+  var TEACH = es ? (''
+    +'<div class="bcard"><span class="sec-eyebrow">Qué es el bautismo</span>'
+    +'<h2>Una imagen de vida nueva</h2>'
+    +'<p>Cuando te sumerges en el agua y vuelves a salir, estás contando la historia de Jesús &mdash; y la tuya. Bajar representa morir a la vida vieja; salir representa ser <b>resucitado a una vida nueva</b> con él. <span class="vref">(Romanos 6:4)</span></p>'
+    +'<p>No te salva &mdash; eso lo hace Jesús. El bautismo es cómo <b>dices que sí en voz alta</b>, delante de su pueblo, a lo que él ya ha hecho en ti.</p></div>'
+    +'<div class="bcard"><span class="sec-eyebrow">Por qué importa</span>'
+    +'<ul class="why">'
+    +'<li><span class="ic">1</span><div><b>Jesús nos lo pide.</b> Él mismo fue bautizado y les dice a sus seguidores que se bauticen. <span class="vref">(Mateo 28:19)</span></div></li>'
+    +'<li><span class="ic">2</span><div><b>Es el primer paso de obediencia.</b> Los nuevos creyentes en la Biblia se bautizaban de inmediato &mdash; no después de tenerlo todo resuelto. <span class="vref">(Hechos 2:41)</span></div></li>'
+    +'<li><span class="ic">3</span><div><b>Es una celebración.</b> Toda la familia de la iglesia se reúne para alegrarse contigo. El cielo también celebra.</div></li>'
+    +'</ul></div>'
+    +'<div class="bcard"><span class="sec-eyebrow">Las preguntas que la gente hace</span>'
+    +'<p><b>¿Necesito ser &ldquo;suficientemente bueno&rdquo; primero?</b> No. Vienes tal como eres. El bautismo es un comienzo, no una graduación.</p>'
+    +'<p><b>¿Me bautizaron de bebé &mdash; necesito hacerlo otra vez?</b> Practicamos el bautismo del creyente &mdash; el bautismo después de que has puesto personalmente tu confianza en Jesús. Si eso ocurrió después de tu bautismo de bebé, muchos eligen bautizarse de nuevo como su propia declaración. Al Pastor Brian le encantará conversarlo contigo.</p>'
+    +'<p><b>¿Cómo es en realidad?</b> Sencillo y gozoso. Te acompañaremos por cada parte de antemano &mdash; no hay sorpresas, y nunca estás solo.</p></div>'
+  ) : (''
+    +'<div class="bcard"><span class="sec-eyebrow">What baptism is</span>'
+    +'<h2>A picture of new life</h2>'
+    +'<p>When you go under the water and come back up, you&rsquo;re telling the story of Jesus &mdash; and your own. Going down pictures dying to the old life; coming up pictures being <b>raised to new life</b> with him. <span class="vref">(Romans 6:4)</span></p>'
+    +'<p>It doesn&rsquo;t save you &mdash; Jesus does that. Baptism is how you <b>say yes out loud</b>, in front of his people, to what he has already done in you.</p></div>'
+    +'<div class="bcard"><span class="sec-eyebrow">Why it matters</span>'
+    +'<ul class="why">'
+    +'<li><span class="ic">1</span><div><b>Jesus asks us to.</b> He was baptized himself, and he tells his followers to be baptized. <span class="vref">(Matthew 28:19)</span></div></li>'
+    +'<li><span class="ic">2</span><div><b>It&rsquo;s the first step of obedience.</b> New believers in the Bible were baptized right away &mdash; not after they had it all figured out. <span class="vref">(Acts 2:41)</span></div></li>'
+    +'<li><span class="ic">3</span><div><b>It&rsquo;s a celebration.</b> The whole church family gathers to rejoice with you. Heaven celebrates too.</div></li>'
+    +'</ul></div>'
+    +'<div class="bcard"><span class="sec-eyebrow">The questions people ask</span>'
+    +'<p><b>Do I need to be &ldquo;good enough&rdquo; first?</b> No. You come as you are. Baptism is a beginning, not a graduation.</p>'
+    +'<p><b>Was I baptized as a baby &mdash; do I need to again?</b> We practice believer&rsquo;s baptism &mdash; baptism after you&rsquo;ve personally put your trust in Jesus. If that happened after your infant baptism, many choose to be baptized again as their own declaration. Pastor Brian is glad to talk it through with you.</p>'
+    +'<p><b>What&rsquo;s it actually like?</b> Simple and joyful. We&rsquo;ll walk you through every part beforehand &mdash; there are no surprises, and you&rsquo;re never on your own.</p></div>');
+
+  function requestForm(){
+    var nm = ME&&ME.name ? esc(ME.name) : '';
+    var em = ME&&ME.email ? esc(ME.email) : '';
+    return '<div class="bcard" id="bz-form"><span class="sec-eyebrow">'+_L('Take the step','Da el paso')+'</span>'
+      +'<h2>'+_L('I&rsquo;d like to be baptized','Me gustaría bautizarme')+'</h2>'
+      +'<p class="muted" style="font-size:.9rem">'+_L('Leave your details and a real person from the church will reach out to talk it through, set a date, and celebrate it with you.','Deja tus datos y una persona real de la iglesia se comunicará contigo para conversarlo, fijar una fecha y celebrarlo contigo.')+'</p>'
+      +'<label class="fl" for="bz-name">'+_L('Your name','Tu nombre')+'</label><input class="bi" id="bz-name" maxlength="80" value="'+nm+'" placeholder="'+_L('Name','Nombre')+'">'
+      +'<label class="fl" for="bz-phone">'+_L('Phone or text','Teléfono o mensaje')+'</label><input class="bi" id="bz-phone" maxlength="40" inputmode="tel" placeholder="'+_L('(optional, but it helps us reach you)','(opcional, pero nos ayuda a comunicarnos)')+'">'
+      +'<label class="fl" for="bz-email">'+_L('Email','Correo')+'</label><input class="bi" id="bz-email" maxlength="120" inputmode="email" value="'+em+'" placeholder="'+_L('(optional)','(opcional)')+'">'
+      +'<label class="fl" for="bz-story">'+_L('Anything you&rsquo;d like us to know?','¿Algo que quieras que sepamos?')+'</label><textarea class="bi" id="bz-story" maxlength="1000" placeholder="'+_L('Where you are with Jesus, questions you have, or just &ldquo;I&rsquo;m ready.&rdquo; (optional)','Dónde estás con Jesús, preguntas que tengas, o simplemente &ldquo;estoy listo.&rdquo; (opcional)')+'"></textarea>'
+      +'<div style="margin-top:.9rem"><button class="btn btn--gold btn--block" id="bz-send">'+_L('Send my request','Enviar mi solicitud')+'</button></div>'
+      +'<div class="derr" id="bz-err"></div>'
+      +(TOKEN?'':'<p class="tiny muted center" style="margin-top:.7rem">'+_L('Have the app? Sign in first and we&rsquo;ll connect this to your discipleship pathway.','¿Tienes la app? Inicia sesión primero y lo conectaremos con tu camino de discipulado.')+'</p>')
+      +'</div>';
+  }
+
+  function wireForm(){
+    var btn=$('bz-send'); if(!btn) return;
+    btn.onclick=function(){
+      var name=$('bz-name').value.trim(), phone=$('bz-phone').value.trim(), email=$('bz-email').value.trim(), story=$('bz-story').value.trim();
+      if(!TOKEN && !name && !phone && !email){ $('bz-err').textContent=_L('Please leave a name and a way to reach you.','Por favor deja un nombre y una forma de contactarte.'); return; }
+      btn.innerHTML='<span class="spin"></span>'; btn.disabled=true;
+      api('/baptism/request',{method:'POST',body:{name:name,phone:phone,email:email,story:story}}).then(function(r){
+        if(!r.ok){ $('bz-err').textContent=r.error||_L('Something went wrong — please try again.','Algo salió mal — por favor, inténtalo de nuevo.'); btn.innerHTML=_L('Send my request','Enviar mi solicitud'); btn.disabled=false; return; }
+        $('bz-dyn').innerHTML='<div class="bcard"><div class="done-wrap"><div class="big">🕊️</div>'
+          +'<h2>'+_L('We can&rsquo;t wait to celebrate with you','No vemos la hora de celebrar contigo')+'</h2>'
+          +'<p>'+_L('Your request is in. Someone from Church 13:8 will reach out soon to talk it through and set a date. This is a joyful day for the whole church family.','Tu solicitud está registrada. Alguien de Church 13:8 se comunicará pronto para conversarlo y fijar una fecha. Este es un día de alegría para toda la familia de la iglesia.')+'</p>'
+          +'<p class="muted tiny" style="margin-top:.6rem">'+_L('Need to reach us sooner? Text Pastor Brian at','¿Necesitas comunicarte antes? Escríbele al Pastor Brian al')+' <a href="sms:+13342161587" style="color:var(--b-navy);font-weight:700">(334) 216-1587</a>.</p>'
+          +'</div></div>';
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+    };
+  }
+
+  function showRequest(){ $('bz-dyn').innerHTML=TEACH+requestForm(); wireForm(); }
+
+  function qp(k){ try{ return new URLSearchParams(location.search).get(k)||''; }catch(e){ return ''; } }
+  var HELP = qp('help')==='1';
+
+  // account gate — baptism teaching is part of the app, viewable only signed in
+  function gate(){
+    $('bz-dyn').innerHTML='<div class="bcard"><span class="sec-eyebrow">'+_L('Create your account','Crea tu cuenta')+'</span>'
+      +'<h2>'+_L('Baptism is part of your Church 13:8 app','El bautismo es parte de tu app de Church 13:8')+'</h2>'
+      +'<p>'+_L('Create your free account (or sign in) to walk through baptism and take the step &mdash; it&rsquo;s the same one account as your Daily Mission and your DMC.','Crea tu cuenta gratis (o inicia sesión) para recorrer el bautismo y dar el paso &mdash; es la misma cuenta de tu Misión diaria y tu DMC.')+'</p>'
+      +'<div style="margin-top:.7rem"><a class="btn btn--gold btn--block" href="/dmc/">'+_L('Sign in or create an account &rarr;','Inicia sesión o crea una cuenta &rarr;')+'</a></div></div>';
+  }
+
+  // helper mode (?help=1) — a disciple walking SOMEONE ELSE toward baptism. Shows
+  // the teaching to share, then tells a leader + pastor about that person (never
+  // marks the helper as baptized).
+  function helpForm(){
+    return '<div class="bcard" id="bz-form"><span class="sec-eyebrow">'+_L('Tell a leader &amp; pastor','Avisa a un líder y a un pastor')+'</span>'
+      +'<h2>'+_L('They&rsquo;re ready to be baptized','Están listos para bautizarse')+'</h2>'
+      +'<p class="muted" style="font-size:.9rem">'+_L('Share who you&rsquo;re helping and a leader or pastor will reach out to walk them the rest of the way, set a date, and celebrate it with you.','Comparte a quién estás ayudando y un líder o pastor se comunicará para acompañarlo el resto del camino, fijar una fecha y celebrarlo contigo.')+'</p>'
+      +'<label class="fl" for="bz-name">'+_L('Their name','Su nombre')+'</label><input class="bi" id="bz-name" maxlength="80" placeholder="'+_L('Who you&rsquo;re helping','A quién estás ayudando')+'">'
+      +'<label class="fl" for="bz-phone">'+_L('Their phone or text','Su teléfono o mensaje')+'</label><input class="bi" id="bz-phone" maxlength="40" inputmode="tel" placeholder="'+_L('(optional, helps us reach them)','(opcional, nos ayuda a comunicarnos)')+'">'
+      +'<label class="fl" for="bz-email">'+_L('Their email','Su correo')+'</label><input class="bi" id="bz-email" maxlength="120" inputmode="email" placeholder="'+_L('(optional)','(opcional)')+'">'
+      +'<label class="fl" for="bz-story">'+_L('Anything the leader should know?','¿Algo que el líder deba saber?')+'</label><textarea class="bi" id="bz-story" maxlength="1000" placeholder="'+_L('Where they are with Jesus, how you&rsquo;ve been walking with them…','Dónde están con Jesús, cómo los has acompañado…')+'"></textarea>'
+      +'<div style="margin-top:.9rem"><button class="btn btn--gold btn--block" id="bz-send">'+_L('Tell a leader &amp; pastor','Avisa a un líder y a un pastor')+'</button></div>'
+      +'<div class="derr" id="bz-err"></div></div>';
+  }
+  function showHelp(){
+    $('bz-dyn').innerHTML='<div class="bcard"><span class="sec-eyebrow">'+_L('Helping someone else','Ayudando a otra persona')+'</span>'
+      +'<h2>'+_L('Walk someone toward baptism','Acompaña a alguien hacia el bautismo')+'</h2>'
+      +'<p>'+_L('Here&rsquo;s the heart of what baptism is, so you can share it simply. When they&rsquo;re ready, tell a leader and a pastor below and they&rsquo;ll help set a date.','Aquí está el corazón de lo que es el bautismo, para que puedas compartirlo de forma sencilla. Cuando estén listos, avisa a un líder y a un pastor abajo y ayudarán a fijar una fecha.')+'</p></div>'
+      +TEACH+helpForm();
+    var btn=$('bz-send'); if(!btn) return;
+    btn.onclick=function(){
+      var name=$('bz-name').value.trim(), phone=$('bz-phone').value.trim(), email=$('bz-email').value.trim(), story=$('bz-story').value.trim();
+      if(!name){ $('bz-err').textContent=_L('Please add their name.','Por favor agrega su nombre.'); return; }
+      btn.innerHTML='<span class="spin"></span>'; btn.disabled=true;
+      api('/baptism/request',{method:'POST',body:{for_other:true,name:name,phone:phone,email:email,story:story}}).then(function(r){
+        if(!r.ok){ $('bz-err').textContent=r.error||_L('Something went wrong — please try again.','Algo salió mal — por favor, inténtalo de nuevo.'); btn.innerHTML=_L('Tell a leader &amp; pastor','Avisa a un líder y a un pastor'); btn.disabled=false; return; }
+        $('bz-dyn').innerHTML='<div class="bcard"><div class="done-wrap"><div class="big">🕊️</div>'
+          +'<h2>'+_L('Thank you for walking with them','Gracias por acompañarlos')+'</h2>'
+          +'<p>'+_L('A leader and pastor now know <b>'+esc(name)+'</b> is ready. They&rsquo;ll reach out to set a date and celebrate &mdash; and keep you in the loop.','Un líder y un pastor ya saben que <b>'+esc(name)+'</b> está listo. Se comunicarán para fijar una fecha y celebrar &mdash; y te mantendrán al tanto.')+'</p>'
+          +'<div style="margin-top:.8rem"><a class="btn btn--navy btn--sm" href="/mission/">'+_L('Back to Mission &amp; Discipleship &rarr;','Volver a Misión y Discipulado &rarr;')+'</a></div></div></div>';
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+    };
+  }
+
+  function boot(){
+    if(!TOKEN){ gate(); return; }
+    if(HELP){ showHelp(); return; }
+    $('bz-dyn').innerHTML='<div class="bcard center"><span class="spin"></span></div>';
+    api('/baptism/mine').then(function(r){
+      ME = r && r.ok ? r : null;
+      if(r && r.ok && r.signed_in && r.baptized){
+        $('bz-dyn').innerHTML='<div class="bcard"><div class="done-wrap"><div class="big">🎉</div>'
+          +'<h2>'+_L('You&rsquo;ve followed him in baptism','Lo has seguido en el bautismo')+'</h2>'
+          +'<p>'+_L('What a gift. You&rsquo;ve taken this step of obedience &mdash; now help someone else take it too. Who in your <b>My One</b> list is close?','Qué regalo. Has dado este paso de obediencia &mdash; ahora ayuda a alguien más a darlo también. ¿Quién de tu lista <b>Mi Persona</b> está cerca?')+'</p>'
+          +'<div style="margin-top:.8rem"><a class="btn btn--navy btn--sm" href="/mission/">'+_L('Back to my pathway &rarr;','Volver a mi camino &rarr;')+'</a></div>'
+          +'</div></div>';
+        return;
+      }
+      if(r && r.ok && r.pending){
+        $('bz-dyn').innerHTML='<div class="bcard"><div class="done-wrap"><div class="big">🕊️</div>'
+          +'<h2>'+_L('Your request is in','Tu solicitud está registrada')+'</h2>'
+          +'<p>'+_L('We&rsquo;ve got your request to be baptized and someone will be in touch soon. Thank you for taking this step!','Recibimos tu solicitud de bautizarte y alguien se comunicará pronto. ¡Gracias por dar este paso!')+'</p>'
+          +'<p class="muted tiny" style="margin-top:.6rem">'+_L('Need to reach us? Text Pastor Brian at','¿Necesitas comunicarte? Escríbele al Pastor Brian al')+' <a href="sms:+13342161587" style="color:var(--b-navy);font-weight:700">(334) 216-1587</a>.</p>'
+          +'</div></div>'+TEACH;
+        return;
+      }
+      showRequest();
+    });
+  }
+
+  boot();
+})();
+</script>

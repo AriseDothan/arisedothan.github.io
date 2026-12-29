@@ -1,0 +1,818 @@
+<!-- The Gospel Story — an interactive walk through the Good News of Jesus.
+     Framework: James Choung's "Big Story" (Designed for Good, Damaged by Evil,
+     Restored for Better, Sent Together to Heal) from "True Story: A Christianity
+     Worth Believing In." Credited throughout. Aligned with Church 13:8's
+     Follow/Become/Do, Up/In/Out rhythms, core values, and the Foursquare Gospel.
+     Self-contained page: inline styles + an inline step engine that builds the
+     four diagrams element-by-element (the "drawn on a napkin" feel). The closing
+     decision form posts through the live GoHighLevel contact webhook via the
+     global form-handler.js. Divine pronouns are lowercase; Scripture is NIV
+     (unlabeled). Content-rich but editable in place. -->
+<style>
+  :root{
+    --g-navy:#1B4C81; --g-gold:#D7B448; --g-ink:#0F2C4A;
+    --g-parch:#fdf6ee; --g-cream:#fffdf8; --g-line:#e6ddcb;
+    --g-muted:#6b6256; --g-red:#b4472f; --g-soft:#f3ead9;
+  }
+  /* Immersive: hide the global promo + chat + tab bar on this page only */
+  #sticky-cta,.app-band,.c138chat-launch{display:none !important}
+  html.in-app .app-tabbar{display:none !important}
+  html.in-app body{padding-bottom:0}
+  main{overflow:hidden}
+
+  .gospel{
+    position:relative; max-width:640px; margin:0 auto;
+    min-height:100svh; background:var(--g-parch);
+    color:var(--g-ink);
+    font-family:var(--font-body);
+    padding:0 0 118px; box-sizing:border-box;
+  }
+  .gospel *{box-sizing:border-box}
+
+  /* ---- top bar + progress ---- */
+  .gtop{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:.6rem;
+    padding:calc(.7rem + env(safe-area-inset-top)) 1rem .7rem;
+    background:linear-gradient(var(--g-parch),var(--g-parch) 72%,rgba(253,246,238,0));
+  }
+  .gtop__btn{
+    border:1px solid var(--g-line); background:var(--g-cream); color:var(--g-ink);
+    width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
+    cursor:pointer; flex:0 0 auto; transition:.15s;
+  }
+  .gtop__btn:hover{border-color:var(--g-gold)}
+  .gtop__btn svg{width:18px;height:18px}
+  .gprogress{flex:1 1 auto; height:6px; border-radius:6px; background:var(--g-soft); overflow:hidden}
+  .gprogress__fill{display:block;height:100%;width:0;border-radius:6px;
+    background:linear-gradient(90deg,var(--g-navy),var(--g-gold)); transition:width .45s ease}
+  .gtop__mode{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--g-muted);
+    font-weight:700; white-space:nowrap}
+
+  /* ---- scenes ---- */
+  .gscene{display:none; padding:.4rem 1.15rem 1rem; animation:gfade .5s ease}
+  .gscene.is-active{display:block}
+  @keyframes gfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .gscene__eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+    font-weight:800;color:var(--g-gold)}
+  .gscene__eyebrow .num{color:var(--g-navy)}
+  .gscene h1,.gscene h2{font-family:var(--font-heading);color:var(--g-navy);
+    line-height:1.12; margin:.35rem 0 .2rem}
+  .gscene h1{font-size:2rem}
+  .gscene h2{font-size:1.6rem}
+  .gscene p{line-height:1.6; font-size:1.02rem; margin:.7rem 0}
+  .glead{font-size:1.12rem;color:var(--g-ink)}
+
+  /* ---- diagram ---- */
+  .gfx{display:block;width:100%;max-width:330px;margin:.4rem auto .2rem;height:auto}
+  .gfx svg{width:100%;height:auto;display:block}
+  .gfx .gink{fill:none;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:1;stroke-dashoffset:1}
+  .gfxsvg.play .gink{animation:gdraw .75s ease forwards}
+  @keyframes gdraw{to{stroke-dashoffset:0}}
+  .gfx .gpop{opacity:0;transform:scale(.55);transform-box:fill-box;transform-origin:center}
+  .gfxsvg.play .gpop{animation:gpopin .5s cubic-bezier(.2,.9,.3,1.3) forwards}
+  @keyframes gpopin{to{opacity:1;transform:scale(1)}}
+  .s-navy{stroke:var(--g-navy)} .s-gold{stroke:var(--g-gold)} .s-ink{stroke:var(--g-ink)}
+  .s-red{stroke:var(--g-red)} .s-muted{stroke:#b9ac93}
+  .f-navy{fill:var(--g-navy)} .f-gold{fill:var(--g-gold)} .f-red{fill:var(--g-red)} .f-muted{fill:#b9ac93}
+  .gcap{text-align:center;font-family:var(--font-heading);font-style:italic;color:var(--g-navy);
+    font-size:1.05rem;margin:.1rem 0 .4rem;font-weight:600}
+
+  /* ---- three levels ---- */
+  .glevels{display:grid;gap:.6rem;margin:1rem 0}
+  .glevel{border:1px solid var(--g-line);background:var(--g-cream);border-radius:14px;
+    padding:.75rem .9rem;display:flex;gap:.7rem;align-items:flex-start}
+  .glevel__ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:var(--g-soft)}
+  .glevel__ic svg{width:19px;height:19px;color:var(--g-navy)}
+  .glevel h4{margin:.05rem 0 .15rem;font-size:.97rem;color:var(--g-navy)}
+  .glevel p{margin:0;font-size:.9rem;line-height:1.5;color:#4a4a44}
+
+  /* ---- scripture ---- */
+  .gverse{border-left:4px solid var(--g-gold);background:var(--g-cream);
+    border-radius:0 12px 12px 0;padding:.65rem .9rem;margin:1rem 0}
+  .gverse p{margin:0;font-family:var(--font-heading);font-style:italic;font-size:1.02rem;color:var(--g-ink);line-height:1.5}
+  .gverse cite{display:block;margin-top:.35rem;font-style:normal;font-weight:700;
+    font-size:.8rem;letter-spacing:.04em;color:var(--g-gold);text-transform:uppercase}
+
+  /* ---- prompt (ask / reflect) ---- */
+  .gprompt{border-radius:14px;padding:.8rem .95rem;margin:1rem 0;display:flex;gap:.6rem;align-items:flex-start}
+  .gprompt.ask{background:#eef4fb;border:1px solid #d4e3f4}
+  .gprompt.reflect{background:#faf3e4;border:1px solid #ecdcb9}
+  .gprompt__k{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--g-navy);display:block;margin-bottom:.15rem}
+  .gprompt p{margin:0;font-size:.98rem;line-height:1.5}
+  .mode-present .reflect{display:none}
+  .mode-self .ask{display:none}
+
+  /* ---- church 13:8 alignment chip ---- */
+  .galign{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0;padding:.75rem .9rem;
+    border-radius:14px;background:linear-gradient(135deg,#17406e,#1B4C81);color:#eaf1fa}
+  .galign svg{flex:0 0 auto;width:22px;height:22px;color:var(--g-gold);margin-top:.1rem}
+  .galign b{color:#fff}
+  .galign p{margin:0;font-size:.9rem;line-height:1.5;color:#dbe6f4}
+  .galign .tag{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--g-gold)}
+
+  /* ---- buttons / nav ---- */
+  .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    font-weight:700;font-size:1rem;border-radius:999px;padding:.85rem 1.4rem;cursor:pointer;
+    border:2px solid transparent;text-decoration:none;transition:.15s;line-height:1}
+  .gbtn--gold{background:var(--g-gold);color:#2a2102;border-color:var(--g-gold)}
+  .gbtn--gold:hover{filter:brightness(1.05)}
+  .gbtn--navy{background:var(--g-navy);color:#fff;border-color:var(--g-navy)}
+  .gbtn--navy:hover{filter:brightness(1.08)}
+  .gbtn--ghost{background:transparent;color:var(--g-navy);border-color:var(--g-line)}
+  .gbtn--ghost:hover{border-color:var(--g-navy)}
+  .gbtn--block{display:flex;width:100%}
+  .gbtn--lg{padding:1rem 1.5rem;font-size:1.08rem}
+
+  .gnav{position:fixed;left:0;right:0;bottom:0;z-index:25;
+    display:flex;align-items:center;gap:.7rem;max-width:640px;margin:0 auto;
+    padding:.7rem 1.15rem calc(.7rem + env(safe-area-inset-bottom));
+    background:linear-gradient(rgba(253,246,238,0),var(--g-parch) 42%);}
+  .gnav__back{border:1px solid var(--g-line);background:var(--g-cream);color:var(--g-navy);
+    border-radius:999px;padding:.8rem 1.1rem;font-weight:700;cursor:pointer;display:inline-flex;gap:.4rem;align-items:center}
+  .gnav__back[disabled]{opacity:.35;pointer-events:none}
+  .gnav__next{flex:1 1 auto}
+  .gnav.hide{display:none}
+
+  /* ---- cover ---- */
+  .gcover{text-align:center;padding-top:.5rem}
+  .gcover .gfx{max-width:230px;margin-bottom:.4rem}
+  .gcover h1{font-size:2.4rem;margin-top:.2rem}
+  .gcover__sub{font-size:1.12rem;color:var(--g-muted);max-width:30ch;margin:.3rem auto 1.3rem}
+  .gcover__choices{display:grid;gap:.7rem;max-width:380px;margin:0 auto}
+  .gchoice{display:flex;gap:.8rem;align-items:center;text-align:left;border:1px solid var(--g-line);
+    background:var(--g-cream);border-radius:16px;padding:.9rem 1rem;cursor:pointer;transition:.15s;width:100%}
+  .gchoice:hover{border-color:var(--g-gold);transform:translateY(-1px)}
+  .gchoice__ic{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    background:var(--g-navy);color:var(--g-gold)}
+  .gchoice__ic svg{width:24px;height:24px;color:var(--g-gold)}
+  .gchoice b{display:block;color:var(--g-navy);font-size:1.02rem}
+  .gchoice span{font-size:.85rem;color:var(--g-muted)}
+  .gcredit{font-size:.82rem;color:var(--g-muted);line-height:1.5;margin-top:1.4rem;
+    border-top:1px solid var(--g-line);padding-top:.9rem}
+  .gcredit em{color:var(--g-navy)}
+
+  /* ---- diagnostic (which world) ---- */
+  .gworlds{display:grid;gap:.6rem;margin:1rem 0}
+  .gworld{text-align:left;border:1px solid var(--g-line);background:var(--g-cream);border-radius:14px;
+    padding:.8rem .95rem;cursor:pointer;transition:.15s;width:100%}
+  .gworld:hover{border-color:var(--g-gold)}
+  .gworld.sel{border-color:var(--g-navy);background:#eef4fb;box-shadow:0 0 0 2px rgba(27,76,129,.12)}
+  .gworld b{color:var(--g-navy)}
+  .gworld__resp{display:none;margin:.9rem 0 0;padding:.85rem .95rem;border-radius:12px;
+    background:var(--g-soft);border:1px solid var(--g-line);font-size:.96rem;line-height:1.55}
+  .gworld__resp.show{display:block;animation:gfade .4s ease}
+
+  /* ---- prayer ---- */
+  .gprayer{background:linear-gradient(135deg,#17406e,#123457);color:#eef4fb;border-radius:20px;
+    padding:1.3rem 1.25rem;margin:1rem 0;position:relative;overflow:hidden}
+  .gprayer::before{content:"\201C";position:absolute;top:-.3rem;left:.6rem;font-family:var(--font-heading);
+    font-size:5rem;color:rgba(215,180,72,.28)}
+  .gprayer p{font-family:var(--font-heading);font-size:1.12rem;line-height:1.7;position:relative;margin:.3rem 0}
+  .gprayer .amen{color:var(--g-gold);font-weight:700;font-style:italic}
+
+  /* ---- decision form ---- */
+  .gform{background:var(--g-cream);border:1px solid var(--g-line);border-radius:18px;padding:1.1rem;margin:1rem 0}
+  .gform label.fl{display:block;font-weight:700;font-size:.9rem;color:var(--g-navy);margin:.8rem 0 .3rem}
+  .gform input:not([type=checkbox]),.gform textarea{
+    width:100%;border:1px solid var(--g-line);border-radius:10px;padding:.7rem .8rem;font-size:1rem;
+    background:#fff;color:var(--g-ink);font-family:inherit}
+  .gform textarea{min-height:76px;resize:vertical}
+  .gcheck{display:flex;gap:.6rem;align-items:flex-start;padding:.6rem .7rem;border:1px solid var(--g-line);
+    border-radius:11px;margin:.45rem 0;background:#fff;cursor:pointer}
+  .gcheck input{margin-top:.2rem;width:18px;height:18px;accent-color:var(--g-navy);flex:0 0 auto}
+  .gcheck span{font-size:.94rem;line-height:1.4}
+  .form-status{margin:.6rem 0 0;font-size:.9rem;min-height:1.2em}
+  .form-status.is-ok{color:#1f7a44;font-weight:700}
+  .form-status.is-err{color:var(--g-red);font-weight:700}
+  .vh{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* ---- welcome / next steps ---- */
+  .gstep{display:flex;gap:.8rem;align-items:flex-start;border:1px solid var(--g-line);
+    background:var(--g-cream);border-radius:16px;padding:.9rem 1rem;margin:.6rem 0}
+  .gstep__ic{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    background:var(--g-navy);color:var(--g-gold)}
+  .gstep__ic svg{width:24px;height:24px}
+  .gstep h4{margin:.05rem 0 .2rem;color:var(--g-navy);font-size:1.05rem}
+  .gstep h4 .r{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--g-gold);margin-left:.4rem;vertical-align:middle}
+  .gstep p{margin:0;font-size:.92rem;line-height:1.5;color:#4a4a44}
+  .glinks{display:flex;flex-wrap:wrap;gap:.55rem;margin:1rem 0}
+  .glinks a{flex:1 1 44%}
+
+  @media (max-width:380px){ .gscene h1{font-size:1.75rem} .glead{font-size:1.05rem} }
+</style>
+
+<div class="gospel mode-self" id="gospel" data-endpoint="{{integrations.gospel_endpoint}}" data-phone="{{business.phone}}">
+
+  <div class="gtop">
+    <button class="gtop__btn" id="gExit" aria-label="Exit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <span class="gprogress" aria-hidden="true"><span class="gprogress__fill" id="gFill"></span></span>
+    <span class="gtop__mode" id="gModeLabel"></span>
+  </div>
+
+  <!-- ===================== COVER ===================== -->
+  <section class="gscene is-active" data-scene="cover">
+    <div class="gcover">
+      <div class="gfx" id="fx-cover" data-phase="cover" aria-hidden="true"></div>
+      <h1>The Gospel Story</h1>
+      <p class="gcover__sub">The Good News of Jesus &mdash; one picture, four movements.</p>
+      <div class="gcover__choices">
+        <button class="gchoice" data-mode="self" data-go="intro">
+          <span class="gchoice__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 10l7-7 7 7"/></svg></span>
+          <span><b>Walk me through it</b><span>I want to explore this on my own</span></span>
+        </button>
+        <button class="gchoice" data-mode="present" data-go="intro">
+          <span class="gchoice__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11"/></svg></span>
+          <span><b>I&rsquo;m sharing it with someone</b><span>Guide a friend over coffee</span></span>
+        </button>
+      </div>
+      <button class="gbtn gbtn--ghost" id="gResume" style="display:none;margin-top:.9rem">Resume where I left off</button>
+      <p class="gcredit">Built on the &ldquo;Big Story&rdquo; from <em>True&nbsp;Story: A Christianity Worth Believing In</em> by <em>James Choung</em>. We&rsquo;re grateful for his work, and have shaped it around the heart of Church&nbsp;13:8.</p>
+    </div>
+  </section>
+
+  <!-- ===================== INTRO: THE ACHE ===================== -->
+  <section class="gscene" data-scene="intro">
+    <span class="gscene__eyebrow"><span class="num">Where we start</span> &middot; The ache</span>
+    <h2>We all ache for a better world</h2>
+    <div class="gfx" id="fx-intro" data-phase="intro" aria-hidden="true"></div>
+    <p class="glead">Turn on the news and it&rsquo;s obvious: our world is beautiful <em>and</em> broken. Suffering, violence, injustice. Something in us says, <em>it shouldn&rsquo;t be this way.</em> That&rsquo;s the world in the picture above &mdash; a circle with a rough, broken edge, and us inside it.</p>
+    <p>That ache is a clue. Just like hunger points to food and thirst points to water, our longing for a better world whispers that a better world either once existed &mdash; or one day will. Maybe both.</p>
+    <div class="gverse"><p>&ldquo;We know that the whole creation has been groaning as in the pains of childbirth right up to the present time.&rdquo;</p><cite>Romans 8:22</cite></div>
+    <div class="gprompt ask"><div><span class="gprompt__k">Ask them</span><p>When you look at the world &mdash; the news, your own street &mdash; what do you see? How does it make you feel?</p></div></div>
+    <div class="gprompt reflect"><div><span class="gprompt__k">Pause &amp; reflect</span><p>Where do you feel the ache for a better world most &mdash; out there, or close to home?</p></div></div>
+  </section>
+
+  <!-- ===================== DESIGNED FOR GOOD ===================== -->
+  <section class="gscene" data-scene="good">
+    <span class="gscene__eyebrow"><span class="num">Movement 1</span> &middot; Designed for good</span>
+    <h2>In the beginning, it was good</h2>
+    <div class="gfx" id="fx-good" data-phase="good" aria-hidden="true"></div>
+    <p class="gcap">Designed for good</p>
+    <p class="glead">Before anything went wrong, there was a world the way it was meant to be &mdash; made good, on purpose, by a good God. Now the circle is smooth and whole, with a warm <em>gold</em> center: that&rsquo;s God himself, close in, with us held near and unafraid. Everything was right with everything else.</p>
+    <div class="glevels">
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><div><h4>Made for the world</h4><p>Creation was made to care for us, and we were made to care for it &mdash; woven together, interdependent.</p></div></div>
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span><div><h4>Made for each other</h4><p>We were designed for real community &mdash; free to love and be loved, to serve and be served, with nothing to hide.</p></div></div>
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/></svg></span><div><h4>Made for God</h4><p>Most of all, we were made to walk with God &mdash; close, unafraid, deeply loved. That&rsquo;s the warm center of everything (the gold circle: his presence).</p></div></div>
+    </div>
+    <div class="gverse"><p>&ldquo;God saw all that he had made, and it was very good.&rdquo;</p><cite>Genesis 1:31</cite></div>
+    <div class="galign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><p><span class="tag">Church 13:8</span><br>This is the life we were made for &mdash; <b>up</b> with God, <b>in</b> with each other, <b>out</b> into the world. Hold onto that picture; it&rsquo;s where the whole story is headed.</p></div>
+  </section>
+
+  <!-- ===================== DAMAGED BY EVIL ===================== -->
+  <section class="gscene" data-scene="damaged">
+    <span class="gscene__eyebrow"><span class="num">Movement 2</span> &middot; Damaged by evil</span>
+    <h2>So what happened?</h2>
+    <div class="gfx" id="fx-damaged" data-phase="damaged" aria-hidden="true"></div>
+    <p class="gcap">Damaged by evil</p>
+    <p class="glead">When God was in charge, we had a wonderful world. But we wanted to be in charge &mdash; to run things for ourselves. It became all about us &mdash; this is why the grey arrows point inward, representing pride and self-centeredness. And everything cracked &mdash; in the picture the circle&rsquo;s edge turns jagged, a crack runs down the middle, hurting and dividing relationships with others, and even the gold center, our bond with God, is torn and jagged.</p>
+    <div class="glevels">
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg></span><div><h4>We damage the world</h4><p>We take and use without regard for the whole &mdash; and the brokenness shows up as injustice, oppression, and a groaning planet.</p></div></div>
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M7 7l-3 3 3 3M17 7l3 3-3 3"/></svg></span><div><h4>We damage each other</h4><p>Living for ourselves, we hurt the people around us &mdash; whether we mean to or not. A crack runs right down the middle.</p></div></div>
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M8 9l8 6"/></svg></span><div><h4>We damage our bond with God</h4><p>Afraid of God, we hide and try to live without him. We hurt ourselves most of all, and can&rsquo;t become who we were made to be.</p></div></div>
+    </div>
+    <div class="gverse"><p>&ldquo;All have sinned and fall short of the glory of God.&rdquo;</p><cite>Romans 3:23</cite></div>
+    <div class="gverse"><p>&ldquo;Your iniquities have separated you from your God.&rdquo;</p><cite>Isaiah 59:2</cite></div>
+    <div class="gprompt ask"><div><span class="gprompt__k">Ask them</span><p>Where have you seen this kind of damage &mdash; in the world, in people you love, or honestly, in your own heart?</p></div></div>
+    <div class="gprompt reflect"><div><span class="gprompt__k">Pause &amp; reflect</span><p>Be honest: where do you see this damage in your own life? None of us is only a victim of it &mdash; we&rsquo;ve added to it too.</p></div></div>
+  </section>
+
+  <!-- ===================== RESTORED FOR BETTER ===================== -->
+  <section class="gscene" data-scene="restored">
+    <span class="gscene__eyebrow"><span class="num">Movement 3</span> &middot; Restored for better</span>
+    <h2>God loved the world too much to leave it broken</h2>
+    <div class="gfx" id="fx-restored" data-phase="restored" aria-hidden="true"></div>
+    <p class="gcap">Restored for better</p>
+    <p class="glead">God didn&rsquo;t stay distant. He came &mdash; as Jesus &mdash; stepping in from outside the circle, right into the center of our mess. He took our brokenness all the way to the cross, died the death we were dying, and rose again &mdash; and the gold returns to the center with smooth edges, beginning to make everything new, and the crack down the middle is removed as we are reconciled to God and to one another through Jesus.</p>
+    <div class="glevels">
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 9h14"/></svg></span><div><h4>Restored with God</h4><p>The old self dies with Christ; a new self rises with him. No more fear, no more hiding &mdash; we&rsquo;re welcomed home, reconciled, made new.</p></div></div>
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/></svg></span><div><h4>Restored to each other</h4><p>Forgiven by Jesus, we&rsquo;re freed to forgive. Broken relationships can heal; the crack down the middle begins to close.</p></div></div>
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg></span><div><h4>Restored for the world</h4><p>A whole new way opens up &mdash; love, justice, and peace instead of fear and oppression. God has started a rescue of everything.</p></div></div>
+    </div>
+    <div class="gverse"><p>&ldquo;For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.&rdquo;</p><cite>John 3:16</cite></div>
+    <div class="gverse"><p>&ldquo;While we were still sinners, Christ died for us.&rdquo;</p><cite>Romans 5:8</cite></div>
+    <div class="galign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><p><span class="tag">Church 13:8 &middot; Foursquare</span><br>Here Jesus meets us as <b>Savior</b> &mdash; the one who forgives and heals. This is where <b>Follow</b> begins: surrendering to him. And at the foot of the cross, <b>Become</b> starts &mdash; learning to become like him.</p></div>
+  </section>
+
+  <!-- ===================== SENT TOGETHER TO HEAL ===================== -->
+  <section class="gscene" data-scene="sent">
+    <span class="gscene__eyebrow"><span class="num">Movement 4</span> &middot; Sent together to heal</span>
+    <h2>Rescued people become rescuers</h2>
+    <div class="gfx" id="fx-sent" data-phase="sent" aria-hidden="true"></div>
+    <p class="gcap">Sent together to heal</p>
+    <p class="glead">Here&rsquo;s where many people stop &mdash; glad to be forgiven, but parked. Jesus wants more for us than that. He fills us with his Spirit and <em>sends</em> us &mdash; together &mdash; back into the world to help heal it. See how the arrows now point outward: the same people, no longer curved in on themselves, but sent.</p>
+    <div class="glevels">
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 6.9H22l-6 4.3 2.3 7-6.3-4.6-6.3 4.6 2.3-7-6-4.3h7.6z"/></svg></span><div><h4>Filled by his Spirit</h4><p>We don&rsquo;t go in our own strength. God&rsquo;s Spirit fills us and makes us more loving, joyful, patient, and kind &mdash; the good we long to see.</p></div></div>
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a5 5 0 0 1 7-4"/></svg></span><div><h4>Sent together</h4><p>Not solo heroes &mdash; a family on mission. We heal relationships, forgive, and carry each other. Faith is personal, but never <em>just</em> personal.</p></div></div>
+      <div class="glevel"><span class="glevel__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5M12 12l-5 5M12 12l5 5M12 12l-5-5"/></svg></span><div><h4>Out to heal the world</h4><p>We join God&rsquo;s work &mdash; mercy, justice, good news &mdash; right where we live. It&rsquo;s overwhelming alone, but we were never meant to do it alone.</p></div></div>
+    </div>
+    <div class="gverse"><p>&ldquo;As the Father has sent me, I am sending you.&rdquo;</p><cite>John 20:21</cite></div>
+    <div class="gverse"><p>&ldquo;Let your light shine before others, that they may see your good deeds and glorify your Father in heaven.&rdquo;</p><cite>Matthew 5:16</cite></div>
+    <div class="galign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg><p><span class="tag">Church 13:8 &middot; Foursquare</span><br>This is <b>Do</b> &mdash; living on mission and multiplying disciples (<b>Move Out</b>). And it&rsquo;s where Jesus the <b>Baptizer with the Holy Spirit</b> empowers us &mdash; until, as the <b>Soon-Coming King</b>, he finishes the healing for good.</p></div>
+  </section>
+
+  <!-- ===================== THE WHOLE PICTURE / WHICH WORLD ===================== -->
+  <section class="gscene" data-scene="picture">
+    <span class="gscene__eyebrow"><span class="num">The whole picture</span></span>
+    <h2>One story, four movements</h2>
+    <div class="gfx" id="fx-all" data-phase="all" aria-hidden="true"></div>
+    <p>Designed for good. Damaged by evil. Restored for better. Sent together to heal. That&rsquo;s the whole story of the Bible &mdash; and it&rsquo;s the story Jesus is inviting you into.</p>
+    <p>But there&rsquo;s a barrier &mdash; drawn right between the broken side and the healing side. We can&rsquo;t heal ourselves, and we can&rsquo;t cross over on our own. There&rsquo;s only one way across &mdash; through Jesus, the path the arrows trace: down through him, and back out again. He becomes the good we could never be, and then lives it through us.</p>
+    <h4 style="font-family:var(--font-heading);color:var(--g-navy);font-size:1.15rem;margin:1.2rem 0 .3rem">Which of these worlds are you living in right now? Tap the one that&rsquo;s most you.</h4>
+    <div class="gworlds" id="gWorlds">
+      <div class="gworld" data-w="1" role="button" tabindex="0"><b>1 &middot; &ldquo;Everything&rsquo;s basically fine.&rdquo;</b><br><span style="font-size:.9rem;color:var(--g-muted)">Life&rsquo;s okay; I don&rsquo;t think much about it.</span>
+        <div class="gworld__resp"><p style="margin:0 0 .5rem">Here&rsquo;s the hard question: fine for how long &mdash; and fine for whom? Comfort can quietly numb us to the brokenness all around us, and to the ache inside that no amount of &ldquo;fine&rdquo; ever fully silences. A comfortable life still ends; it still leaves us empty of the one thing we were made for &mdash; to know God and share in his healing of the world.</p><p style="margin:0 0 .6rem"><b>You can&rsquo;t get there by staying comfortable.</b> Only Jesus wakes us up to real, lasting life &mdash; and he&rsquo;s inviting you into it.</p><button class="gbtn gbtn--gold gbtn--sm" data-go="invite">See the invitation &rarr;</button></div></div>
+      <div class="gworld" data-w="2" role="button" tabindex="0"><b>2 &middot; &ldquo;I&rsquo;m overwhelmed by what&rsquo;s broken.&rdquo;</b><br><span style="font-size:.9rem;color:var(--g-muted)">The damage &mdash; out there or in me &mdash; feels like too much.</span>
+        <div class="gworld__resp"><p style="margin:0 0 .5rem">That weight is real &mdash; and carrying it alone will crush you. Trying harder, caring more, or numbing out all fail us in the end, because we can&rsquo;t heal what&rsquo;s broken in the world while we&rsquo;re still broken ourselves. The ache you feel is honest; it&rsquo;s pointing you somewhere.</p><p style="margin:0 0 .6rem"><b>Jesus doesn&rsquo;t hand you a heavier load &mdash; he carries you.</b> He heals you first, fills you with his Spirit, and sends you out in his power instead of your own. That&rsquo;s the only way across.</p><button class="gbtn gbtn--gold gbtn--sm" data-go="invite">See the invitation &rarr;</button></div></div>
+      <div class="gworld" data-w="3" role="button" tabindex="0"><b>3 &middot; &ldquo;I&rsquo;ve trusted Jesus &mdash; but I&rsquo;m holding back.&rdquo;</b><br><span style="font-size:.9rem;color:var(--g-muted)">I believe, but I&rsquo;ve kind of parked there.</span>
+        <div class="gworld__resp"><p style="margin:0 0 .5rem">Believing in Jesus and following Jesus aren&rsquo;t the same thing. It&rsquo;s possible to be forgiven and still parked &mdash; safe, but not sent; saved from something, but not yet for something. Staying on the sidelines slowly starves the very life he died to give you.</p><p style="margin:0 0 .6rem"><b>Jesus didn&rsquo;t rescue you to leave you there.</b> He&rsquo;s inviting you all the way in &mdash; to become like him and join his mission. It&rsquo;s time to say a full yes.</p><button class="gbtn gbtn--gold gbtn--sm" data-go="invite">See the invitation &rarr;</button></div></div>
+      <div class="gworld" data-w="4" role="button" tabindex="0"><b>4 &middot; &ldquo;I&rsquo;m in &mdash; but want more of God in it.&rdquo;</b><br><span style="font-size:.9rem;color:var(--g-muted)">I&rsquo;m trying to do good, but want him at the center.</span>
+        <div class="gworld__resp"><p style="margin:0 0 .5rem">Doing good is beautiful &mdash; but good works without God eventually run dry, and even our best efforts can&rsquo;t heal the deepest thing: our own hearts and our broken relationship with him. You were never meant to work <em>for</em> God from a distance.</p><p style="margin:0 0 .6rem"><b>You were made to walk <em>with</em> him.</b> With his presence and his people, your life becomes part of something that lasts forever. Come all the way home.</p><button class="gbtn gbtn--gold gbtn--sm" data-go="invite">See the invitation &rarr;</button></div></div>
+    </div>
+    <p class="gcredit" style="margin-top:1.2rem">The four movements &mdash; <em>Designed for Good, Damaged by Evil, Restored for Better, Sent Together to Heal</em> &mdash; are James Choung&rsquo;s &ldquo;Big Story,&rdquo; from <em>True Story</em>.</p>
+  </section>
+
+  <!-- ===================== THE INVITATION / PRAYER ===================== -->
+  <section class="gscene" data-scene="invite">
+    <span class="gscene__eyebrow"><span class="num">The invitation</span></span>
+    <h2>Will you say yes to Jesus?</h2>
+    <p class="glead">Jesus is inviting you into life &mdash; to be forgiven, filled with his Spirit, and joined to his movement to heal the world. It starts with a simple, honest turning: trusting him, and letting him take the lead.</p>
+    <p>If you&rsquo;re ready, you can pray this &mdash; out loud or in your heart. The words are just a doorway; God hears the heart behind them.</p>
+    <div class="gprayer">
+      <p>Jesus, I&rsquo;ve been living for myself. It has hurt me, it has hurt the people around me, it has hurt your world, and most of all it has broken my relationship with you. Please forgive me.</p>
+      <p>I turn to you now. I give you the lead of my life. I trust you, and I want to live the way you made me to.</p>
+      <p>Heal what I&rsquo;ve damaged &mdash; in me, between me and others, in your creation, and restore me to you. Fill me with your Spirit, and make me an agent of your healing in the world. <span class="amen">In Jesus&rsquo; name, amen.</span></p>
+    </div>
+    <div class="gprompt ask"><div><span class="gprompt__k">For the one sharing</span><p>If they&rsquo;re ready, pray it together &mdash; a line at a time. Then simply welcome them. No pressure; let the Spirit do the work.</p></div></div>
+    <p style="text-align:center;font-weight:600;color:var(--g-navy);margin-top:1.1rem">Did you pray that, and mean it?</p>
+    <div style="display:grid;gap:.6rem;max-width:420px;margin:.4rem auto 0">
+      <button class="gbtn gbtn--gold gbtn--block gbtn--lg" data-go="decision">Yes &mdash; I&rsquo;m saying yes to Jesus</button>
+      <button class="gbtn gbtn--ghost gbtn--block" data-go="notyet">I&rsquo;m not there yet</button>
+    </div>
+  </section>
+
+  <!-- ===================== DECISION FORM ===================== -->
+  <section class="gscene" data-scene="decision">
+    <span class="gscene__eyebrow"><span class="num">Welcome home</span></span>
+    <h2>Tell us you said yes</h2>
+    <p class="glead">This is the best decision you&rsquo;ll ever make &mdash; and you shouldn&rsquo;t walk it alone. Let Pastor Brian know, so we can celebrate with you, pray for you, and help you take your next step. It goes straight to a real person.</p>
+    <form class="gform" id="gDecisionForm" data-c138-form data-endpoint="{{integrations.gospel_endpoint}}" data-handoff="{{integrations.dmc_endpoint}}" data-phone="{{business.phone}}" novalidate>
+      <input type="hidden" name="source" value="Church 13:8 app — Gospel Story: said yes to Jesus">
+      <input type="hidden" name="recipient" value="Pastor Brian">
+      <input type="hidden" name="decision_summary" id="gDecisionSummary" value="">
+      <input type="hidden" name="message" id="gDecisionMessage" value="">
+      <!-- honeypot -->
+      <input type="text" name="company" tabindex="-1" autocomplete="off" class="vh" aria-hidden="true">
+
+      <p style="font-weight:700;color:var(--g-navy);margin:.2rem 0 .1rem">I&rsquo;m choosing to <span style="color:var(--g-gold)">follow</span> Jesus, <span style="color:var(--g-gold)">become</span> like him, and <span style="color:var(--g-gold)">do</span> what he did.</p>
+
+      <label class="fl">What&rsquo;s happening for you? (check any)</label>
+      <label class="gcheck"><input type="checkbox" name="d_first" value="yes"><span>Today I&rsquo;m giving my life to Jesus for the first time</span></label>
+      <label class="gcheck"><input type="checkbox" name="d_recommit" value="yes"><span>I&rsquo;m coming back / recommitting my life to Jesus</span></label>
+      <label class="gcheck"><input type="checkbox" name="d_spirit" value="yes"><span>I want to be filled with the Holy Spirit</span></label>
+      <label class="gcheck"><input type="checkbox" name="d_pray" value="yes"><span>I&rsquo;d love someone to pray with me</span></label>
+      <label class="gcheck"><input type="checkbox" name="d_community" value="yes"><span>Help me find community (a Disciple Making Community)</span></label>
+
+      <label class="fl" for="gName">Your name</label>
+      <input type="text" id="gName" name="first_name" autocomplete="name" required placeholder="First name">
+
+      <label class="fl" for="gEmail">Email</label>
+      <input type="email" id="gEmail" name="email" autocomplete="email" placeholder="you@email.com">
+
+      <label class="fl" for="gPhone">Phone or text number</label>
+      <input type="tel" id="gPhone" name="phone" autocomplete="tel" placeholder="(000) 000-0000">
+
+      <label class="fl" for="gNote">Anything you&rsquo;d like to share? (optional)</label>
+      <textarea id="gNote" name="note" placeholder="Where you&rsquo;re at, a question, a prayer request&hellip;"></textarea>
+
+      <p style="font-size:.8rem;color:var(--g-muted);margin:.6rem 0 .8rem">Add your email or phone so we can reach back out. We&rsquo;ll only use it to follow up with you personally.</p>
+      <button class="gbtn gbtn--gold gbtn--block gbtn--lg" type="submit">Send it to Pastor Brian</button>
+      <p class="form-status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- ===================== WELCOME / NEXT STEPS ===================== -->
+  <section class="gscene" data-scene="welcome">
+    <div style="text-align:center">
+      <div class="gfx" id="fx-welcome" data-phase="sent" aria-hidden="true" style="max-width:200px"></div>
+      <span class="gscene__eyebrow"><span class="num">You&rsquo;re family now</span></span>
+      <h2>Welcome to the family of Jesus</h2>
+    </div>
+    <p class="glead">If you said yes &mdash; heaven is celebrating right now. You&rsquo;re forgiven. You&rsquo;re loved. And Jesus himself has come to live in you by his Spirit. You&rsquo;re not the same, and you&rsquo;re not alone.</p>
+    <div class="gverse"><p>&ldquo;To all who did receive him, to those who believed in his name, he gave the right to become children of God.&rdquo;</p><cite>John 1:12</cite></div>
+    <p style="font-weight:700;color:var(--g-navy);margin-top:1.2rem">Here&rsquo;s how the journey keeps going &mdash; <span style="color:var(--g-gold)">Follow, Become, Do</span>:</p>
+    <div class="gstep"><span class="gstep__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7S6 9.3 6 13.5a6 6 0 0 0 12 0C18 9.3 12 2.7 12 2.7Z"/></svg></span><div><h4>Follow him in baptism<span class="r">Your first step</span></h4><p>Baptism is how you go public with your new life &mdash; the first step of obedience for a follower of Jesus. It doesn&rsquo;t save you (Jesus does that); it says yes out loud. We&rsquo;d love to celebrate it with you.</p></div></div>
+    <div class="gstep"><span class="gstep__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/></svg></span><div><h4>Join his life<span class="r">Follow &amp; Become &middot; Up</span></h4><p>Let Jesus lead. Talk to him in prayer, get to know him in the Bible, and do what he asks. You&rsquo;re on the journey to become like him.</p></div></div>
+    <div class="gstep"><span class="gstep__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span><div><h4>Join his community<span class="r">In</span></h4><p>Find people who&rsquo;ll walk with you &mdash; a Disciple Making Community. Faith is personal, but it was never meant to be lived alone.</p></div></div>
+    <div class="gstep"><span class="gstep__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><div><h4>Join his mission<span class="r">Do &middot; Out</span></h4><p>Find your part in healing the world &mdash; loving people, seeking good, sharing the hope you&rsquo;ve found. You&rsquo;re sent, and the Spirit goes with you.</p></div></div>
+    <div class="glinks">
+      <a class="gbtn gbtn--gold" href="/baptism/">Follow him in baptism</a>
+      <a class="gbtn gbtn--navy" href="/connect/">Say hello to us</a>
+      <a class="gbtn gbtn--ghost" href="/app-orientation/">Start the orientation</a>
+      <a class="gbtn gbtn--ghost" href="/mission/">Find your people</a>
+      <a class="gbtn gbtn--ghost" href="/gatherings/">See our gatherings</a>
+      <a class="gbtn gbtn--ghost" href="/give/">Give</a>
+    </div>
+    <p class="gcredit">The &ldquo;Big Story&rdquo; framework is from <em>True Story: A Christianity Worth Believing In</em> by <em>James Choung</em>. Thank you, James. &mdash; Church&nbsp;13:8</p>
+    <button class="gbtn gbtn--ghost gbtn--block" data-go="cover" style="margin-top:.4rem">Start over</button>
+  </section>
+
+  <!-- ===================== NOT YET (gentle close) ===================== -->
+  <section class="gscene" data-scene="notyet">
+    <span class="gscene__eyebrow"><span class="num">No pressure</span></span>
+    <h2>That&rsquo;s completely okay</h2>
+    <p class="glead">A decision this big shouldn&rsquo;t be rushed, and real faith can&rsquo;t be forced. We&rsquo;re genuinely glad you walked through the whole story.</p>
+    <p>You don&rsquo;t have to have it all figured out to keep exploring. Questions are welcome here &mdash; bring your doubts, your wonderings, all of it. The invitation stays open, and so do we.</p>
+    <div class="gverse"><p>&ldquo;Come to me, all you who are weary and burdened, and I will give you rest.&rdquo;</p><cite>Matthew 11:28</cite></div>
+    <div class="glinks">
+      <a class="gbtn gbtn--navy" href="/connect/">Ask a question</a>
+      <a class="gbtn gbtn--ghost" href="/gatherings/">See our gatherings</a>
+    </div>
+    <button class="gbtn gbtn--ghost gbtn--block" data-go="invite" style="margin-top:.6rem">Actually, take me back to the invitation</button>
+  </section>
+
+</div>
+
+<nav class="gnav" id="gNav">
+  <button class="gnav__back" id="gBack"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg> Back</button>
+  <button class="gbtn gbtn--navy gnav__next" id="gNext">Next</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.getElementById('gospel');
+  if(!root) return;
+  function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+  var KEY = 'c138_gospel';
+
+  // Scene flow (the main linear path). Branch scenes (decision/welcome/notyet)
+  // are reached by buttons, not the Next arrow.
+  var FLOW = ['cover','intro','good','damaged','restored','sent','picture','invite'];
+  var scenes = {};
+  root.querySelectorAll('.gscene').forEach(function(s){ scenes[s.getAttribute('data-scene')] = s; });
+
+  var fill = document.getElementById('gFill');
+  var nav = document.getElementById('gNav');
+  var back = document.getElementById('gBack');
+  var next = document.getElementById('gNext');
+  var modeLabel = document.getElementById('gModeLabel');
+  var exitBtn = document.getElementById('gExit');
+  var resumeBtn = document.getElementById('gResume');
+  var current = 'cover';
+
+  // ---------- persistence ----------
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({scene:current, mode:root.classList.contains('mode-present')?'present':'self'})); }catch(e){} }
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+
+  // ---------- mode ----------
+  function setMode(m){
+    root.classList.remove('mode-present','mode-self');
+    root.classList.add(m==='present'?'mode-present':'mode-self');
+    modeLabel.textContent = m==='present' ? _L('Sharing mode','Modo compartir') : '';
+  }
+
+  // ---------- exit target ----------
+  var inApp = document.documentElement.classList.contains('in-app');
+  exitBtn.setAttribute('aria-label',_L('Exit','Salir'));
+  // Exit back to wherever they came from — the app home if they opened it from
+  // there, the Mission hub if from there — falling back to the app home (in the
+  // app) or the site home (on the web) when there's no in-app history to return to.
+  function exit(){
+    try{
+      if(window.history.length>1 && document.referrer && document.referrer.indexOf(location.origin)===0){ window.history.back(); return; }
+    }catch(e){}
+    window.location.href = inApp ? '/app-home/' : '/';
+  }
+  exitBtn.addEventListener('click', exit);
+
+  // ---------- navigation ----------
+  function show(name, dir){
+    var el = scenes[name];
+    if(!el) return;
+    Object.keys(scenes).forEach(function(k){ scenes[k].classList.remove('is-active'); });
+    el.classList.add('is-active');
+    current = name;
+
+    // progress based on linear flow (branch scenes map to nearest)
+    var idx = FLOW.indexOf(name);
+    if(idx === -1){ idx = (name==='notyet') ? FLOW.indexOf('invite') : FLOW.length-1; }
+    fill.style.width = Math.round((idx/(FLOW.length-1))*100) + '%';
+
+    // nav visibility: hidden on cover + terminal/branch scenes
+    var linear = FLOW.indexOf(name) !== -1;
+    nav.classList.toggle('hide', name==='cover' || name==='decision' || name==='welcome' || name==='notyet' || name==='invite');
+    back.disabled = (idx<=0);
+    if(linear && name!=='invite'){
+      next.textContent = (name==='picture') ? _L('See the invitation','Ve la invitación') : _L('Next','Siguiente');
+    }
+
+    // play diagram for this scene
+    playFx(el);
+
+    // scroll the scene area to top
+    try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+    save();
+  }
+  function go(name){ show(name); }
+
+  next.addEventListener('click', function(){
+    var idx = FLOW.indexOf(current);
+    if(idx>-1 && idx<FLOW.length-1) show(FLOW[idx+1]);
+  });
+  back.addEventListener('click', function(){
+    var idx = FLOW.indexOf(current);
+    if(idx>0) show(FLOW[idx-1]);
+    else if(FLOW.indexOf(current)===-1) show('invite');
+  });
+
+  // generic data-go buttons
+  root.addEventListener('click', function(e){
+    var t = e.target.closest('[data-go]'); if(!t) return;
+    var dest = t.getAttribute('data-go');
+    var m = t.getAttribute('data-mode');
+    if(m){ setMode(m); }
+    go(dest);
+  });
+
+  // keyboard arrows
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight' && !nav.classList.contains('hide')) next.click();
+    if(e.key==='ArrowLeft' && !back.disabled) back.click();
+  });
+
+  // ---------- which-world diagnostic ----------
+  var worlds = document.getElementById('gWorlds');
+  if(worlds){
+    worlds.addEventListener('click', function(e){
+      var b = e.target.closest('.gworld'); if(!b) return;
+      worlds.querySelectorAll('.gworld').forEach(function(x){ x.classList.remove('sel'); x.querySelector('.gworld__resp').classList.remove('show'); });
+      b.classList.add('sel');
+      b.querySelector('.gworld__resp').classList.add('show');
+    });
+  }
+
+  // ---------- resume ----------
+  var saved = load();
+  if(saved && saved.scene && saved.scene!=='cover' && scenes[saved.scene]){
+    resumeBtn.style.display = 'inline-flex';
+    resumeBtn.addEventListener('click', function(){ if(saved.mode) setMode(saved.mode); show(saved.scene); });
+  }
+
+  /* =======================================================================
+     DIAGRAM ENGINE — builds the four "napkin" circles element by element.
+     ===================================================================== */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function E(tag, attrs){
+    var e = document.createElementNS(SVGNS, tag);
+    for(var k in attrs){ if(attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]); }
+    return e;
+  }
+  // rough / jagged circle path (little teeth), closed
+  function roughCircle(cx, cy, r, teeth, amp){
+    var pts = [], n = teeth*2, i, a, rr;
+    for(i=0;i<n;i++){
+      a = (Math.PI*2*i)/n - Math.PI/2;
+      rr = r + (i%2 ? amp : -amp*0.6);
+      pts.push([cx + Math.cos(a)*rr, cy + Math.sin(a)*rr]);
+    }
+    var d = 'M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+    for(i=1;i<n;i++){ d += ' L'+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1); }
+    return d + ' Z';
+  }
+  function figure(g, cx, cy, s, cls, delay){
+    var grp = E('g', {'class':'gpop '+cls}); grp.style.animationDelay = delay+'s';
+    grp.style.color = (cls && cls.indexOf('navy')>-1) ? '#1B4C81' : '#0F2C4A';
+    var sw = 2.2;
+    grp.appendChild(E('circle', {cx:cx, cy:cy-7*s, r:3.4*s, fill:'currentColor', stroke:'none'}));
+    var body = E('path', {d:'M'+cx+' '+(cy-3.6*s)+' L'+cx+' '+(cy+6*s)+
+      ' M'+cx+' '+(cy-1*s)+' L'+(cx-5*s)+' '+(cy+2*s)+
+      ' M'+cx+' '+(cy-1*s)+' L'+(cx+5*s)+' '+(cy+2*s)+
+      ' M'+cx+' '+(cy+6*s)+' L'+(cx-4*s)+' '+(cy+12*s)+
+      ' M'+cx+' '+(cy+6*s)+' L'+(cx+4*s)+' '+(cy+12*s),
+      fill:'none', stroke:'currentColor', 'stroke-width':sw, 'stroke-linecap':'round'});
+    grp.appendChild(body);
+    g.appendChild(grp);
+    return grp;
+  }
+  function arrow(g, x1,y1,x2,y2, cls, delay){
+    var ln = E('line', {x1:x1,y1:y1,x2:x2,y2:y2,'class':'gink '+cls,'stroke-width':3.2,'pathLength':1});
+    ln.style.animationDelay = delay+'s';
+    g.appendChild(ln);
+    // solid (filled) arrowhead for clear visibility
+    var ang = Math.atan2(y2-y1, x2-x1), h=11, w=6;
+    var bx = x2 - h*Math.cos(ang), by = y2 - h*Math.sin(ang);
+    var p1x = bx - w*Math.sin(ang), p1y = by + w*Math.cos(ang);
+    var p2x = bx + w*Math.sin(ang), p2y = by - w*Math.cos(ang);
+    var fcls = cls.replace('s-','f-');
+    var head = E('path', {d:'M'+x2.toFixed(1)+' '+y2.toFixed(1)+' L'+p1x.toFixed(1)+' '+p1y.toFixed(1)+' L'+p2x.toFixed(1)+' '+p2y.toFixed(1)+' Z',
+      'class':'gpop '+fcls,'stroke':'none'});
+    head.style.animationDelay = (delay+0.3)+'s';
+    g.appendChild(head);
+  }
+  function cross(g, cx, cy, s, cls, delay){
+    var v = E('line',{x1:cx,y1:cy-14*s,x2:cx,y2:cy+16*s,'class':'gink '+cls,'stroke-width':4,'stroke-linecap':'round','pathLength':1});
+    var h = E('line',{x1:cx-9*s,y1:cy-4*s,x2:cx+9*s,y2:cy-4*s,'class':'gink '+cls,'stroke-width':4,'stroke-linecap':'round','pathLength':1});
+    v.style.animationDelay = delay+'s'; h.style.animationDelay = (delay+0.2)+'s';
+    g.appendChild(v); g.appendChild(h);
+  }
+  function heart(g, cx, cy, s, delay){
+    var d = 'M'+cx+' '+(cy+4*s)+
+      ' C'+(cx-6*s)+' '+(cy-3*s)+', '+(cx-6*s)+' '+(cy-9*s)+', '+cx+' '+(cy-5*s)+
+      ' C'+(cx+6*s)+' '+(cy-9*s)+', '+(cx+6*s)+' '+(cy-3*s)+', '+cx+' '+(cy+4*s)+' Z';
+    var p = E('path',{d:d,'class':'gpop','fill':'currentColor','stroke':'none'});
+    p.style.color = '#D7B448'; p.style.animationDelay = delay+'s'; g.appendChild(p);
+  }
+
+  function buildDiagram(phase){
+    var svg = E('svg', {viewBox:'0 0 360 360','class':'gfxsvg'});
+    svg.setAttribute('width','360'); svg.setAttribute('height','360');
+    var C = 180;
+    if(phase==='cover'){
+      svg.appendChild(mkCircle(C,C,120,'gink s-navy',0,3));
+      var ic = mkCircle(C,C,58,'gink s-gold',0.5,3); svg.appendChild(ic);
+      cross(svg, C, C-6, 2.0, 's-navy', 0.9);
+      return wrap(svg);
+    }
+    if(phase==='intro'){
+      svg.appendChild(mkRough(C,C,120,26,8,'gink s-navy',0));
+      figure(svg, C-34, C+6, 2.0, 's-ink', 0.55);
+      figure(svg, C+34, C+6, 2.0, 's-ink', 0.75);
+      return wrap(svg);
+    }
+    if(phase==='good'){
+      svg.appendChild(mkCircle(C,C,122,'gink s-navy',0,3));
+      svg.appendChild(mkCircle(C,C,60,'gink s-gold',0.9,3));
+      figure(svg, C-15, C+6, 1.7, 'f-navy s-navy', 0.4);
+      figure(svg, C+15, C+6, 1.7, 'f-navy s-navy', 0.6);
+      heart(svg, C, C-16, 1.5, 1.15);
+      return wrap(svg);
+    }
+    if(phase==='damaged'){
+      svg.appendChild(mkRough(C,C,122,30,9,'gink s-navy',0));
+      // broken relationship with God: the inner circle is still there, but jagged
+      svg.appendChild(mkRough(C,C,62,22,6,'gink s-gold',0.85));
+      // self-centered arrows pointing inward (diagonals)
+      arrow(svg, 263, 97, 229, 131, 's-muted', 1.3);
+      arrow(svg, 97, 97, 131, 131, 's-muted', 1.45);
+      arrow(svg, 263, 263, 229, 229, 's-muted', 1.6);
+      arrow(svg, 97, 263, 131, 229, 's-muted', 1.75);
+      // crack down the middle
+      var crack = E('path',{d:'M'+C+' 70 L'+(C-10)+' 120 L'+(C+12)+' 165 L'+(C-10)+' 210 L'+(C+8)+' 255 L'+C+' 292',
+        'class':'gink s-red','fill':'none','stroke-width':3,'pathLength':1}); crack.style.animationDelay='1.15s';
+      svg.appendChild(crack);
+      figure(svg, C-32, C+6, 1.8, 's-ink', 0.45);
+      figure(svg, C+32, C+6, 1.8, 's-ink', 0.65);
+      return wrap(svg);
+    }
+    if(phase==='restored'){
+      svg.appendChild(mkRough(C,C,122,30,9,'gink s-navy',0));
+      // arrow from above: God entering
+      arrow(svg, C, 36, C, 96, 's-gold', 0.5);
+      svg.appendChild(mkCircle(C,C,66,'gink s-gold',1.0,3));
+      cross(svg, C, C-10, 2.1, 's-navy', 0.9);
+      figure(svg, C-20, C+26, 1.4, 'f-navy s-navy', 1.35);
+      figure(svg, C+20, C+26, 1.4, 'f-navy s-navy', 1.5);
+      return wrap(svg);
+    }
+    if(phase==='sent'){
+      svg.appendChild(mkRough(C,C,124,30,9,'gink s-navy',0));
+      svg.appendChild(mkCircle(C,C,74,'gink s-gold',0.6,3));
+      cross(svg, C, C-6, 1.8, 's-navy', 0.35);
+      // four pairs of figures around the cross
+      figure(svg, C-30, C+30, 1.15, 'f-navy s-navy', 0.8);
+      figure(svg, C+30, C+30, 1.15, 'f-navy s-navy', 0.9);
+      figure(svg, C-40, C-6, 1.15, 'f-navy s-navy', 1.0);
+      figure(svg, C+40, C-6, 1.15, 'f-navy s-navy', 1.1);
+      // outward arrows: sent by the Spirit (diagonals, into the ring gap)
+      arrow(svg, 125, 125, 92, 92, 's-gold', 1.25);
+      arrow(svg, 235, 125, 268, 92, 's-gold', 1.4);
+      arrow(svg, 125, 235, 92, 268, 's-gold', 1.55);
+      arrow(svg, 235, 235, 268, 268, 's-gold', 1.7);
+      return wrap(svg);
+    }
+    if(phase==='all'){
+      // The whole picture (Choung's "Response" diagram): four circles with the
+      // redemption PATH drawn as arrows, and a BARRIER blocking the direct
+      // Damaged -> Sent crossing. Positions: good TL, damaged TR, sent BL, restored BR.
+      var outer = E('svg', {viewBox:'0 0 360 372','class':'gfxsvg'});
+      outer.setAttribute('width','360'); outer.setAttribute('height','372');
+      var quads = [
+        {p:'good',     x:20,  y:8,   label:_L('Designed for good','Diseñado para el bien')},
+        {p:'damaged',  x:190, y:8,   label:_L('Damaged by evil','Dañado por el mal')},
+        {p:'sent',     x:20,  y:178, label:_L('Sent together to heal','Enviados juntos a sanar')},
+        {p:'restored', x:190, y:178, label:_L('Restored for better','Restaurados para algo mejor')}
+      ];
+      quads.forEach(function(q){
+        var mini = buildDiagram(q.p);
+        mini.setAttribute('x', q.x); mini.setAttribute('y', q.y);
+        mini.setAttribute('width', 150); mini.setAttribute('height', 150);
+        outer.appendChild(mini);
+        var t = E('text', {x:q.x+75, y:q.y+150, 'text-anchor':'middle','font-size':'11','font-style':'italic','font-family':'Georgia, serif', fill:'#1B4C81'});
+        t.textContent = q.label; outer.appendChild(t);
+      });
+      // circle centers: good(95,83) damaged(265,83) sent(95,253) restored(265,253)
+      arrow(outer, 150, 83, 210, 83, 's-ink', 0.9);     // good -> damaged (the fall, across the top)
+      arrow(outer, 265, 138, 265, 198, 's-gold', 1.15);  // damaged -> restored (down the right)
+      arrow(outer, 210, 253, 150, 253, 's-gold', 1.35);  // restored -> sent (across the bottom)
+      // blocked attempt: Damaged -> Sent, directly (you can't cross on your own)
+      arrow(outer, 230, 118, 198, 150, 's-red', 1.55);
+      // the barrier: two bold red lines across that diagonal, near the center
+      var bar1 = E('path', {d:'M174 152 L196 174','class':'gink s-red','stroke-width':4.5,'pathLength':1,'stroke-linecap':'round'}); bar1.style.animationDelay = '1.5s';
+      var bar2 = E('path', {d:'M164 162 L186 184','class':'gink s-red','stroke-width':4.5,'pathLength':1,'stroke-linecap':'round'}); bar2.style.animationDelay = '1.6s';
+      outer.appendChild(bar1); outer.appendChild(bar2);
+      return outer;
+    }
+    return wrap(svg);
+  }
+  function mkCircle(cx,cy,r,cls,delay,sw){
+    var c = E('circle',{cx:cx,cy:cy,r:r,'class':cls,'stroke-width':sw||3,'pathLength':1});
+    c.style.animationDelay = delay+'s'; return c;
+  }
+  function mkRough(cx,cy,r,teeth,amp,cls,delay){
+    var p = E('path',{d:roughCircle(cx,cy,r,teeth,amp),'class':cls,'stroke-width':2.6,'pathLength':1});
+    p.style.animationDelay = delay+'s'; return p;
+  }
+  function wrap(svg){ return svg; }
+
+  // mount + play a scene's diagram
+  function playFx(sceneEl){
+    var hosts = sceneEl.querySelectorAll('.gfx');
+    hosts.forEach(function(host){
+      var phase = host.getAttribute('data-phase');
+      // (re)build fresh each entry for the draw animation
+      host.innerHTML = '';
+      var built = buildDiagram(phase);
+      host.appendChild(built);
+      // force reflow then play
+      void host.offsetWidth;
+      var svgs = host.querySelectorAll('svg.gfxsvg');
+      if(svgs.length){ svgs.forEach(function(s){ s.classList.add('play'); }); }
+      else { var s2 = host.querySelector('svg'); if(s2) s2.classList.add('play'); }
+    });
+  }
+
+  /* =======================================================================
+     DECISION FORM — compose a readable summary before the global handler
+     serializes & posts it to the GoHighLevel webhook. Then advance to welcome.
+     ===================================================================== */
+  var form = document.getElementById('gDecisionForm');
+  if(form){
+    form.addEventListener('submit', function(){
+      var picks = [];
+      if(form.d_first.checked) picks.push('First-time decision for Jesus');
+      if(form.d_recommit.checked) picks.push('Recommitting to Jesus');
+      if(form.d_spirit.checked) picks.push('Wants to be filled with the Holy Spirit');
+      if(form.d_pray.checked) picks.push('Would like prayer');
+      if(form.d_community.checked) picks.push('Wants to find community / a DMC');
+      var name = (form.first_name.value||'').trim();
+      var note = (form.note.value||'').trim();
+      var summary = picks.length ? picks.join('; ') : 'Said yes to Jesus';
+      document.getElementById('gDecisionSummary').value = summary;
+      var msg = 'GOSPEL STORY DECISION — ' + (name||'(no name)') + ' said yes to Jesus.\n'
+        + 'Choosing to Follow, Become, and Do.\n'
+        + 'Details: ' + summary + '.';
+      if(note) msg += '\nTheir note: ' + note;
+      document.getElementById('gDecisionMessage').value = msg;
+      // Also drop a new-believer HANDOFF so a real person reaches out within a
+      // day (church-internal queue in the app, separate from the GHL workflow).
+      try{
+        var hoffBase = (form.getAttribute('data-handoff')||'').replace(/\/+$/,'');
+        if(hoffBase){
+          var email = (form.email && form.email.value || '').trim();
+          var phone = (form.phone && form.phone.value || '').trim();
+          fetch(hoffBase+'/handoff/new', {method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
+            body: JSON.stringify({name:name, email:email, phone:phone, note:summary+(note?(' — '+note):''), source:'gospel'})}).catch(function(){});
+          // If YOU are signed in and walking this for yourself (self mode), check
+          // "Said yes" on your pathway. NEVER in present mode — that decision is
+          // your friend's, not your account's.
+          var gEl = document.getElementById('gospel');
+          var selfMode = gEl && gEl.classList.contains('mode-self');
+          var tok = ''; try { tok = localStorage.getItem('c138_bells_token') || ''; } catch (e2) {}
+          if (selfMode && tok && (form.d_first.checked || form.d_recommit.checked)) {
+            fetch(hoffBase+'/journey/milestone', {method:'POST', headers:{'Content-Type':'application/json','X-Bells-Token':tok}, keepalive:true,
+              body: JSON.stringify({key:'said_yes', done:true})}).catch(function(){});
+          }
+        }
+      }catch(e){}
+    }, true); // capture: run before the handler bound later on the bubble phase
+    // watch for success → celebrate
+    var statusEl = form.querySelector('.form-status');
+    if(statusEl){
+      new MutationObserver(function(){
+        if(statusEl.classList.contains('is-ok')){ setTimeout(function(){ go('welcome'); }, 900); }
+      }).observe(statusEl, {attributes:true, attributeFilter:['class']});
+    }
+  }
+
+  // init
+  setMode('self');
+  show('cover');
+})();
+</script>

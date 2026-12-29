@@ -1,9 +1,9 @@
-/* Arise Dothan, give.js
+/* Church 13:8, give.js
    Front end for the Give page. Talks to Arise's existing Stripe +
    Supabase backend (AriseDothan/arise-giving-api on Render):
      POST {apiBase}/create-payment-intent   (one-time)
      POST {apiBase}/create-subscription     (weekly / monthly)
-   Config is injected by the give page template into window.ARISE_GIVING:
+   Config is injected by the give page template into window.CHURCH138_GIVING:
      { apiBase, stripePk, funds:[...], amounts:[...] }
    PLACEHOLDER: apiBase + stripePk come from config.integrations and are
    placeholders until Christian confirms the live values. The UI is fully
@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var CFG = window.ARISE_GIVING || {};
+  var CFG = window.CHURCH138_GIVING || {};
   var root = document.querySelector("[data-give]");
   if (!root) return;
 
@@ -94,7 +94,7 @@
   if (pkReady) {
     stripe = window.Stripe(CFG.stripePk);
     var elements = stripe.elements();
-    card = elements.create("card", { style: { base: { fontSize: "16px", color: "#0e1726" } } });
+    card = elements.create("card", { style: { base: { fontSize: "16px", color: "#0A1E33" } } });
     card.mount(els.cardMount);
     if (els.cardNotice) els.cardNotice.hidden = true;
   } else if (els.cardNotice) {

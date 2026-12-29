@@ -1,0 +1,233 @@
+<!-- Church 13:8 — Admin tools (hidden). Two pastor-only tools on one page,
+     both unlocked by the pastor's app sign-in (BELLS token → is_pastor,
+     re-verified server-side) — the same gate as the Plan Keeper and Manage
+     Members, so there's no separate passcode to remember:
+     1) Send a notification — a push to everyone with notifications on
+        (push worker /send, authorized by the pastor token).
+     2) Prayer wall moderation — review/remove wall posts (prayer worker
+        /prayer/delete, which accepts a pastor token).
+     Reached from the Plan Keeper's tool cards. Works in any browser the pastor
+     is signed into. Kept off the website: noindex, not in nav, excluded from
+     the sitemap. English-only (a private pastor tool, like /keeper/ + /rule/). -->
+
+<style>
+  .pwadmin { max-width: 680px; margin: 0 auto; }
+  .pwadmin h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); margin: 0 0 .3rem; color: var(--accent); }
+  .pwadmin .lead { color: var(--muted); margin: 0 0 1.6rem; }
+  .pw-card { background: var(--card, #fff); border: 1px solid var(--border); border-radius: 16px; padding: 1.3rem 1.2rem; box-shadow: 0 10px 30px rgba(15,44,74,.07); }
+
+  /* panel */
+  .pw-bar { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .pw-bar__count { color: var(--muted2); font-size: .9rem; margin-right: auto; }
+  .pw-btn { font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--accent); border-radius: 999px; padding: .4rem .9rem; transition: border-color .15s; }
+  .pw-btn:hover { border-color: var(--gold); }
+  .pw-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .8rem; }
+  .pw-item { background: var(--card2, #faf8ec); border: 1px solid var(--border); border-radius: 12px; padding: .85rem 1rem; }
+  .pw-item__text { margin: 0 0 .4rem; font-size: 1rem; line-height: 1.5; }
+  .pw-item__meta { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+  .pw-item__who { font-size: .78rem; color: var(--muted2); font-weight: 600; }
+  .pw-remove { font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; border: 1px solid #d98a8a; background: #fff; color: #b1403f; border-radius: 999px; padding: .32rem .8rem; transition: background .15s; }
+  .pw-remove:hover { background: #fdeaea; }
+  .pw-remove:disabled { opacity: .5; cursor: default; }
+  .pw-empty { text-align: center; color: var(--muted2); padding: 1.4rem; background: var(--card2, #faf8ec); border: 1px dashed var(--border); border-radius: 12px; }
+  .pw-note { font-size: .82rem; color: var(--muted2); margin-top: 1rem; line-height: 1.5; }
+  .pw-note.err { color: #b1403f; }
+  .pw-note.ok { color: #2f7d4f; }
+
+  /* Send a notification */
+  .pushc__h { font-size: 1.2rem; margin: 0 0 .3rem; color: var(--accent); }
+  .pushc__lead { color: var(--muted2); font-size: .92rem; margin: 0 0 1rem; line-height: 1.5; }
+  .pushc label { display: block; font-weight: 700; font-size: .8rem; margin: .75rem 0 .3rem; color: var(--accent); }
+  .pushc input, .pushc textarea, .pushc select { width: 100%; font: inherit; font-size: 1rem; border: 1px solid var(--border); border-radius: 10px; padding: .65rem .75rem; background: #fff; }
+  .pushc input:focus, .pushc textarea:focus, .pushc select:focus { outline: none; border-color: var(--gold); }
+  .pushc__count { font-size: .85rem; color: var(--muted2); margin: 0 0 .2rem; font-weight: 600; }
+  .pushc__send { margin-top: 1rem; }
+  .admin-section-label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: var(--muted2); margin: 2rem 0 .7rem; }
+</style>
+
+<section class="section">
+  <div class="container pwadmin">
+    <h1>Admin tools</h1>
+    <p class="lead">Your private tools for Church 13:8. Only you can see this page.</p>
+
+    <!-- One gate for the whole page: the pastor's app sign-in. -->
+    <div class="pw-card" id="admin-gate">
+      <p class="pw-note" id="admin-checking" style="margin-top:0">Checking your access…</p>
+      <div id="admin-signin" hidden>
+        <h2 class="pushc__h" style="margin-top:0">Pastor sign-in needed</h2>
+        <p class="pushc__lead" style="margin-bottom:.4rem">These tools are just for the pastor. Open this on your own device, signed in with your pastor account.</p>
+        <a class="btn btn--primary" href="/dmc/?next=/app-admin/">Sign in →</a>
+      </div>
+    </div>
+
+    <!-- Both tools, revealed only for a signed-in pastor -->
+    <div id="admin-tools" hidden>
+
+      <!-- Send a notification -->
+      <div class="pw-card pushc" id="notify">
+        <h2 class="pushc__h" style="margin-top:0">Send a notification</h2>
+        <p class="pushc__lead">A push to everyone who’s turned on notifications — a schedule change, an urgent prayer need, a last-minute invite.</p>
+        <p class="pushc__count" id="push-count"></p>
+        <label for="push-title">Title</label>
+        <input id="push-title" type="text" maxlength="80" value="Church 13:8">
+        <label for="push-body">Message</label>
+        <textarea id="push-body" rows="3" maxlength="280" placeholder="e.g. Gathering moved to 10:30 this Sunday — see you there!"></textarea>
+        <label for="push-link">Opens when tapped</label>
+        <select id="push-link">
+          <option value="/app-home/">App home</option>
+          <option value="/live/">Watch live</option>
+          <option value="/app-home/#prayer">Prayer wall</option>
+          <option value="/gatherings/">Gatherings</option>
+          <option value="/give/">Give</option>
+          <option value="__custom">Custom link…</option>
+        </select>
+        <input id="push-link-custom" type="text" placeholder="/some-path/ or https://…" hidden style="margin-top:.5rem">
+        <button class="btn btn--primary pushc__send" id="push-send" type="button">Review &amp; send →</button>
+        <p class="pw-note" id="push-msg"></p>
+      </div>
+
+      <!-- Prayer wall moderation -->
+      <p class="admin-section-label" id="prayer-mod">Prayer wall · moderation</p>
+      <div class="pw-card">
+        <div class="pw-bar">
+          <span class="pw-bar__count" id="pw-count">Loading…</span>
+          <button class="pw-btn" id="pw-refresh" type="button">↻ Refresh</button>
+        </div>
+        <ul class="pw-list" id="pw-list"></ul>
+        <p class="pw-note" id="pw-msg"></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Church 13:8 admin tools — one pastor gate unlocks both.
+     We read the B.E.L.L.S. token this device already holds and confirm
+     is_pastor; the push + prayer workers each re-verify it server-side before
+     acting, so nothing here is a shared secret. */
+  (function () {
+    var PUSH  = 'https://church138-push.church138-chat.workers.dev';
+    var BELLS = 'https://church138-bells.church138-chat.workers.dev';
+    var PRAYER = 'https://church138-prayer.church138-chat.workers.dev';
+    var tok = ''; try { tok = localStorage.getItem('c138_bells_token') || ''; } catch (e) {}
+
+    var checking = document.getElementById('admin-checking');
+    var signin   = document.getElementById('admin-signin');
+    var tools    = document.getElementById('admin-tools');
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+    function timeAgo(ts) {
+      var s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (s < 60) return 'just now';
+      var m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+      var h = Math.floor(m / 60); if (h < 24) return h + 'h ago';
+      return Math.floor(h / 24) + 'd ago';
+    }
+
+    function showSignin() { if (checking) checking.hidden = true; if (signin) signin.hidden = false; if (tools) tools.hidden = true; }
+    function showTools()  { if (checking) checking.hidden = true; if (signin) signin.hidden = true; if (tools) tools.hidden = false; initNotify(); initModeration(); }
+
+    // ---- gate: verify the pastor sign-in ----
+    if (!tok) { showSignin(); }
+    else {
+      fetch(BELLS + '/me', { headers: { 'X-Bells-Token': tok } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.profile && d.profile.is_pastor) showTools(); else showSignin(); })
+        .catch(showSignin);
+    }
+
+    /* ---------- Tool 1: Send a notification ---------- */
+    function initNotify() {
+      var countEl = document.getElementById('push-count');
+      var msg = document.getElementById('push-msg');
+
+      function loadCount() {
+        fetch(PUSH + '/count', { headers: { 'X-Bells-Token': tok } })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (countEl && typeof d.count === 'number') countEl.textContent = d.count + (d.count === 1 ? ' device will receive this.' : ' devices will receive this.'); })
+          .catch(function () { if (countEl) countEl.textContent = ''; });
+      }
+      loadCount();
+
+      var sel = document.getElementById('push-link'), custom = document.getElementById('push-link-custom');
+      if (sel) sel.addEventListener('change', function () { var c = sel.value === '__custom'; if (custom) { custom.hidden = !c; if (c) custom.focus(); } });
+      function linkVal() { if (sel && sel.value === '__custom') return (custom && custom.value || '').trim() || '/app-home/'; return sel ? sel.value : '/app-home/'; }
+
+      var sendBtn = document.getElementById('push-send');
+      if (sendBtn) sendBtn.addEventListener('click', function () {
+        var title = (document.getElementById('push-title').value || '').trim() || 'Church 13:8';
+        var bodyTxt = (document.getElementById('push-body').value || '').trim();
+        var url = linkVal();
+        if (msg) { msg.className = 'pw-note'; msg.textContent = ''; }
+        if (!bodyTxt) { if (msg) { msg.className = 'pw-note err'; msg.textContent = 'Write a message first.'; } return; }
+        if (!confirm('Send this to everyone with notifications on?\n\n' + title + '\n' + bodyTxt + '\n\nIt opens: ' + url + '\n\nThis can’t be unsent.')) return;
+        sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
+        fetch(PUSH + '/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bells_token: tok, title: title, body: bodyTxt, url: url }) })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
+          .then(function (res) {
+            sendBtn.disabled = false; sendBtn.textContent = 'Review & send →';
+            if (res.status === 401) { if (msg) { msg.className = 'pw-note err'; msg.textContent = 'Your session isn’t recognized as a pastor — sign in again on your own device.'; } return; }
+            if (!res.ok) { if (msg) { msg.className = 'pw-note err'; msg.textContent = (res.d && res.d.error) || 'Could not send — try again.'; } return; }
+            var sent = res.d.sent || 0, failed = res.d.failed || 0, removed = res.d.removed || 0;
+            if (msg) { msg.className = 'pw-note ok'; msg.textContent = 'Sent to ' + sent + (sent === 1 ? ' device' : ' devices') + (failed ? (' · ' + failed + ' failed') : '') + (removed ? (' · ' + removed + ' expired cleared') : '') + '.'; }
+            document.getElementById('push-body').value = '';
+            loadCount();
+          })
+          .catch(function () { sendBtn.disabled = false; sendBtn.textContent = 'Review & send →'; if (msg) { msg.className = 'pw-note err'; msg.textContent = 'Could not send — check your connection.'; } });
+      });
+    }
+
+    /* ---------- Tool 2: Prayer wall moderation ---------- */
+    function initModeration() {
+      var listEl = document.getElementById('pw-list');
+      var countEl = document.getElementById('pw-count');
+      var msgEl = document.getElementById('pw-msg');
+
+      function render(list) {
+        countEl.textContent = (list.length || 0) + (list.length === 1 ? ' prayer' : ' prayers') + ' on the wall';
+        if (!list.length) { listEl.innerHTML = '<li class="pw-empty">The wall is empty right now.</li>'; return; }
+        listEl.innerHTML = list.map(function (p) {
+          var count = p.prayed ? ' · 🙏 ' + p.prayed : '';
+          var answered = p.answered ? ' · 🙌 answered' : '';
+          return '<li class="pw-item" data-id="' + p.id + '">'
+            + '<p class="pw-item__text">' + esc(p.text) + '</p>'
+            + '<div class="pw-item__meta"><span class="pw-item__who">' + esc(p.name || 'A friend') + ' · ' + timeAgo(p.ts) + count + answered + '</span>'
+            + '<button class="pw-remove" type="button">Remove</button></div></li>';
+        }).join('');
+        listEl.querySelectorAll('.pw-item').forEach(function (li) {
+          li.querySelector('.pw-remove').addEventListener('click', function () { remove(li.getAttribute('data-id'), li.querySelector('.pw-remove')); });
+        });
+      }
+
+      function load() {
+        msgEl.textContent = '';
+        countEl.textContent = 'Loading…';
+        fetch(PRAYER + '/prayers').then(function (r) { return r.json(); })
+          .then(function (d) { render(d.prayers || []); })
+          .catch(function () { msgEl.className = 'pw-note err'; msgEl.textContent = 'Could not load the wall — check your connection and try Refresh.'; });
+      }
+
+      function remove(id, btn) {
+        if (!id) return;
+        if (btn) { btn.disabled = true; btn.textContent = 'Removing…'; }
+        msgEl.className = 'pw-note'; msgEl.textContent = '';
+        fetch(PRAYER + '/prayer/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id, bells_token: tok }) })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
+          .then(function (res) {
+            if (res.status === 401 || res.status === 403) { msgEl.className = 'pw-note err'; msgEl.textContent = 'Your pastor session wasn’t accepted — sign in again on your own device.'; if (btn) { btn.disabled = false; btn.textContent = 'Remove'; } return; }
+            if (!res.ok) { msgEl.className = 'pw-note err'; msgEl.textContent = (res.d && res.d.error) || 'Could not remove that post — try again.'; if (btn) { btn.disabled = false; btn.textContent = 'Remove'; } return; }
+            var li = listEl.querySelector('.pw-item[data-id="' + id + '"]');
+            if (li) li.remove();
+            msgEl.className = 'pw-note'; msgEl.textContent = 'Removed.';
+            if (!listEl.querySelector('.pw-item')) load();
+          })
+          .catch(function () { msgEl.className = 'pw-note err'; msgEl.textContent = 'Could not remove that post — check your connection.'; if (btn) { btn.disabled = false; btn.textContent = 'Remove'; } });
+      }
+
+      var refresh = document.getElementById('pw-refresh');
+      if (refresh) refresh.addEventListener('click', load);
+      load();
+    }
+  })();
+</script>

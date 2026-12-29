@@ -8,7 +8,7 @@ category: "Spiritual Life"
 excerpt: "The first in a short series on life in the Spirit. The Spirit-filled life doesn't begin with a dramatic moment down the road, it begins the day you come to Christ, when God's Spirit comes to live in you. Here's where it all starts."
 ---
 
-Every now and then someone asks, a little cautiously, whether Arise is "one of those Spirit-filled churches." The honest answer is yes, gladly and without apology. We believe the Holy Spirit is God himself, a Person, not a vague force or an optional add-on, and that the whole Christian life is meant to be lived in his presence and power. This is the first post in a short series on that life in the Spirit, and it starts where the Spirit-filled life actually begins: not with a dramatic experience somewhere down the road, but at the new birth, the day you come to Christ.
+Every now and then someone asks, a little cautiously, whether Church 13:8 is "one of those Spirit-filled churches." The honest answer is yes, gladly and without apology. We believe the Holy Spirit is God himself, a Person, not a vague force or an optional add-on, and that the whole Christian life is meant to be lived in his presence and power. This is the first post in a short series on that life in the Spirit, and it starts where the Spirit-filled life actually begins: not with a dramatic experience somewhere down the road, but at the new birth, the day you come to Christ.
 
 ## You must be born of the Spirit
 
@@ -30,7 +30,7 @@ We don't stop there, and we say this next part without a hint of embarrassment. 
 
 So we make room for the fullness of the Spirit, the power, the gifts, the boldness, a prayer language, all of it. And we do it the way Scripture asks us to: sane, orderly, and tender, never as hype, never as pressure, never as a badge that makes one Christian look better than another. Bold about the Spirit and gentle with people, both at the same time. That is what we mean by Spirit-filled, and it is who we intend to be.
 
-## What this means at Arise
+## What this means at Church 13:8
 
 This is why "Spirit-filled" is not decoration on our website; it is our life. Our aim is not a room full of spectators but a people who actually keep in step with the Spirit, following Jesus, becoming like him, and doing what he did in his power. It begins, for every one of us, at the new birth. It grows as we keep being filled. And it is meant for you, exactly where you are today.
 

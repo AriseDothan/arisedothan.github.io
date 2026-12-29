@@ -1,14 +1,14 @@
-/* Arise Dothan, plan-visit.js
+/* Church 13:8, plan-visit.js
    The "Plan your visit" composer: the visitor enters their first name +
    what brings them, and this live-builds a friendly message and opens
    their phone's Messages app pre-filled to Pastor Brian's number.
    Direct, personal first contact, no form, no CRM.
-   Config injected by the connect page: window.ARISE_PLAN = { pastorSms }. */
+   Config injected by the connect page: window.CHURCH138_PLAN = { pastorSms }. */
 (function () {
   "use strict";
   var root = document.querySelector("[data-plan]");
   if (!root) return;
-  var cfg = window.ARISE_PLAN || {};
+  var cfg = window.CHURCH138_PLAN || {};
 
   var nameEl = root.querySelector('[name="planName"]');
   var noteEl = root.querySelector('[name="planNote"]');
@@ -27,9 +27,9 @@
 
   function build() {
     var name = (nameEl && nameEl.value || "").trim();
-    var who = name || "someone new to Arise";
+    var who = name || "someone new to Church 13:8";
     var note = (noteEl && noteEl.value || "").trim();
-    var msg = "Hi Pastor Brian! This is " + who + ". I found Arise Dothan online and " + (INTENTS[intent] || INTENTS.visit) + ".";
+    var msg = "Hi Pastor Brian! This is " + who + ". I found Church 13:8 online and " + (INTENTS[intent] || INTENTS.visit) + ".";
     if (note) msg += " A little about me: " + note;
     msg += " Hope to connect soon!";
 

@@ -10,7 +10,7 @@ excerpt: "Gratitude is easy to talk about and hard to live. Here's why a gratefu
 
 Every November the word "thankful" shows up on coffee cups and chalkboards, and then quietly disappears again by December. We nod at gratitude, we like the idea of it, and then we rush right past it. But thankfulness isn't a seasonal decoration. For a follower of Jesus, a grateful heart is close to the center of everything.
 
-This month at Arise we're slowing down to pay attention to two things that belong together: thanksgiving and generosity. And it starts here, with gratitude, because you can't give from a heart that has forgotten how much it has received.
+This month at Church 13:8 we're slowing down to pay attention to two things that belong together: thanksgiving and generosity. And it starts here, with gratitude, because you can't give from a heart that has forgotten how much it has received.
 
 ## Thanks begins with grace
 

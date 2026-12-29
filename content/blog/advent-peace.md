@@ -6,6 +6,8 @@ draft: false
 author: "Pastor Brian"
 category: "Spiritual Life"
 excerpt: "December promises peace and often delivers stress. Here's the peace Advent actually offers, not the absence of trouble, but the presence of the Prince of Peace."
+email_ps: |
+  <b>P.S.</b> One more thing before you go: as the year comes to a close, we have something new to share with the Arise family. We&rsquo;ll give you a little heads-up before Christmas, and tell you the whole story on <b>January 1</b>. Keep an eye on your inbox &mdash; and keep us in your prayers as we step into the new year.
 ---
 
 The second candle of Advent is peace, which is almost funny, because December might be the least peaceful month of the year. The calendar fills, the budget stretches, the family gathers (for better and for worse), and "peace on earth" can start to feel like a cruel joke by the second week.

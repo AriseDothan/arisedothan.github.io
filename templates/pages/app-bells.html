@@ -1,0 +1,1077 @@
+<!-- Daily Mission — B.E.L.L.S. -------------------------------------------------
+     A journal + gentle social feed built on Michael Frost's five missional
+     habits from "Surprise the World: The Five Habits of Highly Missional People"
+     (Bless, Eat, Listen, Learn, Sent). Disciples build a profile, log their
+     everyday missionary life with reflections + photos/short videos, follow one
+     another, and encourage + pray over each other's week. Pastor Brian sees
+     everything (for encouragement + accountability); users choose who else sees
+     each entry. Backed by the church138-bells Cloudflare Worker (D1 + KV).
+     Frost is credited; framed around Church 13:8's Follow/Become/Do and the
+     Foursquare mission. Self-contained page: inline styles + SPA engine. ------>
+<style>
+  :root{
+    --b-navy:#1B4C81; --b-gold:#D7B448; --b-ink:#0F2C4A; --b-parch:#fdf6ee;
+    --b-cream:#fffdf8; --b-line:#e6ddcb; --b-muted:#6b6256; --b-soft:#f3ead9;
+    --h-bless:#D7A223; --h-eat:#CD7F2F; --h-listen:#2E8B8B; --h-learn:#6A5ACD; --h-sent:#3C9A5F;
+  }
+  #sticky-cta,.app-band{display:none !important}
+  html.in-app .app-tabbar{display:none !important}
+  /* Philip (chat helper) shows here; the layout's in-app rule already floats it
+     above this page's own bottom nav (.bnav). */
+  html.in-app body{padding-bottom:0}
+  main{overflow:hidden}
+
+  .bells{max-width:680px;margin:0 auto;min-height:100svh;background:var(--b-parch);color:var(--b-ink);
+    font-family:var(--font-body);
+    padding:0 0 86px;box-sizing:border-box;position:relative}
+  .bells *{box-sizing:border-box}
+
+  /* top bar */
+  .btop{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.6rem;
+    padding:calc(.6rem + env(safe-area-inset-top)) .9rem .6rem;background:var(--b-navy);color:#fff}
+  .btop__title{font-family:var(--font-heading);font-weight:700;font-size:1.12rem;flex:1 1 auto;line-height:1.1}
+  .btop__title small{display:block;font-family:inherit;font-weight:400;font-size:.62rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--b-gold);margin-top:1px}
+  .btop__btn{background:rgba(255,255,255,.12);border:none;color:#fff;width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+  .btop__btn svg{width:17px;height:17px}
+  .btop__av{width:34px;height:34px;border-radius:50%;overflow:hidden;cursor:pointer;flex:0 0 auto;border:2px solid var(--b-gold)}
+  /* persistent room switch (Daily Mission <-> DMC), lives in the sticky top bar */
+  .roomsw{display:flex;flex:1 1 auto;max-width:252px;margin:0 .25rem;background:rgba(255,255,255,.15);border-radius:999px;padding:3px}
+  .roomsw>*{flex:1 1 0;text-align:center;font-size:.72rem;font-weight:800;color:rgba(255,255,255,.82);text-decoration:none;padding:.34rem .35rem;border-radius:999px;white-space:nowrap;line-height:1.05}
+  .roomsw>.on{background:#fff;color:var(--b-navy)}
+  .roomsw>.rs-home{flex:0 0 auto;padding:.3rem .45rem;color:rgba(255,255,255,.85);display:grid;place-items:center}
+  .roomsw>.rs-home svg{width:15px;height:15px;display:block}
+
+  /* views */
+  .bview{display:none;animation:bfade .35s ease}
+  .bview.on{display:block}
+  @keyframes bfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .bwrap{padding:1rem .9rem}
+  h2.bh{font-family:var(--font-heading);color:var(--b-navy);font-size:1.5rem;margin:.2rem 0 .5rem}
+  .bmuted{color:var(--b-muted)}
+
+  /* bottom nav */
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:680px;margin:0 auto;display:flex;
+    background:var(--b-cream);border-top:1px solid var(--b-line);
+    padding-bottom:env(safe-area-inset-bottom)}
+  .bnav button{flex:1 1 0;background:none;border:none;cursor:pointer;padding:.5rem 0 .45rem;
+    display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--b-muted);font-size:.64rem;font-weight:600}
+  .bnav button svg{width:22px;height:22px}
+  .bnav button.on{color:var(--b-navy)}
+  .bnav .bnav__log{color:var(--b-navy)}
+  .bnav .bnav__log .plus{width:40px;height:40px;border-radius:50%;background:var(--b-gold);color:#2a2102;
+    display:grid;place-items:center;margin-top:-16px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .bnav .bnav__log .plus svg{width:24px;height:24px}
+
+  /* buttons */
+  .bbtn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font-weight:700;font-size:.98rem;
+    border-radius:999px;padding:.72rem 1.2rem;cursor:pointer;border:2px solid transparent;text-decoration:none;line-height:1}
+  .bbtn--gold{background:var(--b-gold);color:#2a2102;border-color:var(--b-gold)}
+  .bbtn--navy{background:var(--b-navy);color:#fff;border-color:var(--b-navy)}
+  .bbtn--ghost{background:transparent;color:var(--b-navy);border-color:var(--b-line)}
+  .bbtn--sm{padding:.45rem .85rem;font-size:.85rem}
+  .bbtn--block{display:flex;width:100%}
+  .bbtn[disabled]{opacity:.5;pointer-events:none}
+
+  /* avatar */
+  .av{border-radius:50%;overflow:hidden;background:var(--b-navy);color:#fff;display:grid;place-items:center;
+    font-weight:700;flex:0 0 auto}
+  .av img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* forms */
+  .fld{display:block;font-weight:700;font-size:.85rem;color:var(--b-navy);margin:.9rem 0 .3rem}
+  .bin{width:100%;border:1px solid var(--b-line);border-radius:11px;
+    padding:.7rem .8rem;font-size:1rem;background:#fff;color:var(--b-ink);font-family:inherit}
+  textarea.bin{min-height:92px;resize:vertical}
+  .bhint{font-size:.78rem;color:var(--b-muted);margin:.3rem 0 0}
+  .bstatus{font-size:.85rem;margin:.5rem 0 0;min-height:1.1em}
+  .bstatus.err{color:#b4472f;font-weight:700}
+  .bstatus.ok{color:#1f7a44;font-weight:700}
+  .recbox{margin:1rem 0 .2rem;padding:.8rem .85rem;background:#f6f3ec;border:1px solid #e6ddcb;border-radius:12px}
+  .recbox__t{margin:0 0 .3rem;font-weight:800;font-size:.82rem;letter-spacing:.02em;color:#1B4C81}
+  .recnudge{background:#fff7e0;border:1px solid #e9d59a;border-radius:10px;padding:.6rem .7rem;font-size:.86rem;line-height:1.45;margin:.2rem 0 0}
+  .recnudge a{color:#1B4C81;font-weight:800;white-space:nowrap}
+  .rpmodal{position:fixed;inset:0;z-index:1200;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+  .rpmodal__box{background:#fff;max-width:360px;width:100%;border-radius:16px;padding:1.1rem 1.1rem 1.2rem;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  .rpcode{font-family:ui-monospace,Menlo,monospace;font-size:1.5rem;font-weight:800;letter-spacing:.06em;text-align:center;background:#f6f3ec;border:1px dashed #cbb97e;border-radius:10px;padding:.7rem;color:#1B4C81;user-select:all;-webkit-user-select:all}
+
+  /* habit chips / badges */
+  .hbadge{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:800;letter-spacing:.02em;
+    text-transform:uppercase;padding:.22rem .55rem;border-radius:999px;color:#fff}
+  .hbadge svg{width:13px;height:13px}
+  .habitgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin:.3rem 0 .2rem}
+  .habitpick{border:2px solid var(--b-line);background:#fff;border-radius:14px;padding:.6rem .2rem;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:.25rem;color:var(--b-ink);transition:.12s}
+  .habitpick svg{width:22px;height:22px}
+  .habitpick b{font-size:.7rem}
+  .habitpick.sel{color:#fff}
+
+  /* feed card */
+  .card{background:var(--b-cream);border:1px solid var(--b-line);border-radius:16px;padding:.9rem;margin:.8rem 0}
+  .card__head{display:flex;align-items:center;gap:.6rem}
+  .card__who{flex:1 1 auto;min-width:0}
+  .card__who b{color:var(--b-navy);font-size:.98rem}
+  .card__who .pastor{font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--b-gold);
+    border:1px solid var(--b-gold);border-radius:6px;padding:0 .25rem;margin-left:.25rem}
+  .card__who small{display:block;color:var(--b-muted);font-size:.76rem}
+  .card__body{margin:.6rem 0 0;white-space:pre-wrap;line-height:1.5;font-size:1rem}
+  .card__media{display:grid;gap:.4rem;margin:.6rem 0 0}
+  .card__media.n1{grid-template-columns:1fr}
+  .card__media.n2,.card__media.n3,.card__media.n4{grid-template-columns:1fr 1fr}
+  .card__media img,.card__media video{width:100%;border-radius:10px;display:block;background:#000;max-height:420px;object-fit:cover}
+  .card__acts{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0 0;align-items:center}
+  .react{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--b-line);background:#fff;border-radius:999px;
+    padding:.32rem .6rem;cursor:pointer;font-size:.82rem;color:var(--b-ink)}
+  .react.on{border-color:var(--b-gold);background:#fcf4df;font-weight:700}
+  .react .em{font-size:.95rem}
+  .card__del{margin-left:auto;background:none;border:none;color:var(--b-muted);cursor:pointer;font-size:.8rem}
+  .comments{margin:.6rem 0 0;border-top:1px solid var(--b-line);padding-top:.5rem}
+  .cmt{display:flex;gap:.5rem;margin:.45rem 0}
+  .cmt .cbody{background:var(--b-soft);border-radius:12px;padding:.4rem .6rem;font-size:.9rem;flex:1 1 auto}
+  .cmt .cbody b{color:var(--b-navy);font-size:.82rem;display:block}
+  .cmt__text{display:block}
+  .cmt__acts{display:flex;gap:.7rem;margin:.3rem 0 0}
+  .cmt__act{background:none;border:none;padding:0;font-size:.72rem;font-weight:700;color:var(--b-muted);cursor:pointer}
+  .cmt__act[data-cedit]{color:var(--b-navy)}
+  .ntf{display:flex;align-items:flex-start;gap:.6rem;padding:.75rem .3rem;border-bottom:1px solid var(--b-line)}
+  .ntf--unread{background:#fff8e8;border-radius:10px;padding:.75rem .5rem}
+  .ntf b{color:var(--b-navy)}
+  .ntf small{font-size:.74rem}
+  .ntf [data-openentry]{cursor:pointer}
+  .cmtform{display:flex;gap:.4rem;margin:.5rem 0 0}
+  .cmtform input{flex:1 1 auto;border:1px solid var(--b-line);border-radius:999px;padding:.5rem .8rem;font-size:.9rem;font-family:inherit}
+
+  /* segmented */
+  .seg{display:flex;background:var(--b-soft);border-radius:12px;padding:3px;margin:.2rem 0 .4rem}
+  .seg button{flex:1 1 0;border:none;background:none;padding:.45rem 0;border-radius:9px;font-weight:700;font-size:.85rem;
+    color:var(--b-muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--b-navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  /* The visibility control has 5 options — let it wrap to two rows on narrow
+     screens instead of squeezing the labels. */
+  #visSeg{flex-wrap:wrap}
+  #visSeg button{flex:1 1 30%;padding:.45rem .3rem;white-space:nowrap}
+
+  /* people search + row */
+  .pfind{position:relative;margin:.1rem 0 .9rem}
+  .pfind input{width:100%;box-sizing:border-box;border:1px solid var(--b-line);border-radius:999px;
+    padding:.6rem .95rem .6rem 2.3rem;font-size:.95rem;font-family:inherit;background:#fff;color:var(--b-ink)}
+  .pfind input:focus{outline:none;border-color:var(--b-navy);box-shadow:0 0 0 3px rgba(27,76,129,.12)}
+  .pfind svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--b-muted);pointer-events:none}
+  .prow{display:flex;align-items:flex-start;gap:.75rem;padding:.8rem 0;border-bottom:1px solid var(--b-line)}
+  .prow>.av{flex:0 0 auto}
+  .prow .pmain{flex:1 1 auto;min-width:0}
+  .prow .pname{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;line-height:1.2}
+  .prow b{color:var(--b-navy);word-break:break-word}
+  .prow small{color:var(--b-muted);display:block;font-size:.78rem;margin-top:.12rem}
+  .prow .pacts{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.55rem}
+  .pnone{text-align:center;color:var(--b-muted);padding:1.5rem 1rem;font-size:.92rem}
+
+  /* week tracker */
+  .week{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin:.6rem 0}
+  .wk{border:1px solid var(--b-line);border-radius:12px;background:#fff;padding:.5rem .2rem;text-align:center}
+  .wk .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--b-soft);margin:0 1px}
+  .wk .dot.f{background:var(--wkc)}
+  .wk b{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.03em;margin-top:.25rem}
+
+  /* explainer */
+  .learnsec{border-left:4px solid var(--b-gold);background:var(--b-cream);border-radius:0 12px 12px 0;padding:.75rem .9rem;margin:.9rem 0}
+  .learnsec h4{margin:0 0 .3rem;color:var(--b-navy);display:flex;align-items:center;gap:.45rem}
+  .learnsec h4 svg{width:18px;height:18px}
+  .learnsec p{margin:.35rem 0;line-height:1.55;font-size:.96rem}
+  .learnsec .wk-target{font-size:.8rem;color:var(--b-muted);font-weight:700}
+  .verse{font-family:var(--font-heading);font-style:italic;color:var(--b-navy)}
+  .credit{font-size:.82rem;color:var(--b-muted);line-height:1.5;border-top:1px solid var(--b-line);padding-top:.8rem;margin-top:1rem}
+  .credit em{color:var(--b-navy)}
+
+  /* media picker preview */
+  .mprev{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+  .mprev .mi{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;background:#000}
+  .mprev .mi img,.mprev .mi video{width:100%;height:100%;object-fit:cover}
+  .mprev .mi button{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;
+    width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1}
+  .modalnote{background:#eef4fb;border:1px solid #d4e3f4;border-radius:12px;padding:.6rem .75rem;font-size:.85rem;margin:.6rem 0}
+
+  .empty{text-align:center;color:var(--b-muted);padding:2.4rem 1rem}
+  .empty svg{width:40px;height:40px;opacity:.5;margin-bottom:.5rem}
+  .vis-people{max-height:200px;overflow:auto;border:1px solid var(--b-line);border-radius:12px;padding:.3rem .5rem;margin:.4rem 0}
+  .vischk{display:flex;align-items:center;gap:.5rem;padding:.35rem 0}
+  .vischk input{width:18px;height:18px;accent-color:var(--b-navy)}
+</style>
+
+<h1 class="vh">Daily Mission</h1>
+<div class="bells" id="bells" data-api="{{integrations.bells_endpoint}}">
+
+  <div class="btop">
+    <button class="btop__btn" id="bExit" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="roomsw" role="tablist" aria-label="Mission hub, Daily Mission, DMC"><a class="rs-home" href="/mission/" aria-label="Mission &amp; Discipleship hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg></a><span class="on" aria-current="page">Daily Mission</span><a href="/dmc/">DMC</a></div>
+    <button class="btop__btn" id="bBell" aria-label="Notifications" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="bBellDot" style="display:none;position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;background:var(--b-gold);color:#3a2d00;border-radius:8px;font-size:10px;font-weight:800;line-height:14px;text-align:center;border:1.5px solid var(--b-navy2,#17406e)"></span></button>
+    <a class="btop__btn" id="bMsg" href="/messages/" aria-label="Messages" style="position:relative;display:grid;place-items:center;color:inherit;text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="bMsgDot" style="display:none;position:absolute;top:1px;right:1px;width:9px;height:9px;background:var(--b-gold);border-radius:50%;border:1.5px solid var(--b-navy2,#17406e)"></span></a>
+    <button class="btop__btn" id="bInfo" aria-label="About BELLS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button>
+    <div class="btop__av av" id="bMyAv" style="width:34px;height:34px;font-size:.8rem">?</div>
+  </div>
+
+  <!-- AUTH (sign in / create account) -->
+  <section class="bview" data-view="auth">
+    <div class="bwrap">
+      <h2 class="bh">Welcome to your Daily Mission<button class="gloss" data-gloss="daily-mission" type="button"></button></h2>
+      <p class="bmuted" style="margin-top:0">Five simple daily habits for living sent<button class="gloss" data-gloss="live-sent" type="button"></button> — loving the people right around you — and a place to journal them together. Sign in, or create your account.</p>
+      <div class="seg" id="authSeg" style="margin-top:.6rem">
+        <button data-mode="in" class="on">Sign in</button>
+        <button data-mode="up">Create account</button>
+      </div>
+
+      <div id="authIn">
+        <label class="fld" for="inHandle">Handle</label>
+        <input class="bin" id="inHandle" type="text" maxlength="24" placeholder="your handle" autocapitalize="none" autocomplete="username">
+        <label class="fld" for="inPass">Password</label>
+        <input class="bin" id="inPass" type="password" maxlength="100" placeholder="your password" autocomplete="current-password">
+        <button class="bbtn bbtn--gold bbtn--block" id="inBtn" style="margin-top:.9rem">Sign in</button>
+        <p class="bstatus" id="inStatus"></p>
+        <p style="text-align:center;margin:.5rem 0 0"><a href="javascript:void(0)" id="forgotLink" style="color:var(--bells-ink,#1B4C81);font-weight:700;font-size:.9rem">Forgot your username or password?</a></p>
+      </div>
+
+      <div id="authRecover" style="display:none">
+        <h3 class="bh" style="font-size:1.15rem">Reset your account</h3>
+        <div id="recStep1">
+          <p class="bmuted" style="margin-top:0">Find your account. You can use your username, your recovery email, or your full name.</p>
+          <label class="fld" for="recQuery">Username, email, or name</label>
+          <input class="bin" id="recQuery" type="text" maxlength="160" autocapitalize="none" placeholder="e.g. jane_d">
+          <button class="bbtn bbtn--gold bbtn--block" id="recFindBtn" style="margin-top:.9rem">Find my account</button>
+          <p class="bstatus" id="recStatus1"></p>
+        </div>
+        <div id="recStep2" style="display:none">
+          <p class="bmuted" style="margin-top:0">Answer your security question to reset your password.</p>
+          <label class="fld">Security question</label>
+          <p id="recQuestion" style="font-weight:700;margin:.1rem 0 .5rem"></p>
+          <label class="fld" for="recAnswer">Your answer</label>
+          <input class="bin" id="recAnswer" type="text" maxlength="120" autocapitalize="none" autocomplete="off">
+          <label class="fld" for="recNewPass">New password</label>
+          <input class="bin" id="recNewPass" type="password" maxlength="100" autocomplete="new-password" placeholder="at least 6 characters">
+          <label class="fld" for="recNewPass2">Confirm new password</label>
+          <input class="bin" id="recNewPass2" type="password" maxlength="100" autocomplete="new-password">
+          <button class="bbtn bbtn--gold bbtn--block" id="recDoneBtn" style="margin-top:.9rem">Reset &amp; sign in</button>
+          <p class="bstatus" id="recStatus2"></p>
+        </div>
+        <p style="text-align:center;margin:.7rem 0 0"><a href="javascript:void(0)" id="recBackLink" style="color:var(--bells-ink,#1B4C81);font-weight:700;font-size:.9rem">&larr; Back to sign in</a></p>
+      </div>
+
+      <div id="authUp" style="display:none">
+        <div style="display:flex;align-items:center;gap:.9rem;margin:.7rem 0">
+          <div class="av" id="upAv" style="width:64px;height:64px;font-size:1.4rem">?</div>
+          <div><button class="bbtn bbtn--ghost bbtn--sm" id="upPhotoBtn">Add a photo</button>
+            <input type="file" id="upPhoto" accept="image/*" hidden></div>
+        </div>
+        <label class="fld" for="upName">Your name</label>
+        <input class="bin" id="upName" type="text" maxlength="60" placeholder="First and last">
+        <label class="fld" for="upHandle">Handle</label>
+        <input class="bin" id="upHandle" type="text" maxlength="24" placeholder="e.g. jane_d" autocapitalize="none" autocomplete="username">
+        <p class="bhint">Letters, numbers, underscores — how others find you.</p>
+        <label class="fld" for="upPass">Password</label>
+        <input class="bin" id="upPass" type="password" maxlength="100" placeholder="at least 6 characters" autocomplete="new-password">
+        <label class="fld" for="upBio">A line about you (optional)</label>
+        <input class="bin" id="upBio" type="text" maxlength="300" placeholder="Following Jesus in the Wiregrass…">
+        <div class="recbox">
+          <p class="recbox__t">How we reach you</p>
+          <label class="fld" for="upRecEmail">Email</label>
+          <input class="bin" id="upRecEmail" type="email" maxlength="160" placeholder="name@email.com" autocapitalize="none" autocomplete="email">
+          <p class="bhint">We’ll use this to reach you and to help you reset your account.</p>
+          <label class="fld" for="upPhone">Phone <span style="font-weight:400;color:#8a7f6a">(optional)</span></label>
+          <input class="bin" id="upPhone" type="tel" maxlength="40" placeholder="(334) 555-0123" autocomplete="tel">
+          <label class="fld" for="upAddress">Address <span style="font-weight:400;color:#8a7f6a">(optional)</span></label>
+          <input class="bin" id="upAddress" type="text" maxlength="240" placeholder="Street, city, state" autocomplete="street-address">
+        </div>
+        <div class="recbox">
+          <p class="recbox__t">So you can reset your account later</p>
+          <label class="fld" for="upSecQsel">Security question</label>
+          <select class="bin" id="upSecQsel"></select>
+          <input class="bin" id="upSecQcustom" maxlength="160" placeholder="Write your own question" style="display:none;margin-top:.4rem">
+          <label class="fld" for="upSecAns">Your answer</label>
+          <input class="bin" id="upSecAns" type="text" maxlength="120" placeholder="Something only you would know" autocapitalize="none" autocomplete="off">
+          <p class="bhint">If you forget your username or password, this is how you reset it yourself.</p>
+        </div>
+        <div class="modalnote">Your journal helps your church family encourage and pray for you. <b>Pastor Brian can always see your entries</b> for encouragement and accountability — you choose who else can.</div>
+        <button class="bbtn bbtn--gold bbtn--block" id="upBtn" style="margin-top:.4rem">Create account &amp; start</button>
+        <p class="bstatus" id="upStatus"></p>
+      </div>
+
+      <p class="credit">This rhythm comes from <em>Michael Frost</em>'s book <em>Surprise the World: The Five Habits of Highly Missional People</em>. We've built it into the Church 13:8 app to help us all live sent.</p>
+    </div>
+  </section>
+
+  <!-- FEED -->
+  <section class="bview" data-view="feed">
+    <div class="bwrap">
+      <div class="seg" id="feedSeg">
+        <button data-scope="all" class="on">Community</button>
+        <button data-scope="following">Following</button>
+        <button data-scope="mine">Mine</button>
+      </div>
+      <div id="feedList"></div>
+      <div id="feedMore" style="text-align:center;margin:1rem 0"></div>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section class="bview" data-view="notifs">
+    <div class="bwrap">
+      <h2 class="bh">Notifications</h2>
+      <div id="reviewQueue" style="display:none"></div>
+      <div id="notifList"></div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="bview" data-view="log">
+    <div class="bwrap">
+      <h2 class="bh" id="logHeading">Log a habit</h2>
+      <p class="bmuted" style="margin-top:0" id="logSubhead">What did God do through you? Capture it while it's fresh.</p>
+      <div id="logEditing" style="display:none;background:#eaf1fa;border:1px solid #cdddf0;border-radius:10px;padding:.55rem .7rem;margin:0 0 .7rem;font-size:.9rem;font-weight:700;color:var(--b-navy)">Editing your entry <a href="javascript:void(0)" id="logEditCancel" style="float:right;color:var(--b-navy)">Cancel</a></div>
+      <div class="seg" id="modeSeg" style="margin-bottom:.6rem">
+        <button data-mode="habit" class="on">Log a habit</button>
+        <button data-mode="story">Share a story</button>
+      </div>
+      <div id="habitBlock">
+        <label class="fld">Which habit?</label>
+        <div class="habitgrid" id="logHabits"></div>
+        <p class="bhint" id="logPrompt" style="min-height:2.4em"></p>
+      </div>
+      <div id="storyBlock" style="display:none">
+        <label class="fld" for="logTitle">Give it a title</label>
+        <input class="bin" id="logTitle" maxlength="120" placeholder="e.g. “How God met me this week”">
+        <p class="bhint" style="min-height:1.6em">Share what Jesus has done — answered prayer, a changed heart, a moment he showed up. Your story points people to him.</p>
+      </div>
+      <label class="fld" for="logDate">When?</label>
+      <input class="bin" id="logDate" type="date">
+      <label class="fld" for="logBody">Your reflection / journal</label>
+      <textarea class="bin" id="logBody" maxlength="4000" placeholder="Write freely…"></textarea>
+      <label class="fld">Photos &amp; short video</label>
+      <button class="bbtn bbtn--ghost bbtn--sm" id="logMediaBtn">Add photo / video</button>
+      <input type="file" id="logMedia" accept="image/*,video/*" multiple hidden>
+      <div class="mprev" id="logMediaPrev"></div>
+      <div id="visWrap">
+        <label class="fld">Who can see this?</label>
+        <div class="seg" id="visSeg">
+          <button data-vis="all" class="on">Community</button>
+          <button data-vis="dmc">My DMC</button>
+          <button data-vis="choose">Choose</button>
+          <button data-vis="pastor">Pastor Brian</button>
+          <button data-vis="private">Just me</button>
+        </div>
+        <div id="visPeople" class="vis-people" style="display:none"></div>
+        <p class="bhint">&ldquo;My DMC&rdquo; shares with your Disciple Making Community. &ldquo;Pastor Brian&rdquo; shares just with him, for encouragement &amp; accountability. &ldquo;Just me&rdquo; is private &mdash; only you can see it. &middot; <a href="/dmc/" style="color:var(--b-navy);font-weight:700">Open your DMC &rarr;</a></p>
+      </div>
+      <p class="bhint" id="visKept" style="display:none">Who can see this stays as you first set it.</p>
+      <label class="vischk" id="publicOkRow" style="display:none;margin-top:.5rem"><input type="checkbox" id="logPublicOk"> It&rsquo;s OK for the church to share my story publicly (we&rsquo;ll always ask before using your name).</label>
+      <button class="bbtn bbtn--gold bbtn--block" id="logSave" style="margin-top:.8rem">Post to my journal</button>
+      <p class="bstatus" id="logStatus"></p>
+    </div>
+  </section>
+
+  <!-- PEOPLE -->
+  <section class="bview" data-view="people">
+    <div class="bwrap">
+      <h2 class="bh">Our church family</h2>
+      <p class="bmuted" style="margin-top:0">Follow others to cheer them on, pray, and stay accountable together.</p>
+      <div class="pfind" id="peopleFind" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="peopleSearch" type="search" autocomplete="off" placeholder="Search by name or @handle…" aria-label="Search the church family">
+      </div>
+      <div id="peopleList"></div>
+    </div>
+  </section>
+
+  <!-- ME -->
+  <section class="bview" data-view="me">
+    <div class="bwrap" id="meWrap"></div>
+  </section>
+
+  <!-- LEARN / EXPLAINER -->
+  <section class="bview" data-view="learn">
+    <div class="bwrap">
+      <h2 class="bh">What is B.E.L.L.S.?</h2>
+      <p>B.E.L.L.S. is a simple set of five habits for carrying the love of Jesus into everyday life — wherever you work, study, live, and play. It comes from Michael Frost's book <em>Surprise the World</em>. Practiced week by week, these habits form us into the kind of people who naturally "surprise the world" with the love and reign of Jesus.</p>
+      <p style="font-weight:700;color:var(--b-navy)">At Church 13:8 this is how we <span style="color:var(--b-gold)">Do</span> — living <b>sent</b> (Move Out), becoming like Jesus as we go. It's the Great Commission as a way of life.</p>
+
+      <div class="learnsec" style="border-color:var(--h-bless)">
+        <h4><span class="hbadge" style="background:var(--h-bless)">B</span> Bless</h4>
+        <p>Bless three people each week — at least one inside the church family, and at least one who isn't yet a follower of Jesus. A gift, an act of kindness, or words of encouragement.</p>
+        <p class="verse">"I will bless you… and you will be a blessing." — Genesis 12:2</p>
+        <p class="wk-target">Weekly rhythm: bless 3 people (1+ outside the faith).</p>
+      </div>
+      <div class="learnsec" style="border-color:var(--h-eat)">
+        <h4><span class="hbadge" style="background:var(--h-eat)">E</span> Eat</h4>
+        <p>Share a meal with three people each week. Tables turn strangers into friends — Jesus did some of his best work around a table.</p>
+        <p class="verse">"The Son of Man came eating and drinking…" — Matthew 11:19</p>
+        <p class="wk-target">Weekly rhythm: eat with 3 people.</p>
+      </div>
+      <div class="learnsec" style="border-color:var(--h-listen)">
+        <h4><span class="hbadge" style="background:var(--h-listen)">L</span> Listen</h4>
+        <p>Spend time listening to the promptings of the Holy Spirit. Build in a regular habit of silence and prayer, asking God to guide your week.</p>
+        <p class="verse">"My sheep listen to my voice." — John 10:27</p>
+        <p class="wk-target">Weekly rhythm: one dedicated time of listening prayer.</p>
+      </div>
+      <div class="learnsec" style="border-color:var(--h-learn)">
+        <h4><span class="hbadge" style="background:var(--h-learn)">L</span> Learn</h4>
+        <p>Learn Christ. Immerse yourself in the Gospels and the way of Jesus so you become more like him — the one we're learning to follow, become like, and obey.</p>
+        <p class="verse">"Learn from me, for I am gentle and humble in heart." — Matthew 11:29</p>
+        <p class="wk-target">Weekly rhythm: keep reading/learning from Jesus.</p>
+      </div>
+      <div class="learnsec" style="border-color:var(--h-sent)">
+        <h4><span class="hbadge" style="background:var(--h-sent)">S</span> Sent</h4>
+        <p>See yourself as <b>sent</b>. At the end of each week, journal the ways you alerted others to the universal reign of God through Christ — the ordinary moments you joined his mission.</p>
+        <p class="verse">"As the Father has sent me, I am sending you." — John 20:21</p>
+        <p class="wk-target">Weekly rhythm: journal how you were sent.</p>
+      </div>
+
+      <h2 class="bh" style="margin-top:1.4rem">How to use it</h2>
+      <p>1. <b>Live your week</b> with these five habits in mind. 2. <b>Log</b> each moment here — a quick reflection, a photo or short video. 3. <b>Share</b> with the community (or choose who sees). 4. <b>Follow</b> others to cheer them on, pray, and keep each other accountable. 5. Watch God grow a movement of disciples who make disciples.</p>
+      <p class="bmuted">This is a way of living, not a test. Some weeks you'll hit every habit; some weeks you won't. Keep showing up — Jesus is forming you as you go.</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem">
+        <button class="bbtn bbtn--gold" data-goto="log">Log your first habit</button>
+        <button class="bbtn bbtn--ghost" data-goto="feed">See the feed</button>
+      </div>
+      <p class="credit">The five habits — Bless, Eat, Listen, Learn, Sent — are from <em>Surprise the World: The Five Habits of Highly Missional People</em> by <em>Michael Frost</em> (NavPress). We're grateful for his work. — Church 13:8</p>
+    </div>
+  </section>
+
+</div>
+
+<nav class="bnav" id="bNav">
+  <button data-view="feed" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Feed</button>
+  <button data-view="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="10" r="2.6"/><path d="M3 19a6 6 0 0 1 12 0M15 19a5 5 0 0 1 6-4"/></svg>Family</button>
+  <button data-view="log" class="bnav__log"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span>Log</button>
+  <button data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4V5z"/></svg>B.E.L.L.S.</button>
+  <button data-view="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var root=document.getElementById('bells'); if(!root) return;
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var inApp=document.documentElement.classList.contains('in-app');
+
+  function toast(m,t){ if(window.c138toast) window.c138toast(m,t); }
+  function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+  // ---- identity (token-based sign-in) ----
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  function setToken(t){ TOKEN=t||''; try{ if(TOKEN){ localStorage.setItem('c138_bells_token',TOKEN); localStorage.setItem('c138_has_account','1'); } else localStorage.removeItem('c138_bells_token'); }catch(e){} }
+  // Return-to-origin: captured NOW, at load, because the #create handler below
+  // rewrites the URL (dropping ?next=) before auth finishes. Safe same-origin only.
+  var NEXT_URL=(function(){ try{ var p=new URLSearchParams(location.search).get('next')||''; return (p&&p.charAt(0)==='/'&&p.charAt(1)!=='/')?p:''; }catch(e){ return ''; } })();
+  function afterAuthRedirect(){ if(NEXT_URL){ location.href=NEXT_URL; return true; } return false; }
+  var UID='';           // set to ME.id after sign-in
+  var ME=null, PEOPLE=[], PEOPLE_OTHERS=[];
+
+  // ---- habit meta ----
+  var HAB={
+    bless:{label:'Bless',letter:'B',color:'var(--h-bless)',raw:'#D7A223',prompt:_L('Who did you bless, and how? A gift, a kind act, encouraging words, practical help…','¿A quién bendijiste y cómo? Un detalle, un gesto amable, palabras de ánimo, ayuda práctica…')},
+    eat:{label:'Eat',letter:'E',color:'var(--h-eat)',raw:'#CD7F2F',prompt:_L('Who did you share a table with? What happened as you ate together?','¿Con quién compartiste la mesa? ¿Qué pasó mientras comían juntos?')},
+    listen:{label:'Listen',letter:'L',color:'var(--h-listen)',raw:'#2E8B8B',prompt:_L('As you listened to the Spirit in prayer and silence, what did you sense God saying?','Mientras escuchabas al Espíritu en oración y silencio, ¿qué sentiste que Dios te decía?')},
+    learn:{label:'Learn',letter:'L',color:'var(--h-learn)',raw:'#6A5ACD',prompt:_L('What did you learn from Jesus in the Gospels? How are you becoming like him?','¿Qué aprendiste de Jesús en los Evangelios? ¿Cómo te estás transformando en él?')},
+    sent:{label:'Sent',letter:'S',color:'var(--h-sent)',raw:'#3C9A5F',prompt:_L('How did you alert someone to the reign of God through Christ? Where were you sent?','¿Cómo le anunciaste a alguien el reino de Dios por medio de Cristo? ¿A dónde te envió Dios?')}
+  };
+  var HKEYS=['bless','eat','listen','learn','sent'];
+  var WK_TARGET={bless:3,eat:3,listen:1,learn:1,sent:1};
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  // today's date in the USER'S OWN timezone (YYYY-MM-DD). Never use toISOString —
+  // that's UTC and rolls to tomorrow in the evening for US timezones.
+  function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function api(path,opts){ opts=opts||{}; var h=opts.headers||{}; if(TOKEN) h['X-Bells-Token']=TOKEN; opts.headers=h; return fetch(API+path,opts).then(function(r){return r.json();}); }
+  function post(path,body){ return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); }
+  function initials(name){ return String(name||'?').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase()||'?'; }
+  function avatar(p,size){ var s=size||40; var st='width:'+s+'px;height:'+s+'px;font-size:'+(s*0.4)+'px';
+    if(p&&p.photo_id) return '<div class="av" style="'+st+'"><img src="'+API+'/media/'+esc(p.photo_id)+'" alt=""></div>';
+    return '<div class="av" style="'+st+'">'+esc(initials(p&&p.display_name))+'</div>'; }
+  function ago(ts){ var s=(Date.now()-ts)/1000; if(s<60)return 'just now'; if(s<3600)return Math.floor(s/60)+'m'; if(s<86400)return Math.floor(s/3600)+'h'; if(s<604800)return Math.floor(s/86400)+'d'; var d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate(); }
+  function habIcon(h){ if(!HAB[h]) return storyBadge(); return '<span class="hbadge" style="background:'+HAB[h].color+'">'+HAB[h].letter+'</span>'; }
+  function storyBadge(){ return '<span class="hbadge" title="Testimony" style="background:var(--b-navy);width:auto;border-radius:999px;padding:0 .5rem;font-size:.62rem;letter-spacing:.06em">✦ STORY</span>'; }
+
+  // ---- view switching ----
+  var views={}; root.querySelectorAll('.bview').forEach(function(v){ views[v.getAttribute('data-view')]=v; });
+  var nav=document.getElementById('bNav');
+  // Landing: show the "What is B.E.L.L.S.?" intro (learn view) only until it's been
+  // seen once on this device, then default to the feed. The flag is set whenever the
+  // learn view is actually shown (landing, the B.E.L.L.S. tab, the ⓘ, or signup).
+  function introSeen(){ try{ return localStorage.getItem('c138_bells_intro')==='1'; }catch(e){ return false; } }
+  function markIntroSeen(){ try{ localStorage.setItem('c138_bells_intro','1'); }catch(e){} }
+  function landingView(){ return introSeen() ? 'feed' : 'learn'; }
+  function show(name){
+    if(name==='learn') markIntroSeen();
+    Object.keys(views).forEach(function(k){ views[k].classList.toggle('on',k===name); });
+    nav.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-view')===name); });
+    try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+    // arriving at /bells/#create (e.g. from the DMC "Create account") opens the
+    // create-account segment straight away, then clears the hint
+    if(name==='auth' && /(^|[#?&])create(\b|=)/.test(location.hash+location.search)){ showAuth('up'); try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+    if(name==='feed'){ loadFeed(curScope,true); updateNotifDot(); }
+    if(name==='people') loadPeople();
+    if(name==='me') renderMe();
+    if(name==='log') ensureLogReady();
+    if(name==='notifs') renderNotifs();
+  }
+  nav.addEventListener('click',function(e){ var b=e.target.closest('button[data-view]'); if(!b)return; var v=b.getAttribute('data-view'); if(!ME&&v!=='learn'){ show('auth'); return;} if(v==='log'&&editingId) clearEditing(); show(v); });
+  root.addEventListener('click',function(e){ var g=e.target.closest('[data-goto]'); if(g){ show(g.getAttribute('data-goto')); } });
+  document.getElementById('bBell').addEventListener('click',function(){ if(!ME){ show('auth'); return; } show('notifs'); });
+  document.getElementById('bInfo').addEventListener('click',function(){ show('learn'); });
+  document.getElementById('bExit').addEventListener('click',function(){
+    // History-aware "back out": return to wherever you came from (e.g. the
+    // disciple menu, the Mission hub, app home); fall back to home on a cold load.
+    try{ if(window.history.length>1 && (!document.referrer||document.referrer.indexOf(location.origin)===0)){ history.back(); return; } }catch(e){}
+    window.location.href=inApp?'/app-home/':'/';
+  });
+  document.getElementById('bMyAv').addEventListener('click',function(){ show(ME?'me':'auth'); });
+  (function(){ var si=document.getElementById('peopleSearch'); if(si) si.addEventListener('input',function(){ filterPeople(si.value); }); })();
+
+  // ================= MEDIA =================
+  function downscale(file,max,cb){
+    if(!/^image\//.test(file.type)){ cb(file); return; }
+    var img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){ var w=img.width,h=img.height,sc=Math.min(1,max/Math.max(w,h));
+      var c=document.createElement('canvas'); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      c.toBlob(function(b){ cb(b||file); },'image/jpeg',0.82); };
+    img.onerror=function(){ URL.revokeObjectURL(url); cb(file); }; img.src=url;
+  }
+  function uploadMedia(blob,kind,name){ var fd=new FormData(); fd.append('kind',kind); fd.append('file',blob,name||'upload'); var h={}; if(TOKEN) h['X-Bells-Token']=TOKEN; return fetch(API+'/media',{method:'POST',headers:h,body:fd}).then(function(r){return r.json();}); }
+
+  // ================= AUTH (sign in / sign up) =================
+  var upPhotoId='';
+  // security-question presets (shared by signup + edit profile)
+  var SECQS=['What was the name of your first pet?','What street did you grow up on?','What was the make of your first car?','What is your mother’s maiden name?','In what city were you married?','What was the name of your first school?','Who was your childhood best friend?'];
+  var SECQS_ES={'What was the name of your first pet?':'¿Cómo se llamó tu primera mascota?','What street did you grow up on?':'¿En qué calle creciste?','What was the make of your first car?':'¿De qué marca fue tu primer auto?','What is your mother’s maiden name?':'¿Cuál es el apellido de soltera de tu madre?','In what city were you married?':'¿En qué ciudad te casaste?','What was the name of your first school?':'¿Cómo se llamó tu primera escuela?','Who was your childhood best friend?':'¿Quién fue tu mejor amigo de la infancia?'};
+  function secLabel(q){ return _L(q, SECQS_ES[q]||q); }
+  function secOptionsHtml(cur){ var inList=cur&&SECQS.indexOf(cur)>-1;
+    var o=SECQS.map(function(q){ return '<option value="'+esc(q)+'"'+(cur===q?' selected':'')+'>'+esc(secLabel(q))+'</option>'; }).join('');
+    return o+'<option value="__custom"'+((cur&&!inList)?' selected':'')+'>'+_L('Write my own…','Escribe la tuya…')+'</option>'; }
+  function wireSecPicker(selId,customId,cur){ var sel=document.getElementById(selId), cu=document.getElementById(customId);
+    if(!sel) return; sel.innerHTML=secOptionsHtml(cur);
+    if(cur && SECQS.indexOf(cur)<0){ cu.value=cur; cu.style.display='block'; }
+    sel.addEventListener('change',function(){ cu.style.display = sel.value==='__custom'?'block':'none'; }); }
+  function readSecQuestion(selId,customId){ var sel=document.getElementById(selId); if(!sel) return ''; return sel.value==='__custom' ? (document.getElementById(customId).value||'').trim() : sel.value; }
+  wireSecPicker('upSecQsel','upSecQcustom','');
+
+  function showAuth(m){
+    document.getElementById('authIn').style.display = m==='in'?'block':'none';
+    document.getElementById('authUp').style.display = m==='up'?'block':'none';
+    document.getElementById('authRecover').style.display = m==='recover'?'block':'none';
+    document.querySelectorAll('#authSeg button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-mode')===m); });
+    if(m!=='recover') resetRecover();
+  }
+  document.getElementById('authSeg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; showAuth(b.getAttribute('data-mode')); });
+  document.getElementById('forgotLink').addEventListener('click',function(){ showAuth('recover'); });
+  document.getElementById('recBackLink').addEventListener('click',function(){ showAuth('in'); });
+
+  // ---- self-serve recovery ----
+  var recTicket='';
+  function resetRecover(){ recTicket=''; document.getElementById('recStep1').style.display='block'; document.getElementById('recStep2').style.display='none';
+    ['recStatus1','recStatus2'].forEach(function(i){ var e=document.getElementById(i); if(e){ e.textContent=''; e.className='bstatus'; } });
+    ['recQuery','recAnswer','recNewPass','recNewPass2'].forEach(function(i){ var e=document.getElementById(i); if(e) e.value=''; }); }
+  document.getElementById('recFindBtn').addEventListener('click',function(){ var st=document.getElementById('recStatus1');
+    var q=document.getElementById('recQuery').value.trim(); if(!q){ st.className='bstatus err'; st.textContent='Enter your username, email, or name.'; return; }
+    var self=this; self.disabled=true; st.className='bstatus'; st.textContent='Looking…';
+    post('/recover/start',{query:q}).then(function(r){ self.disabled=false;
+      if(r&&r.code==='no_recovery'){ st.className='bstatus err'; st.textContent=r.error; return; }
+      if(!r||!r.ok){ st.className='bstatus err'; st.textContent=(r&&r.error)||'Could not find that account.'; return; }
+      recTicket=r.ticket; document.getElementById('recQuestion').textContent=r.question||'Your security question';
+      document.getElementById('recStep1').style.display='none'; document.getElementById('recStep2').style.display='block'; st.textContent='';
+    }).catch(function(){ self.disabled=false; st.className='bstatus err'; st.textContent='Network error — try again.'; }); });
+  document.getElementById('recDoneBtn').addEventListener('click',function(){ var st=document.getElementById('recStatus2');
+    var ans=document.getElementById('recAnswer').value.trim(), np=document.getElementById('recNewPass').value, np2=document.getElementById('recNewPass2').value;
+    if(!ans){ st.className='bstatus err'; st.textContent='Answer your security question.'; return; }
+    if(np.length<6){ st.className='bstatus err'; st.textContent='New password must be at least 6 characters.'; return; }
+    if(np!==np2){ st.className='bstatus err'; st.textContent='The new passwords do not match.'; return; }
+    var self=this; self.disabled=true; st.className='bstatus'; st.textContent='Resetting…';
+    post('/recover/complete',{ticket:recTicket,answer:ans,new_password:np}).then(function(r){ self.disabled=false;
+      if(!r||!r.ok){ st.className='bstatus err'; st.textContent=(r&&r.error)||'Could not reset.'; return; }
+      st.className='bstatus ok'; st.textContent=_L('You’re in! Your username is @','¡Listo! Tu usuario es @')+(r.handle||(r.profile&&r.profile.handle)||'');
+      setTimeout(function(){ onAuthed(r,landingView()); },1200);
+    }).catch(function(){ self.disabled=false; st.className='bstatus err'; st.textContent='Network error — try again.'; }); });
+  document.getElementById('upPhotoBtn').addEventListener('click',function(){ document.getElementById('upPhoto').click(); });
+  document.getElementById('upPhoto').addEventListener('change',function(e){ var f=e.target.files[0]; if(!f)return;
+    var btn=document.getElementById('upPhotoBtn'); btn.textContent='Uploading…';
+    downscale(f,640,function(b){ uploadMedia(b,'image','avatar.jpg').then(function(r){ if(r&&r.id){ upPhotoId=r.id; document.getElementById('upAv').innerHTML='<img src="'+API+'/media/'+r.id+'" alt="">'; if(r.held) toast(_L('Your photo will be reviewed before it appears.','Tu foto será revisada antes de aparecer.'),'ok'); } btn.textContent='Change photo'; }); }); });
+  function preloadPeople(){ api('/people').then(function(pr){ PEOPLE=(pr&&pr.people)||[]; }); }
+  function updateMsgDot(){ var d=document.getElementById('bMsgDot'); if(!d) return; api('/dm/unread').then(function(r){ d.style.display=(r&&r.ok&&r.unread>0)?'block':'none'; }).catch(function(){}); }
+  function updateNotifDot(){ var d=document.getElementById('bBellDot'); if(!d||!ME) return; api('/notifications').then(function(r){ var n=(r&&r.unread)||0; if(n>0){ d.textContent=n>9?'9+':String(n); d.style.display='block'; } else d.style.display='none'; }).catch(function(){}); }
+  function onAuthed(r,nextView){ setToken(r.token); ME=r.profile; UID=ME.id; if(afterAuthRedirect()) return; paintMyAvatar(); preloadPeople(); updateMsgDot(); updateNotifDot(); show(nextView); }
+  // Keep the unread-message (and bell) dots live while the app is open — the dots
+  // were only ever set once at sign-in, so a message that arrived afterward never
+  // lit the icon. Poll, and re-check whenever the tab regains focus (e.g. coming
+  // back from Messages, where reading a thread clears the unread count).
+  function dotTick(){ if(ME && document.visibilityState!=='hidden'){ updateMsgDot(); updateNotifDot(); } }
+  setInterval(dotTick, 30000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') dotTick(); });
+  window.addEventListener('focus', dotTick);
+  window.addEventListener('pageshow', dotTick);
+  // ================= NOTIFICATIONS =================
+  // Pastor review queue — flagged posts/comments + images held for review.
+  function renderReviewQueue(){ var box=document.getElementById('reviewQueue'); if(!box) return;
+    if(!ME||!ME.is_pastor){ box.style.display='none'; box.innerHTML=''; return; }
+    api('/admin/reports').then(function(r){ var reps=(r&&r.reports)||[];
+      if(!reps.length){ box.style.display='none'; box.innerHTML=''; return; }
+      box.style.display='block';
+      box.innerHTML='<h3 class="bh" style="font-size:1rem;margin:.2rem 0 .6rem">⚠️ '+_L('To review','Para revisar')+' <span class="bmuted">('+reps.length+')</span></h3>'
+        + reps.map(reviewCardHtml).join('');
+      box.querySelectorAll('[data-rv]').forEach(wireReview);
+    }).catch(function(){ box.style.display='none'; });
+  }
+  function reviewCardHtml(rep){ var when=ago(rep.created_at);
+    var cardStyle='border:1px solid var(--b-line,#e3e7ee);border-radius:12px;padding:.6rem;margin:0 0 .6rem';
+    var head='<div class="bmuted" style="font-size:.72rem">'+esc(rep.note||_L('Flagged','Marcado'))+' · '+when+'</div>';
+    if(rep.kind==='media'){
+      return '<div class="rvcard" data-rv="media" data-mid="'+esc(rep.target_id)+'" style="'+cardStyle+'">'+head
+        +'<div class="rvimg" style="margin:.45rem 0;min-height:120px;background:#f2f4f8;border-radius:8px;display:grid;place-items:center"><span class="bmuted">'+_L('Loading image…','Cargando imagen…')+'</span></div>'
+        +'<div style="display:flex;gap:.4rem"><button class="bbtn bbtn--navy bbtn--sm" data-approve>'+_L('Approve','Aprobar')+'</button><button class="bbtn bbtn--ghost bbtn--sm" data-remove>'+_L('Remove','Quitar')+'</button></div></div>';
+    }
+    return '<div class="rvcard" data-rv="text" data-rid="'+esc(rep.id)+'" data-eid="'+esc(rep.entry_id||'')+'" style="'+cardStyle+'">'+head
+      +(rep.snippet?'<div style="margin:.35rem 0;font-size:.9rem">“'+esc(rep.snippet)+'”</div>':'')
+      +'<div style="display:flex;gap:.4rem">'+(rep.entry_id?'<button class="bbtn bbtn--ghost bbtn--sm" data-open>'+_L('Open','Abrir')+'</button>':'')+'<button class="bbtn bbtn--ghost bbtn--sm" data-dismiss>'+_L('Dismiss','Descartar')+'</button></div></div>';
+  }
+  function reviewCleanup(){ var box=document.getElementById('reviewQueue'); if(box&&!box.querySelector('.rvcard')){ box.style.display='none'; box.innerHTML=''; } updateNotifDot(); }
+  function wireReview(el){ var kind=el.getAttribute('data-rv');
+    if(kind==='media'){ var mid=el.getAttribute('data-mid');
+      fetch(API+'/admin/media/'+encodeURIComponent(mid),{headers:TOKEN?{'X-Bells-Token':TOKEN}:{}}).then(function(r){ return r.ok?r.blob():null; }).then(function(bl){ var iw=el.querySelector('.rvimg'); if(!iw)return; if(bl){ var u=URL.createObjectURL(bl); iw.innerHTML='<img src="'+u+'" alt="'+_L('Flagged image under review','Imagen marcada en revisión')+'" style="max-width:100%;max-height:260px;border-radius:8px">'; } else { iw.innerHTML='<span class="bmuted">'+_L('Image unavailable','Imagen no disponible')+'</span>'; } }).catch(function(){});
+      el.querySelector('[data-approve]').addEventListener('click',function(){ this.disabled=true; post('/admin/media/approve',{id:mid,ok:true}).then(function(){ toast(_L('Approved — it’s visible now.','Aprobada — ya es visible.'),'ok'); el.remove(); reviewCleanup(); }); });
+      el.querySelector('[data-remove]').addEventListener('click',function(){ if(!confirm(_L('Remove this image for good?','¿Quitar esta imagen definitivamente?')))return; this.disabled=true; post('/admin/media/approve',{id:mid,ok:false}).then(function(){ toast(_L('Image removed.','Imagen quitada.'),'ok'); el.remove(); reviewCleanup(); }); });
+    } else {
+      var rid=el.getAttribute('data-rid'), eid=el.getAttribute('data-eid');
+      var ob=el.querySelector('[data-open]'); if(ob) ob.addEventListener('click',function(){ if(eid) openEntryComments(eid); });
+      el.querySelector('[data-dismiss]').addEventListener('click',function(){ post('/admin/report/resolve',{id:rid}).then(function(){ el.remove(); reviewCleanup(); }); });
+    }
+  }
+  function renderNotifs(){ var box=document.getElementById('notifList'); if(!box) return;
+    renderReviewQueue();
+    box.innerHTML='<p class="bhint" style="text-align:center;padding:1rem">Loading…</p>';
+    api('/notifications').then(function(r){ var items=(r&&r.items)||[];
+      if(!items.length){ box.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><p>No notifications yet. When someone comments on your entry or follows you, it’ll show up here.</p></div>'; }
+      else { box.innerHTML=items.map(function(n){ var a=n.author||{}; var when=ago(n.created_at); var body;
+          if(n.kind==='follow'){
+            body='<div style="flex:1 1 auto;min-width:0"><b>'+esc(a.display_name)+'</b> started following you.<small class="bmuted" style="display:block">@'+esc(a.handle)+' &middot; '+when+'</small></div>'
+              +(n.i_follow_actor?'<span class="bbtn bbtn--ghost bbtn--sm" style="pointer-events:none;align-self:center">Following</span>':'<button class="bbtn bbtn--navy bbtn--sm" data-followback="'+esc(a.id)+'" style="align-self:center">Follow back</button>');
+          } else if(n.kind==='report'){
+            // Pastor-only; the person who reported is kept anonymous.
+            body='<div style="flex:1 1 auto;min-width:0" data-openentry="'+esc(n.entry_id)+'">⚠️ <b>'+_L('A post was flagged for review','Se marcó una publicación para revisión')+'</b>'+(n.entry_snippet?' <span class="bmuted">&mdash; &ldquo;'+esc(n.entry_snippet)+'&rdquo;</span>':'')+'.<small class="bmuted" style="display:block">'+_L('Tap to review','Toca para revisar')+' &middot; '+when+'</small></div>';
+          } else {
+            body='<div style="flex:1 1 auto;min-width:0" data-openentry="'+esc(n.entry_id)+'"><b>'+esc(a.display_name)+'</b> commented on your entry'+(n.entry_snippet?' <span class="bmuted">&mdash; &ldquo;'+esc(n.entry_snippet)+'&rdquo;</span>':'')+'.<small class="bmuted" style="display:block">@'+esc(a.handle)+' &middot; '+when+'</small></div>';
+          }
+          var lead=(n.kind==='report')?'<div class="ntf__ava" style="display:flex;align-items:center;justify-content:center;font-size:1.1rem">⚠️</div>':avatar(a,34);
+          return '<div class="ntf'+(n.read?'':' ntf--unread')+'">'+lead+body+'</div>';
+        }).join('');
+        box.querySelectorAll('[data-followback]').forEach(function(b){ b.addEventListener('click',function(){ var tid=b.getAttribute('data-followback'); b.disabled=true; b.textContent='…'; post('/follow',{uid:UID,target:tid,on:true}).then(function(rr){ if(rr&&rr.ok){ var s=document.createElement('span'); s.className='bbtn bbtn--ghost bbtn--sm'; s.style.cssText='pointer-events:none;align-self:center'; s.textContent='Following'; b.parentNode.replaceChild(s,b); } else { b.disabled=false; b.textContent='Follow back'; } }); }); });
+        box.querySelectorAll('[data-openentry]').forEach(function(b){ b.addEventListener('click',function(){ var eid=b.getAttribute('data-openentry'); if(eid) openEntryComments(eid); }); });
+      }
+      // opening the panel marks everything read
+      post('/notifications/read',{}).then(function(){ updateNotifDot(); });
+    }).catch(function(){ box.innerHTML='<p class="bstatus err" style="text-align:center">Could not load notifications.</p>'; });
+  }
+  // open one of my own entries in the feed with its comments showing
+  function openEntryComments(eid){ curScope='mine'; setSeg(); show('feed');
+    var tries=0; var iv=setInterval(function(){ var card=document.querySelector('.card[data-id="'+eid+'"]'); if(card){ clearInterval(iv); var cbtn=card.querySelector('[data-cmt]'); if(cbtn) toggleComments(card,eid,cbtn); try{ card.scrollIntoView({block:'center'}); }catch(e){} } else if(++tries>25){ clearInterval(iv); } },140); }
+  document.getElementById('upBtn').addEventListener('click',function(){
+    var name=document.getElementById('upName').value.trim(), handle=document.getElementById('upHandle').value.trim();
+    var pass=document.getElementById('upPass').value, bio=document.getElementById('upBio').value.trim();
+    var st=document.getElementById('upStatus');
+    var secQ=readSecQuestion('upSecQsel','upSecQcustom'), secA=document.getElementById('upSecAns').value.trim(), recEmail=document.getElementById('upRecEmail').value.trim();
+    var phone=document.getElementById('upPhone').value.trim(), address=document.getElementById('upAddress').value.trim();
+    if(!name||!handle){ st.className='bstatus err'; st.textContent='Please add your name and a handle.'; return; }
+    if(pass.length<6){ st.className='bstatus err'; st.textContent='Choose a password of at least 6 characters.'; return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recEmail)){ st.className='bstatus err'; st.textContent='Please add your email address.'; return; }
+    if(!secQ){ st.className='bstatus err'; st.textContent='Pick or write a security question.'; return; }
+    if(secA.length<2){ st.className='bstatus err'; st.textContent='Add an answer to your security question — you’ll use it to reset your account.'; return; }
+    this.disabled=true; st.className='bstatus'; st.textContent='Creating your account…'; var self=this;
+    post('/signup',{handle:handle,display_name:name,password:pass,bio:bio,photo_id:upPhotoId,sec_question:secQ,sec_answer:secA,recovery_email:recEmail,phone:phone,address:address}).then(function(r){
+      self.disabled=false; if(!r.ok){ st.className='bstatus err'; st.textContent=r.error||'Something went wrong.'; return; }
+      onAuthed(r,'learn');
+    }).catch(function(){ self.disabled=false; st.className='bstatus err'; st.textContent='Network error — try again.'; });
+  });
+  document.getElementById('inBtn').addEventListener('click',function(){
+    var handle=document.getElementById('inHandle').value.trim(), pass=document.getElementById('inPass').value;
+    var st=document.getElementById('inStatus');
+    if(!handle||!pass){ st.className='bstatus err'; st.textContent='Enter your handle and password.'; return; }
+    this.disabled=true; st.className='bstatus'; st.textContent='Signing in…'; var self=this;
+    post('/signin',{handle:handle,password:pass}).then(function(r){
+      self.disabled=false; if(!r.ok){ st.className='bstatus err'; st.textContent=r.error||'Could not sign in.'; return; }
+      onAuthed(r,landingView());
+    }).catch(function(){ self.disabled=false; st.className='bstatus err'; st.textContent='Network error — try again.'; });
+  });
+  document.getElementById('inPass').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('inBtn').click(); });
+  function paintMyAvatar(){ document.getElementById('bMyAv').innerHTML = ME&&ME.photo_id ? '<img src="'+API+'/media/'+ME.photo_id+'" alt="">' : esc(initials(ME&&ME.display_name)); }
+
+  // ================= LOG =================
+  var logHabit='bless', logMedia=[], visMode='all', logReady=false, logMode='habit', editingId='';
+  function clearEditing(){ editingId='';
+    document.getElementById('logEditing').style.display='none';
+    document.getElementById('visWrap').style.display='block';
+    document.getElementById('visKept').style.display='none';
+    document.getElementById('logBody').value=''; document.getElementById('logTitle').value='';
+    var pk=document.getElementById('logPublicOk'); if(pk) pk.checked=false;
+    logMedia=[]; renderMediaPrev();
+    var d=document.getElementById('logDate'); if(d) d.value=todayStr();
+    setMode('habit'); setHabit('bless');
+    var seg=document.getElementById('visSeg').querySelector('[data-vis="all"]'); if(seg) seg.click();
+  }
+  function startEditEntry(en){ if(!en) return;
+    show('log');
+    editingId=en.id;
+    var story=en.habit==='story';
+    setMode(story?'story':'habit');
+    if(story){ document.getElementById('logTitle').value=en.title||''; var pk=document.getElementById('logPublicOk'); if(pk) pk.checked=!!en.public_ok; }
+    else { setHabit(en.habit); }
+    document.getElementById('logBody').value=en.body||'';
+    document.getElementById('logDate').value=en.happened_on||todayStr();
+    logMedia=(en.media||[]).map(function(m){ return {id:m.id,kind:m.kind,content_type:m.content_type,preview:API+m.url,pending:false}; }); renderMediaPrev();
+    document.getElementById('logEditing').style.display='block';
+    document.getElementById('visWrap').style.display='block';
+    document.getElementById('visKept').style.display='none';
+    applyVisToForm(en);
+    document.getElementById('logHeading').textContent=story?'Edit your story':'Edit your entry';
+    document.getElementById('logSave').textContent='Save changes';
+    var ls=document.getElementById('logStatus'); if(ls){ ls.textContent=''; ls.className='bstatus'; }
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+  document.getElementById('logEditCancel').addEventListener('click',function(){ clearEditing(); show('feed'); });
+  function setMode(m){ logMode=m;
+    document.querySelectorAll('#modeSeg button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-mode')===m); });
+    var story=m==='story';
+    document.getElementById('habitBlock').style.display=story?'none':'block';
+    document.getElementById('storyBlock').style.display=story?'block':'none';
+    document.getElementById('publicOkRow').style.display=story?'flex':'none';
+    document.getElementById('logHeading').textContent=story?'Share a story':'Log a habit';
+    document.getElementById('logSubhead').textContent=story?'Tell what Jesus has done — it builds faith and points people to him.':'What did God do through you? Capture it while it’s fresh.';
+    document.getElementById('logBody').placeholder=story?'Tell your story…':'Write freely…';
+    document.getElementById('logSave').textContent=story?'Share my story':'Post to my journal';
+  }
+  document.getElementById('modeSeg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) setMode(b.getAttribute('data-mode')); });
+  function ensureLogReady(){ if(logReady) return; logReady=true;
+    document.getElementById('logDate').value=todayStr();
+    renderHabitPicks(); setHabit('bless');
+  }
+  function renderHabitPicks(){ var g=document.getElementById('logHabits'); g.innerHTML=HKEYS.map(function(h){
+    return '<button class="habitpick" data-h="'+h+'"><span class="hbadge" style="background:'+HAB[h].color+'">'+HAB[h].letter+'</span><b>'+HAB[h].label+'</b></button>'; }).join('');
+    g.querySelectorAll('.habitpick').forEach(function(b){ b.addEventListener('click',function(){ setHabit(b.getAttribute('data-h')); }); });
+  }
+  function setHabit(h){ logHabit=h; document.querySelectorAll('#logHabits .habitpick').forEach(function(b){ var on=b.getAttribute('data-h')===h; b.classList.toggle('sel',on); b.style.background=on?HAB[h].color:'#fff'; b.style.borderColor=on?HAB[h].color:''; });
+    document.getElementById('logPrompt').textContent=HAB[h].prompt; }
+  document.getElementById('logMediaBtn').addEventListener('click',function(){ document.getElementById('logMedia').click(); });
+  document.getElementById('logMedia').addEventListener('change',function(e){ var files=Array.prototype.slice.call(e.target.files); e.target.value='';
+    files.forEach(function(f){ if(logMedia.length>=8) return; var isVid=/^video\//.test(f.type);
+      if(isVid && f.size>92*1024*1024){ var s=document.getElementById('logStatus'); s.className='bstatus err'; s.textContent='That video is large (keep under ~90MB). Trim it, or paste a link in your reflection.'; return; }
+      var ph={pending:true,kind:isVid?'video':'image'}; logMedia.push(ph); renderMediaPrev();
+      downscale(f,1600,function(b){ uploadMedia(b,ph.kind,f.name).then(function(r){ if(r&&r.id){ ph.id=r.id; ph.content_type=r.content_type; ph.pending=false; ph.held=!!(r&&r.held); ph.preview=URL.createObjectURL(b); if(r&&r.held) toast(_L('This photo will be checked by a leader before others can see it.','Un líder revisará esta foto antes de que otros puedan verla.'),'ok'); } else { logMedia=logMedia.filter(function(x){return x!==ph;}); } renderMediaPrev(); }); });
+    }); });
+  function renderMediaPrev(){ var p=document.getElementById('logMediaPrev'); p.innerHTML=logMedia.map(function(m,i){
+    var inner=m.pending?'<div style="color:#fff;font-size:10px;display:grid;place-items:center;height:100%">…</div>':(m.kind==='video'?'<video src="'+(m.preview||(API+'/media/'+m.id))+'"></video>':'<img src="'+(m.preview||(API+'/media/'+m.id))+'" alt="">');
+    return '<div class="mi">'+inner+'<button data-i="'+i+'">×</button></div>'; }).join('');
+    p.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){ logMedia.splice(+b.getAttribute('data-i'),1); renderMediaPrev(); }); });
+  }
+  document.getElementById('visSeg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; visMode=b.getAttribute('data-vis');
+    this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+    var vp=document.getElementById('visPeople'); if(visMode==='choose'){ vp.style.display='block'; renderVisPeople(); } else vp.style.display='none'; });
+  function renderVisPeople(){ var vp=document.getElementById('visPeople');
+    var others=PEOPLE.filter(function(p){return p.id!==UID && !p.is_pastor;});
+    if(!others.length){ vp.innerHTML='<p class="bhint" style="margin:.4rem 0">No one else to choose yet — invite others to the app!</p>'; return; }
+    vp.innerHTML=others.map(function(p){ return '<label class="vischk"><input type="checkbox" value="'+p.id+'"> '+esc(p.display_name)+' <span class="bmuted">@'+esc(p.handle)+'</span></label>'; }).join(''); }
+  // Pre-fill the "Who can see this?" selector when editing an existing entry.
+  // 'select' + hand-picked people => Choose; 'select' + nobody => Just me.
+  function applyVisToForm(en){
+    var shared=(en&&en.share_with)||[];
+    var mode='all';
+    if(en){ if(en.visibility==='dmc') mode='dmc';
+      else if(en.visibility==='pastor') mode='pastor';
+      else if(en.visibility==='private') mode='private';
+      else if(en.visibility==='select') mode=shared.length?'choose':'private'; }
+    visMode=mode;
+    document.querySelectorAll('#visSeg button').forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-vis')===mode); });
+    var vp=document.getElementById('visPeople');
+    if(mode==='choose'){ vp.style.display='block'; renderVisPeople();
+      vp.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked=shared.indexOf(c.value)>=0; });
+    } else { vp.style.display='none'; }
+  }
+  document.getElementById('logSave').addEventListener('click',function(){
+    var body=document.getElementById('logBody').value.trim();
+    var st=document.getElementById('logStatus');
+    if(logMedia.some(function(m){return m.pending;})){ st.className='bstatus'; st.textContent='Finishing media upload…'; return; }
+    var isStory=logMode==='story';
+    var title=isStory?document.getElementById('logTitle').value.trim():'';
+    if(!body && !logMedia.length){ st.className='bstatus err'; st.textContent=isStory?'Tell your story (or add a photo).':'Add a reflection or a photo.'; return; }
+    if(isStory && !title){ st.className='bstatus err'; st.textContent='Give your story a short title.'; return; }
+    var visibility='all', shareWith=[];
+    if(visMode==='private'){ visibility='private'; shareWith=[]; }
+    else if(visMode==='dmc'){ visibility='dmc'; shareWith=[]; }
+    else if(visMode==='pastor'){ visibility='pastor'; shareWith=[]; }
+    else if(visMode==='choose'){ visibility='select'; shareWith=Array.prototype.slice.call(document.querySelectorAll('#visPeople input:checked')).map(function(c){return c.value;}); }
+    var publicOk=isStory && document.getElementById('logPublicOk').checked;
+    var wasEdit=!!editingId;
+    var self=this; self.disabled=true; st.className='bstatus'; st.textContent=wasEdit?'Saving…':'Posting…';
+    post('/entry',{uid:UID,id:editingId,habit:isStory?'story':logHabit,title:title,public_ok:publicOk,body:body,happened_on:document.getElementById('logDate').value,visibility:visibility,shareWith:shareWith,media:logMedia.filter(function(m){return m.id;}).map(function(m){return {id:m.id,kind:m.kind,content_type:m.content_type};})}).then(function(r){
+      self.disabled=false;
+      if(!r.ok){ st.className='bstatus err'; st.textContent=r.error||(wasEdit?'Could not save.':'Could not post.'); toast(r.error||(wasEdit?'Couldn’t save — check your connection.':'Couldn’t post — check your connection.'),'err'); return; }
+      clearEditing();
+      var okmsg=wasEdit?'Saved!':(isStory?'Shared! Thank you for telling what Jesus has done.':'Posted! Keep living sent.');
+      st.className='bstatus ok'; st.textContent=okmsg; toast(okmsg,'ok');
+      curScope='mine'; setSeg(); show('feed');
+    }).catch(function(){ self.disabled=false; st.className='bstatus err'; st.textContent='Network error.'; toast('You’re offline — we couldn’t post that. Try again when you’re back online.','err'); });
+  });
+
+  // ================= FEED =================
+  var curScope='all', feedNext=0, feedBusy=false;
+  document.getElementById('feedSeg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return; curScope=b.getAttribute('data-scope'); setSeg(); loadFeed(curScope,true); });
+  function setSeg(){ document.querySelectorAll('#feedSeg button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-scope')===curScope); }); }
+  function loadFeed(scope,reset){ if(feedBusy) return; feedBusy=true;
+    var list=document.getElementById('feedList'); if(reset){ list.innerHTML='<p class="bmuted" style="text-align:center;padding:1.5rem">Loading…</p>'; feedNext=0; }
+    var q='/feed?uid='+encodeURIComponent(UID)+'&scope='+scope+(feedNext?('&before='+feedNext):'');
+    api(q).then(function(r){ feedBusy=false; if(reset) list.innerHTML='';
+      var items=(r&&r.entries)||[];
+      if(reset && !items.length){ list.innerHTML=emptyFeed(scope); }
+      items.forEach(function(en){ list.insertAdjacentHTML('beforeend',cardHtml(en)); wireCard(en); });
+      feedNext=r&&r.next||0;
+      document.getElementById('feedMore').innerHTML = feedNext ? '<button class="bbtn bbtn--ghost bbtn--sm" id="moreBtn">Load more</button>' : '';
+      var mb=document.getElementById('moreBtn'); if(mb) mb.addEventListener('click',function(){ loadFeed(curScope,false); });
+    }).catch(function(){ feedBusy=false; if(reset) list.innerHTML='<p class="bstatus err" style="text-align:center">Could not load the feed.</p>'; });
+  }
+  function emptyFeed(scope){ var msg=scope==='mine'?'You haven\'t logged anything yet. Tap <b>Log</b> to capture your first moment.':scope==='following'?'Follow others in <b>Family</b> to see their journeys here.':'No entries yet. Be the first to live sent and log it!';
+    return '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4V5z"/></svg><p>'+msg+'</p></div>'; }
+  function cardHtml(en){ var a=en.author||{}; var mine=a.id===UID||(ME&&ME.is_pastor); var author=a.id===UID;
+    var media=(en.media||[]).map(function(m){ return m.kind==='video'?'<video src="'+API+m.url+'" controls playsinline></video>':'<img src="'+API+m.url+'" loading="lazy" alt="">'; }).join('');
+    var r=en.reactions||{}; var mr=en.my_reactions||[];
+    function rb(k,em,lbl){ return '<button class="react'+(mr.indexOf(k)>-1?' on':'')+'" data-react="'+k+'"><span class="em">'+em+'</span>'+(r[k]||0)+'<span class="bmuted" style="font-size:.72rem"> '+lbl+'</span></button>'; }
+    return '<div class="card" data-id="'+en.id+'">'
+      +'<div class="card__head">'+avatar(a,40)
+      +'<div class="card__who"><b>'+esc(a.display_name)+'</b>'+(a.is_pastor?'<span class="pastor">Pastor</span>':'')
+      +'<small>@'+esc(a.handle)+' · '+ago(en.created_at)+' · '+(en.visibility==='all'?'Community':(en.visibility==='dmc'?'My DMC':(en.visibility==='pastor'?'Pastor Brian':(en.visibility==='private'?'Just me':'Shared'))))+'</small></div>'
+      +(en.habit==='story'?storyBadge():habIcon(en.habit))+'</div>'
+      +(en.habit==='story'&&en.title?'<div style="font-family:var(--font-heading);font-size:1.08rem;font-weight:700;color:var(--b-ink);margin:.1rem 0 .35rem">'+esc(en.title)+'</div>':'')
+      +(en.habit==='story'&&en.public_ok&&ME&&ME.is_pastor?'<div style="font-size:.72rem;color:#9a7b1f;font-weight:700;margin:0 0 .4rem">✦ Shared for the church to use publicly</div>':'')
+      +(en.body?'<div class="card__body">'+esc(en.body)+'</div>':'')
+      +(media?'<div class="card__media n'+Math.min((en.media||[]).length,4)+'">'+media+'</div>':'')
+      +'<div class="card__acts">'+rb('encourage','🙌','')+rb('praying','🙏','')+rb('amen','❤️','')
+      +'<button class="react" data-cmt><span class="em">💬</span>'+(en.comment_count||0)+'</button>'
+      +(author?'<button class="card__del" data-edit style="color:var(--b-navy)">Edit</button>':'')
+      +(mine?'<button class="card__del" data-del>Delete</button>':'')
+      +((ME&&!author)?'<button class="card__del" data-report style="color:var(--b-muted)">Report</button>':'')+'</div>'
+      +'<div class="comments" data-comments style="display:none"></div>'
+      +'</div>'; }
+  function wireCard(en){ var eid=(en&&en.id)||en; var card=document.querySelector('.card[data-id="'+eid+'"]'); if(!card) return;
+    card.querySelectorAll('[data-react]').forEach(function(b){ b.addEventListener('click',function(){
+      if(!ME){ show('auth'); return; } var k=b.getAttribute('data-react'); var on=!b.classList.contains('on');
+      post('/react',{uid:UID,entry_id:eid,kind:k,on:on}).then(function(r){ if(!r.ok)return; updateReacts(card,r.counts,r.mine); }); }); });
+    card.querySelector('[data-cmt]').addEventListener('click',function(){ toggleComments(card,eid,this); });
+    var ed=card.querySelector('[data-edit]'); if(ed) ed.addEventListener('click',function(){ startEditEntry(en); });
+    var del=card.querySelector('[data-del]'); if(del) del.addEventListener('click',function(){ if(!confirm(_L('Delete this entry?','¿Eliminar esta entrada?')))return; post('/entry/delete',{uid:UID,id:eid}).then(function(){ card.remove(); }); });
+    var rep=card.querySelector('[data-report]'); if(rep) rep.addEventListener('click',function(){ reportContent('entry',eid); });
+  }
+  // Flag a post or comment for a pastor to review (never hard-removes it).
+  function reportContent(kind,idv){ if(!ME){ show('auth'); return; }
+    if(!confirm(_L('Report this to a pastor for review?','¿Reportar esto a un pastor para que lo revise?'))) return;
+    var note=prompt(_L('Anything you’d like to add? (optional)','¿Algo que quieras añadir? (opcional)'))||'';
+    post('/report',{kind:kind,id:idv,note:note}).then(function(r){
+      if(r&&r.ok) toast(_L('Thank you — a pastor will review this.','Gracias — un pastor lo revisará.'),'ok');
+      else toast((r&&r.error)||_L('Could not send that report.','No se pudo enviar el reporte.'),'err');
+    }).catch(function(){ toast(_L('Couldn’t send that report — check your connection.','No se pudo enviar el reporte — revisa tu conexión.'),'err'); }); }
+  function updateReacts(card,counts,mine){ ['encourage','praying','amen'].forEach(function(k){ var b=card.querySelector('[data-react="'+k+'"]'); if(!b)return; var on=mine.indexOf(k)>-1; b.classList.toggle('on',on); b.childNodes[1].nodeValue=(counts[k]||0); }); }
+  function cmtHtml(c){ var a=c.author||{}; var own=a.id===UID; var canDel=own||(ME&&ME.is_pastor);
+    var acts=''; if(own) acts+='<button class="cmt__act" data-cedit>Edit</button>'; if(canDel) acts+='<button class="cmt__act" data-cdel>Delete</button>'; if(ME&&!own) acts+='<button class="cmt__act" data-crep>Report</button>';
+    return '<div class="cmt" data-cid="'+esc(c.id)+'">'+avatar(a,28)+'<div class="cbody"><b>'+esc(a.display_name)+'</b><span class="cmt__text">'+esc(c.body)+'</span>'+(acts?'<div class="cmt__acts">'+acts+'</div>':'')+'</div></div>'; }
+  function startCommentEdit(el,cid){ var txt=el.querySelector('.cmt__text'); if(!txt) return; var acts=el.querySelector('.cmt__acts'); var cbody=el.querySelector('.cbody');
+    if(acts) acts.style.display='none'; txt.style.display='none';
+    var ed=document.createElement('div'); ed.className='cmt__editing';
+    ed.innerHTML='<input class="bin" type="text" maxlength="1000" style="margin:.2rem 0;width:100%"><div style="display:flex;gap:.3rem"><button class="bbtn bbtn--navy bbtn--sm" data-csave>Save</button><button class="bbtn bbtn--ghost bbtn--sm" data-ccancel>Cancel</button></div>';
+    cbody.appendChild(ed); var inp=ed.querySelector('input'); inp.value=txt.textContent; inp.focus();
+    function finish(){ ed.remove(); txt.style.display=''; if(acts) acts.style.display=''; }
+    ed.querySelector('[data-csave]').addEventListener('click',function(){ var v=inp.value.trim(); if(!v){ inp.focus(); return; } post('/comment/edit',{id:cid,body:v}).then(function(r){ if(!r||!r.ok){ toast((r&&r.error)||'Could not save.','err'); return; } toast('Comment saved.','ok'); txt.textContent=r.comment?r.comment.body:v; finish(); }); });
+    ed.querySelector('[data-ccancel]').addEventListener('click',finish);
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ ed.querySelector('[data-csave]').click(); } else if(e.key==='Escape'){ finish(); } });
+  }
+  function wireComment(el,btn){ var cid=el.getAttribute('data-cid');
+    var ed=el.querySelector('[data-cedit]'); if(ed) ed.addEventListener('click',function(){ startCommentEdit(el,cid); });
+    var dl=el.querySelector('[data-cdel]'); if(dl) dl.addEventListener('click',function(){ if(!confirm(_L('Delete this comment?','¿Eliminar este comentario?')))return; post('/comment/delete',{id:cid}).then(function(r){ if(!r||!r.ok){ toast((r&&r.error)||'Could not delete.','err'); return; } toast('Comment deleted.','ok'); el.remove(); var cb=btn.childNodes[1]; cb.nodeValue=Math.max(0,parseInt(cb.nodeValue||'0',10)-1); }); });
+    var rp=el.querySelector('[data-crep]'); if(rp) rp.addEventListener('click',function(){ reportContent('comment',cid); });
+  }
+  function toggleComments(card,eid,btn){ var box=card.querySelector('[data-comments]'); if(box.style.display==='block'){ box.style.display='none'; return; } box.style.display='block'; box.innerHTML='<p class="bhint">Loading…</p>';
+    api('/comments?entry_id='+encodeURIComponent(eid)).then(function(r){ var cs=(r&&r.comments)||[];
+      box.innerHTML=cs.map(cmtHtml).join('')
+        +'<div class="cmtform"><input type="text" maxlength="1000" placeholder="Encourage, pray, respond…"><button class="bbtn bbtn--navy bbtn--sm">Send</button></div>';
+      box.querySelectorAll('.cmt[data-cid]').forEach(function(el){ wireComment(el,btn); });
+      var inp=box.querySelector('.cmtform input'), snd=box.querySelector('.cmtform button');
+      function sendC(){ var v=inp.value.trim(); if(!v)return; if(!ME){show('auth');return;} inp.value=''; post('/comment',{uid:UID,entry_id:eid,body:v}).then(function(rr){ if(!rr.ok)return; var holder=document.createElement('div'); holder.innerHTML=cmtHtml(rr.comment); var node=holder.firstChild; box.querySelector('.cmtform').insertAdjacentElement('beforebegin',node); wireComment(node,btn); var cb=btn.childNodes[1]; cb.nodeValue=(parseInt(cb.nodeValue||'0',10)+1); }); }
+      snd.addEventListener('click',sendC); inp.addEventListener('keydown',function(e){ if(e.key==='Enter') sendC(); });
+    }); }
+
+  // ================= PEOPLE =================
+  function loadPeople(){ var list=document.getElementById('peopleList'); list.innerHTML='<p class="bmuted" style="text-align:center;padding:1rem">Loading…</p>';
+    api('/people?uid='+encodeURIComponent(UID)).then(function(r){ PEOPLE=(r&&r.people)||[];
+      PEOPLE_OTHERS=PEOPLE.filter(function(p){return p.id!==UID;});
+      var find=document.getElementById('peopleFind'), si=document.getElementById('peopleSearch');
+      if(si) si.value='';
+      if(find) find.style.display = PEOPLE_OTHERS.length>=1 ? 'block' : 'none';
+      if(!PEOPLE_OTHERS.length){ list.innerHTML='<div class="empty"><p>You\'re the first one here! Invite your DMC and others to join the mission.</p></div>'; return; }
+      renderPeople(PEOPLE_OTHERS);
+    }); }
+  function filterPeople(q){ q=String(q||'').trim().toLowerCase();
+    if(!q){ renderPeople(PEOPLE_OTHERS); return; }
+    renderPeople(PEOPLE_OTHERS.filter(function(p){
+      return (p.display_name||'').toLowerCase().indexOf(q)!==-1 || ('@'+(p.handle||'')).toLowerCase().indexOf(q)!==-1;
+    }), q); }
+  function renderPeople(people,q){ var list=document.getElementById('peopleList');
+    if(!people.length){ list.innerHTML='<div class="pnone">No one matches “'+esc(q||'')+'.” Try a different name or @handle.</div>'; return; }
+    list.innerHTML=people.map(function(p){ var ec=p.entry_count||0; return '<div class="prow" data-id="'+p.id+'">'+avatar(p,44)
+      +'<div class="pmain">'
+        +'<div class="pname"><b>'+esc(p.display_name)+'</b>'+(p.is_lead?'<span class="pastor" style="font-size:.6rem;color:var(--b-gold);border:1px solid var(--b-gold);border-radius:6px;padding:0 .28rem">Lead pastor</span>':(p.is_pastor?'<span class="pastor" style="font-size:.6rem;color:var(--b-gold);border:1px solid var(--b-gold);border-radius:6px;padding:0 .28rem">Pastor</span>':''))+'</div>'
+        +'<small>@'+esc(p.handle)+' · '+ec+' '+(ec===1?'entry':'entries')+'</small>'
+        +'<div class="pacts">'
+          +((p.followed||p.is_pastor)?'<a class="bbtn bbtn--ghost bbtn--sm" href="/messages/?to='+esc(p.id)+'" onclick="event.stopPropagation()">Message</a>':'')
+          +((ME&&ME.is_pastor&&p.id!==UID)?'<button class="bbtn bbtn--ghost bbtn--sm" data-reset title="Reset this member’s login">Reset</button>':'')
+          +((ME&&ME.is_lead&&p.id!==UID&&!p.is_lead)?'<button class="bbtn '+(p.is_pastor?'bbtn--ghost':'bbtn--gold')+' bbtn--sm" data-pastor title="'+(p.is_pastor?'Remove pastor access':'Give pastor access')+'">'+(p.is_pastor?'Remove pastor':'Make pastor')+'</button>':'')
+          +'<button class="bbtn '+(p.followed?'bbtn--ghost':'bbtn--navy')+' bbtn--sm" data-follow>'+(p.followed?'Following':'Follow')+'</button>'
+        +'</div>'
+      +'</div></div>'; }).join('');
+    list.querySelectorAll('.prow').forEach(function(row){ var id=row.getAttribute('data-id');
+      row.querySelector('[data-follow]').addEventListener('click',function(e){ e.stopPropagation(); if(!ME){show('auth');return;} var btn=this; var on=btn.textContent==='Follow';
+        post('/follow',{uid:UID,target:id,on:on}).then(function(){ btn.textContent=on?'Following':'Follow'; btn.className='bbtn '+(on?'bbtn--ghost':'bbtn--navy')+' bbtn--sm';
+          var pp=PEOPLE_OTHERS.filter(function(x){return x.id===id;})[0]; if(pp) pp.followed=on; }); });
+      var rb=row.querySelector('[data-reset]'); if(rb) rb.addEventListener('click',function(e){ e.stopPropagation(); pastorResetUser(id); });
+      var pb=row.querySelector('[data-pastor]'); if(pb) pb.addEventListener('click',function(e){ e.stopPropagation(); grantPastor(id); });
+      row.addEventListener('click',function(){ openUser(id); });
+    });
+  }
+  // lead-pastor-only: grant or revoke pastor access for another member
+  function grantPastor(id){ var p=PEOPLE_OTHERS.filter(function(x){return x.id===id;})[0]||PEOPLE.filter(function(x){return x.id===id;})[0]||{}; var nm=p.display_name||_L('this member','este miembro'); var making=!p.is_pastor;
+    if(making){ if(!confirm(_L('Give '+nm+' pastor access?\n\nThey’ll see everyone’s entries, all DMCs, the prayer wall, and the discipleship pathway — the same full view you have. Only you (the lead pastor) can add or remove pastors.','¿Dar acceso de pastor a '+nm+'?\n\nVerá las entradas de todos, todos los DMC, el muro de oración y el camino de discipulado — la misma vista completa que tú tienes. Solo tú (el pastor principal) puedes agregar o quitar pastores.'))) return; }
+    else { if(!confirm(_L('Remove pastor access from '+nm+'?\n\nThey’ll go back to a regular member view.','¿Quitar el acceso de pastor a '+nm+'?\n\nVolverá a la vista normal de miembro.'))) return; }
+    post('/admin/pastor',{target_id:id,grant:making}).then(function(r){ if(!r||!r.ok){ toast((r&&r.error)||'Could not update pastor access.','err'); return; }
+      p.is_pastor=making; var pp=PEOPLE.filter(function(x){return x.id===id;})[0]; if(pp) pp.is_pastor=making;
+      var si=document.getElementById('peopleSearch'); filterPeople(si?si.value:''); }).catch(function(){ toast('Network error — try again.','err'); }); }
+  // pastor-only: reset a stuck member's login and hand them a temporary password
+  function pastorResetUser(id){ var p=PEOPLE.filter(function(x){return x.id===id;})[0]||{}; var nm=p.display_name||_L('this member','este miembro');
+    if(!confirm(_L('Reset the login for '+nm+'?\n\nThis sets a new temporary password and signs them out everywhere. You’ll get a code to give them.','¿Restablecer el acceso de '+nm+'?\n\nEsto crea una nueva contraseña temporal y cierra su sesión en todos lados. Recibirás un código para dárselo.'))) return;
+    post('/admin/reset-user',{user_id:id}).then(function(r){ if(!r||!r.ok){ toast((r&&r.error)||'Could not reset.','err'); return; }
+      showTempPass(r.display_name||nm, r.handle||p.handle||'', r.temp_password); }).catch(function(){ toast('Network error — try again.','err'); }); }
+  function showTempPass(name,handle,temp){
+    var ov=document.createElement('div'); ov.className='rpmodal';
+    ov.innerHTML='<div class="rpmodal__box"><h3 class="bh" style="margin:0 0 .4rem">Login reset for '+esc(name)+'</h3>'
+      +'<p class="bmuted" style="margin:.1rem 0 .7rem">Give @'+esc(handle)+' this temporary password. Ask them to sign in with it, then change it under <b>Me &rarr; Edit profile</b>.</p>'
+      +'<div class="rpcode" id="rpCode">'+esc(temp)+'</div>'
+      +'<div style="display:flex;gap:.5rem;margin-top:.9rem"><button class="bbtn bbtn--gold" id="rpCopy">Copy</button><button class="bbtn bbtn--ghost" id="rpDone">Done</button></div></div>';
+    document.body.appendChild(ov);
+    function close(){ try{ document.body.removeChild(ov); }catch(e){} }
+    function selectCode(){ try{ var c=document.getElementById('rpCode'),rng=document.createRange(); rng.selectNodeContents(c); var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(rng); }catch(e){} }
+    ov.querySelector('#rpDone').addEventListener('click',close);
+    ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+    ov.querySelector('#rpCopy').addEventListener('click',function(){ var btn=this; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(temp).then(function(){ btn.textContent='Copied ✓'; },selectCode); } else selectCode(); });
+  }
+  function openUser(id){ curScope='user:'+id; /* simple: show their entries in feed via user scope */
+    show('feed'); var list=document.getElementById('feedList'); list.innerHTML='<p class="bmuted" style="text-align:center;padding:1rem">Loading…</p>';
+    api('/feed?uid='+encodeURIComponent(UID)+'&scope=user&id='+encodeURIComponent(id)).then(function(r){ var items=(r&&r.entries)||[];
+      document.getElementById('feedMore').innerHTML=''; if(!items.length){ list.innerHTML='<div class="empty"><p>Nothing shared with you yet.</p></div>'; return; }
+      list.innerHTML=''; items.forEach(function(en){ list.insertAdjacentHTML('beforeend',cardHtml(en)); wireCard(en); }); });
+  }
+
+  // ================= ME =================
+  function renderMe(){ var w=document.getElementById('meWrap'); if(!ME){ show('auth'); return; }
+    api('/profile?uid='+encodeURIComponent(UID)+'&id='+encodeURIComponent(UID)).then(function(r){ var st=(r&&r.stats)||{}; var fol=r&&r.followers||0, fing=r&&r.following||0;
+      w.innerHTML='<div style="display:flex;align-items:center;gap:.9rem">'+avatar(ME,72)
+        +'<div style="flex:1 1 auto"><h2 class="bh" style="margin:.1rem 0">'+esc(ME.display_name)+(ME.is_pastor?' <span class="pastor" style="font-size:.6rem;color:var(--b-gold);border:1px solid var(--b-gold);border-radius:6px;padding:0 .25rem;vertical-align:middle">Pastor</span>':'')+'</h2>'
+        +'<div class="bmuted">@'+esc(ME.handle)+'</div><div class="bmuted" style="font-size:.85rem">'+fol+' followers · '+fing+' following</div></div></div>'
+        +(ME.bio?'<p style="margin:.6rem 0 0">'+esc(ME.bio)+'</p>':'')
+        +weekTracker()
+        +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0"><button class="bbtn bbtn--ghost bbtn--sm" id="meEdit">Edit profile</button>'
+        +(ME.is_pastor?'':'<button class="bbtn bbtn--ghost bbtn--sm" id="mePastor">Pastor access</button>')
+        +'<button class="bbtn bbtn--ghost bbtn--sm" id="meSignout">Sign out</button></div>'
+        +(ME.has_recovery?'':'<div class="recnudge">Set up <b>account recovery</b> so you can reset your own login if you forget it. <a href="javascript:void(0)" id="meRecNudge">Set it up &rarr;</a></div>')
+        +'<h3 style="font-family:var(--font-heading);color:var(--b-navy);margin:1rem 0 .2rem">Your journal</h3><div id="meEntries"></div>';
+      renderWeek(st);
+      document.getElementById('meEdit').addEventListener('click',editProfile);
+      var rn=document.getElementById('meRecNudge'); if(rn) rn.addEventListener('click',editProfile);
+      var mp=document.getElementById('mePastor'); if(mp) mp.addEventListener('click',claimPastor);
+      document.getElementById('meSignout').addEventListener('click',function(){ post('/signout',{}).catch(function(){}); setToken(''); ME=null; UID=''; try{document.getElementById('bMyAv').innerHTML='?';}catch(e){} show('auth'); });
+      // my entries
+      api('/feed?uid='+encodeURIComponent(UID)+'&scope=mine').then(function(rr){ var items=(rr&&rr.entries)||[]; var box=document.getElementById('meEntries');
+        if(!items.length){ box.innerHTML='<p class="bmuted">Nothing yet — tap Log to start.</p>'; return; }
+        box.innerHTML=''; items.forEach(function(en){ box.insertAdjacentHTML('beforeend',cardHtml(en)); wireCard(en); });
+        computeWeek(items);
+      });
+    });
+  }
+  function weekTracker(){ return '<div class="week" id="weekTrack">'+HKEYS.map(function(h){ return '<div class="wk" style="--wkc:'+HAB[h].color+'" data-h="'+h+'"><div class="dots"></div><b style="color:'+HAB[h].color+'">'+HAB[h].letter+'</b></div>'; }).join('')+'</div>'; }
+  function renderWeek(){ /* placeholder dots until entries load */ HKEYS.forEach(function(h){ var cell=document.querySelector('#weekTrack .wk[data-h="'+h+'"] .dots'); if(cell){ var t=WK_TARGET[h],s=''; for(var i=0;i<t;i++) s+='<span class="dot"></span>'; cell.innerHTML=s; } }); }
+  function computeWeek(items){ var start=weekStart(); var cnt={}; HKEYS.forEach(function(h){cnt[h]=0;});
+    items.forEach(function(en){ var d=en.happened_on?new Date(en.happened_on+'T12:00:00'):new Date(en.created_at); if(d.getTime()>=start) cnt[en.habit]=(cnt[en.habit]||0)+1; });
+    HKEYS.forEach(function(h){ var cell=document.querySelector('#weekTrack .wk[data-h="'+h+'"] .dots'); if(!cell)return; var t=WK_TARGET[h],done=cnt[h]||0,s=''; for(var i=0;i<Math.max(t,done);i++) s+='<span class="dot'+(i<done?' f':'')+'"></span>'; cell.innerHTML=s; });
+  }
+  function weekStart(){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-d.getDay()); return d.getTime(); } // week runs Sun -> Sat
+  function editProfile(){ var w=document.getElementById('meWrap');
+    w.innerHTML='<h2 class="bh">Edit profile</h2>'
+      +'<div style="display:flex;align-items:center;gap:.9rem;margin:.6rem 0"><div class="av" id="epAv" style="width:72px;height:72px;font-size:1.6rem">'+(ME.photo_id?'<img src="'+API+'/media/'+ME.photo_id+'" alt="">':esc(initials(ME.display_name)))+'</div><button class="bbtn bbtn--ghost bbtn--sm" id="epPhotoBtn">Change photo</button><input type="file" id="epPhoto" accept="image/*" hidden></div>'
+      +'<label class="fld">Name</label><input class="bin" id="epName" type="text" maxlength="60" value="'+esc(ME.display_name)+'">'
+      +'<label class="fld">Handle</label><input class="bin" id="epHandle" type="text" maxlength="24" value="'+esc(ME.handle)+'">'
+      +'<label class="fld">Bio</label><input class="bin" id="epBio" type="text" maxlength="300" value="'+esc(ME.bio||'')+'">'
+      +'<div style="display:flex;gap:.5rem;margin-top:.9rem"><button class="bbtn bbtn--gold" id="epSave">Save</button><button class="bbtn bbtn--ghost" id="epCancel">Cancel</button></div><p class="bstatus" id="epStatus"></p>'
+      +'<hr style="border:none;border-top:1px solid #e6ddcb;margin:1.5rem 0 1.1rem">'
+      +'<h3 class="bh" style="font-size:1.08rem">Change password</h3>'
+      +'<label class="fld">Current password</label><input class="bin" id="epPwCur" type="password" autocomplete="current-password" autocapitalize="none">'
+      +'<label class="fld">New password</label><input class="bin" id="epPwNew" type="password" autocomplete="new-password" autocapitalize="none" minlength="6">'
+      +'<label class="fld">Confirm new password</label><input class="bin" id="epPwNew2" type="password" autocomplete="new-password" autocapitalize="none" minlength="6">'
+      +'<div style="margin-top:.9rem"><button class="bbtn bbtn--gold" id="epPwSave">Update password</button></div><p class="bstatus" id="epPwStatus"></p>'
+      +'<hr style="border:none;border-top:1px solid #e6ddcb;margin:1.5rem 0 1.1rem">'
+      +'<h3 class="bh" style="font-size:1.08rem">Contact &amp; recovery</h3>'
+      +'<p class="bhint" style="margin-top:0">'+(ME.has_recovery?'Set — you can reset your own account if you forget your login.':'Set this up so you can reset your own account if you ever forget your username or password.')+'</p>'
+      +'<label class="fld">Email</label><input class="bin" id="epRecEmail" type="email" maxlength="160" value="'+esc(ME.recovery_email||'')+'" placeholder="name@email.com" autocapitalize="none" autocomplete="email">'
+      +'<label class="fld">Phone <span style="font-weight:400;color:#8a7f6a">(optional)</span></label><input class="bin" id="epPhone" type="tel" maxlength="40" value="'+esc(ME.phone||'')+'" placeholder="(334) 555-0123" autocomplete="tel">'
+      +'<label class="fld">Address <span style="font-weight:400;color:#8a7f6a">(optional)</span></label><input class="bin" id="epAddress" type="text" maxlength="240" value="'+esc(ME.address||'')+'" placeholder="Street, city, state" autocomplete="street-address">'
+      +'<label class="fld">Security question</label><select class="bin" id="epSecQsel"></select><input class="bin" id="epSecQcustom" maxlength="160" placeholder="Write your own question" style="display:none;margin-top:.4rem">'
+      +'<label class="fld">Answer'+(ME.has_recovery?' (leave blank to keep your current answer)':'')+'</label><input class="bin" id="epSecAns" type="text" maxlength="120" autocapitalize="none" autocomplete="off" placeholder="Something only you would know">'
+      +'<div style="margin-top:.9rem"><button class="bbtn bbtn--gold" id="epRecSave">Save contact &amp; recovery</button></div><p class="bstatus" id="epRecStatus"></p>'
+      +'<hr style="border:none;border-top:1px solid #e6ddcb;margin:1.5rem 0 1.1rem">'
+      +'<h3 class="bh" style="font-size:1.08rem">Remove my account</h3>'
+      +'<p class="bhint" style="margin-top:0">This signs you out and removes your account from the app. Your past entries are kept, and Pastor Brian can restore your account if you change your mind.</p>'
+      +'<div style="margin-top:.6rem"><button class="bbtn bbtn--ghost" id="epDelete" style="color:#9a3b2f;border-color:#e3bfb8">Remove my account</button></div><p class="bstatus" id="epDelStatus"></p>';
+    var newPhoto=ME.photo_id;
+    wireSecPicker('epSecQsel','epSecQcustom',ME.sec_question||'');
+    document.getElementById('epRecSave').addEventListener('click',function(){ var st=document.getElementById('epRecStatus');
+      var email=document.getElementById('epRecEmail').value.trim(), q=readSecQuestion('epSecQsel','epSecQcustom'), a=document.getElementById('epSecAns').value.trim();
+      var phone=document.getElementById('epPhone').value.trim(), address=document.getElementById('epAddress').value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ st.className='bstatus err'; st.textContent='Please keep a valid email on your account.'; return; }
+      var body={uid:UID,handle:ME.handle,display_name:ME.display_name,bio:ME.bio||'',photo_id:ME.photo_id,share_all:ME.share_all,recovery_email:email,phone:phone,address:address};
+      if(a){ if(a.length<2){ st.className='bstatus err'; st.textContent='Give a longer answer.'; return; } if(!q){ st.className='bstatus err'; st.textContent='Pick or write a question for your answer.'; return; } body.sec_question=q; body.sec_answer=a; }
+      else if(q && q!==(ME.sec_question||'')){ st.className='bstatus err'; st.textContent='Add an answer for your new question.'; return; }
+      var self=this; self.disabled=true; st.className='bstatus'; st.textContent='Saving…';
+      post('/profile',body).then(function(r){ self.disabled=false; if(!r.ok){ st.className='bstatus err'; st.textContent=r.error||'Could not save.'; return; }
+        ME=r.profile; st.className='bstatus ok'; st.textContent='Saved.'; document.getElementById('epSecAns').value=''; }).catch(function(){ self.disabled=false; st.className='bstatus err'; st.textContent='Network error — try again.'; }); });
+    document.getElementById('epDelete').addEventListener('click',function(){ var st=document.getElementById('epDelStatus');
+      if(!confirm(_L('Remove your account from the app? You’ll be signed out. Your past entries are kept, and Pastor Brian can restore your account if you change your mind.','¿Quitar tu cuenta de la app? Se cerrará tu sesión. Tus entradas anteriores se conservan, y el Pastor Brian puede restaurar tu cuenta si cambias de opinión.'))) return;
+      var self=this; self.disabled=true; st.className='bstatus'; st.textContent='Removing…';
+      post('/account/delete',{uid:UID}).then(function(r){ if(!r.ok){ self.disabled=false; st.className='bstatus err'; st.textContent=r.error||'Could not remove your account.'; return; }
+        try{ setToken(''); }catch(e){} ME=null; UID=''; alert(_L('Your account has been removed. Take care — you’re always welcome back.','Tu cuenta ha sido eliminada. Cuídate — siempre eres bienvenido de vuelta.')); location.href='/app-home/'; }).catch(function(){ self.disabled=false; st.className='bstatus err'; st.textContent='Network error — try again.'; }); });
+    document.getElementById('epPhotoBtn').addEventListener('click',function(){ document.getElementById('epPhoto').click(); });
+    document.getElementById('epPhoto').addEventListener('change',function(e){ var f=e.target.files[0]; if(!f)return; var btn=document.getElementById('epPhotoBtn'); btn.textContent='Uploading…'; downscale(f,640,function(b){ uploadMedia(b,'image','avatar.jpg').then(function(r){ if(r&&r.id){ newPhoto=r.id; document.getElementById('epAv').innerHTML='<img src="'+API+'/media/'+r.id+'" alt="">'; if(r.held) toast(_L('Your photo will be reviewed before it appears.','Tu foto será revisada antes de aparecer.'),'ok'); } btn.textContent='Change photo'; }); }); });
+    document.getElementById('epCancel').addEventListener('click',renderMe);
+    document.getElementById('epPwSave').addEventListener('click',function(){ var st=document.getElementById('epPwStatus');
+      var cur=document.getElementById('epPwCur').value, nw=document.getElementById('epPwNew').value, nw2=document.getElementById('epPwNew2').value;
+      if(!cur){ st.className='bstatus err'; st.textContent='Enter your current password.'; return; }
+      if(nw.length<6){ st.className='bstatus err'; st.textContent='New password must be at least 6 characters.'; return; }
+      if(nw!==nw2){ st.className='bstatus err'; st.textContent='The new passwords do not match.'; return; }
+      var self=this; self.disabled=true; st.className='bstatus'; st.textContent='Updating…';
+      post('/password',{current:cur,next:nw}).then(function(r){ self.disabled=false; if(!r.ok){ st.className='bstatus err'; st.textContent=r.error||'Could not update your password.'; return; }
+        st.className='bstatus ok'; st.textContent='Password updated. Any other devices were signed out.';
+        document.getElementById('epPwCur').value=''; document.getElementById('epPwNew').value=''; document.getElementById('epPwNew2').value=''; }).catch(function(){ self.disabled=false; st.className='bstatus err'; st.textContent='Network error — try again.'; }); });
+    document.getElementById('epSave').addEventListener('click',function(){ var st=document.getElementById('epStatus'); this.disabled=true; st.textContent='Saving…';
+      post('/profile',{uid:UID,handle:document.getElementById('epHandle').value.trim(),display_name:document.getElementById('epName').value.trim(),bio:document.getElementById('epBio').value.trim(),photo_id:newPhoto,share_all:ME.share_all}).then(function(r){ if(!r.ok){ st.className='bstatus err'; st.textContent=r.error; document.getElementById('epSave').disabled=false; return;} ME=r.profile; paintMyAvatar(); renderMe(); }); });
+  }
+  function claimPastor(){ var code=prompt('Enter the pastor passcode to enable pastor tools:'); if(!code) return;
+    post('/admin/claim',{uid:UID,token:code.trim()}).then(function(r){ if(!r.ok){ toast(r.error||'Wrong passcode.','err'); return; } ME=r.profile; toast('Pastor access granted — you’ll see entries members share with the pastor, and your leadership tools.','ok'); renderMe(); }); }
+
+  // ================= BOOT =================
+  function bootMe(tries){
+    api('/me').then(function(r){
+      if(r && r.profile){ ME=r.profile; UID=ME.id; paintMyAvatar(); preloadPeople(); show(landingView()); return; }
+      if(r && r.ok){ setToken(''); show('auth'); return; }   // server reached, token invalid
+      if(tries>0){ setTimeout(function(){ bootMe(tries-1); }, 1200); return; } // network blip — retry
+      show('auth');   // give up for now, but KEEP the token so a refresh signs them back in
+    });
+  }
+  if(TOKEN){ bootMe(3); } else { show('auth'); }
+})();
+</script>

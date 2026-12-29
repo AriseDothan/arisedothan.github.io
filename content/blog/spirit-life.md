@@ -23,7 +23,7 @@ Put those together over a lifetime and you don't have a technique. You have a pe
 
 ## Why this matters for a church
 
-This is why we call Arise a Spirit-filled church, and why we say it without hype or embarrassment. We are not claiming to have arrived, and we are not chasing a spectacle. We're trying to be a people who depend on the Holy Spirit for everything: to be born again, to be filled again, to be changed, to be led, to be sent. Take the Spirit away and we're just religious activity. With him, we're a people coming awake to God.
+This is why we call Church 13:8 a Spirit-filled church, and why we say it without hype or embarrassment. We are not claiming to have arrived, and we are not chasing a spectacle. We're trying to be a people who depend on the Holy Spirit for everything: to be born again, to be filled again, to be changed, to be led, to be sent. Take the Spirit away and we're just religious activity. With him, we're a people coming awake to God.
 
 ## An honest word if this feels far off
 

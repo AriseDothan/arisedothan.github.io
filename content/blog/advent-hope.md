@@ -26,7 +26,7 @@ Because Advent looks two directions at once. We remember that Jesus came, and we
 
 ## Light the darkness can't win
 
-You'll notice light everywhere this month, on houses, on trees, in windows. For us it's more than decoration. Our church is named for a promise about light: "Arise, shine, for your light has come." We believe that light really has come, and that no amount of darkness, out there or in here, gets to put it out.
+You'll notice light everywhere this month, on houses, on trees, in windows. For us it's more than decoration. We follow a Savior the Scriptures call the light of the world, the same yesterday, today, and forever. We believe that light really has come, and that no amount of darkness, out there or in here, gets to put it out.
 
 That's the Spirit-filled hope we hold. Not a shallow optimism that ignores how hard things are, but a settled confidence that God is on the move, even now, even here.
 

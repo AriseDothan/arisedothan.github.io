@@ -6,6 +6,8 @@ draft: false
 author: "Pastor Brian"
 category: "Spiritual Life"
 excerpt: "One year is closing and another is opening. Here's what it means to finish a year well, not with pressure and resolutions, but by pressing on toward the One who's already out ahead of us."
+email_ps: |
+  <b>P.S.</b> As we finish this year and step into the next, we&rsquo;re finally ready to share the something new we&rsquo;ve been hinting at. It lands in your inbox <b>January 1</b> &mdash; a clearer way of saying who we&rsquo;ve been all along. From our family to yours, happy New Year. We can&rsquo;t wait to tell you.
 ---
 
 Here we are, in the strange, quiet days between Christmas and New Year's. The wrapping paper's in the trash, the calendar's almost out of pages, and most of us are doing a little looking back and a little looking ahead. It's a good instinct. Scripture does both.

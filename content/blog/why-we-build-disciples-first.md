@@ -8,7 +8,7 @@ category: "Vision"
 excerpt: "Plenty of church plants sprint to fill a room. We've made a different decision on purpose: build disciples first. Here's why our Disciple Making Community is the heart of everything we do."
 ---
 
-If you've followed Arise for any length of time, you've probably noticed something: our life together is built around a Disciple Making Community, not a big production. That's a decision we've made on purpose, and I want to be honest about why, because it's one of the most important ones we've made.
+If you've followed Church 13:8 for any length of time, you've probably noticed something: our life together is built around a Disciple Making Community, not a big production. That's a decision we've made on purpose, and I want to be honest about why, because it's one of the most important ones we've made.
 
 ## The temptation to sprint
 
@@ -28,7 +28,7 @@ I want to be clear: this isn't a holding pattern. We're not biding time until th
 
 Worship has its place in all of this too. We're building toward Gathered Worship, when our communities come together as one to praise Jesus, hear the Word, and share the Lord's Table. We'll announce the first gathering on social media, our website, and by email, so follow along and you'll know when it's here.
 
-Every dawn starts small. We're okay being small and real, because we're praying for something that outlasts any one gathering.
+Every lasting thing starts small. We're okay being small and real, because we're praying for something that outlasts any one gathering.
 
 ## Room to build from the ground up
 

@@ -1,0 +1,385 @@
+<!-- Church 13:8 — "Welcome to Church 13:8" orientation pathway.
+     Self-paced lessons: a teaching audio + written sections + a quiz (multiple
+     choice & true/false) with instant feedback. Progress saved per device in
+     localStorage. Content lives in /js/orientation.js (edit/add lessons there).
+     Kept app-adjacent but works in any browser (so it's easy to preview). -->
+
+<style>
+  .orient { max-width: 700px; margin: 0 auto; }
+  .orient h1 { font-size: clamp(1.8rem, 5.5vw, 2.5rem); line-height: 1.1; margin: 0 0 .4rem; color: var(--accent); }
+  .orient .lead { color: var(--muted); margin: 0 0 1.5rem; max-width: 46ch; }
+
+  /* progress bar */
+  .orient-bar { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: .5rem; }
+  .orient-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width .4s ease; }
+  .orient-bar-label { font-size: .8rem; color: var(--muted2); margin-bottom: 1.4rem; font-weight: 600; }
+
+  /* lesson list */
+  .orient-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .8rem; }
+  .orient-card { display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left; background: var(--card, #fff); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.2rem; cursor: pointer; font: inherit; box-shadow: 0 8px 24px rgba(15,44,74,.06); transition: border-color .15s, transform .1s; }
+  .orient-card:hover { border-color: var(--gold); }
+  .orient-card:active { transform: scale(.995); }
+  .orient-num { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--card2, #faf8ec); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--accent); font-size: 1rem; }
+  .orient-card.is-done .orient-num { background: var(--accent); color: var(--cream, #fff); border-color: var(--accent); }
+  .orient-card__body { flex: 1; min-width: 0; }
+  .orient-card__title { display: block; font-weight: 700; color: var(--accent); font-size: 1.05rem; line-height: 1.25; }
+  .orient-card__sub { display: block; color: var(--muted2); font-size: .85rem; margin-top: .15rem; }
+  .orient-card__status { flex: 0 0 auto; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted2); }
+  .orient-card.is-done .orient-card__status { color: var(--gold-deep, #A8822A); }
+
+  /* lesson view */
+  .orient-back { font: inherit; font-size: .9rem; font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; padding: .3rem 0; margin-bottom: .8rem; }
+  .orient-lesson__eyebrow { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--gold-deep, #A8822A); }
+  .orient-lesson__title { font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.15; margin: .3rem 0 .3rem; color: var(--accent); }
+  .orient-lesson__sub { color: var(--muted); margin: 0 0 1.4rem; }
+
+  .orient-video { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: var(--accent); margin-bottom: 1.6rem; }
+  .orient-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .orient-video__ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--cream, #fff); padding: 1rem; }
+  .orient-video__ph svg { width: 54px; height: 54px; opacity: .9; margin-bottom: .6rem; }
+  .orient-video__ph span { font-size: .9rem; opacity: .85; }
+
+  /* audio teaching player */
+  .orient-audio { border-radius: 14px; background: var(--accent); color: var(--cream, #fff); padding: 1.1rem 1.1rem 1.2rem; margin-bottom: 1.6rem; }
+  .orient-audio__eyebrow { display: flex; align-items: center; gap: .5rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; opacity: .9; margin-bottom: .7rem; }
+  .orient-audio__eyebrow svg { width: 20px; height: 20px; }
+  .orient-audio audio { width: 100%; display: block; }
+  .orient-audio__ph { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.2rem .5rem; }
+  .orient-audio__ph svg { width: 46px; height: 46px; opacity: .9; margin-bottom: .55rem; }
+  .orient-audio__ph span { font-size: .9rem; opacity: .85; }
+  /* pastor-only upload control */
+  .orient-upload { margin: .9rem 0 1.5rem; padding: .95rem 1rem; border: 1px dashed rgba(27,76,129,.4); border-radius: 12px; background: rgba(27,76,129,.05); }
+  .orient-upload__hd { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--gold-deep, #A8822A); margin-bottom: .45rem; }
+  .orient-upload input[type=file] { font-size: .9rem; max-width: 100%; }
+  .orient-upload__row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .orient-upload__status { font-size: .86rem; color: var(--muted); margin-top: .55rem; min-height: 1em; }
+  .orient-upload__rm { font-size: .84rem; color: #a3413a; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+
+  .orient-section { margin-bottom: 1.4rem; }
+  .orient-section h3 { font-size: 1.15rem; color: var(--accent); margin: 0 0 .4rem; }
+  .orient-section p { margin: 0; line-height: 1.7; color: var(--ink, #1a2b3c); }
+
+  .orient-links { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.3rem 0 .2rem; }
+  .orient-link-btn { display: inline-flex; align-items: center; background: var(--accent); color: var(--cream, #fff); font-weight: 700; font-size: .92rem; text-decoration: none; padding: .7rem 1.2rem; border-radius: 999px; transition: opacity .15s; }
+  .orient-link-btn:hover { opacity: .9; }
+
+  /* quiz */
+  .orient-quiz { background: var(--card2, #faf8ec); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem 1.3rem; margin-top: 1.8rem; }
+  .orient-quiz__head { font-weight: 800; color: var(--accent); font-size: 1.1rem; margin: 0 0 .3rem; }
+  .orient-quiz__note { color: var(--muted2); font-size: .85rem; margin: 0 0 1.2rem; }
+  .orient-q { margin-bottom: 1.3rem; }
+  .orient-q:last-child { margin-bottom: 0; }
+  .orient-q__q { font-weight: 700; color: var(--accent); margin: 0 0 .6rem; line-height: 1.4; }
+  .orient-opt { display: block; width: 100%; text-align: left; font: inherit; font-size: .97rem; background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: .7rem .9rem; margin-bottom: .5rem; cursor: pointer; transition: border-color .12s, background .12s; color: var(--ink, #1a2b3c); }
+  .orient-opt:hover:not(:disabled) { border-color: var(--gold); }
+  .orient-opt:disabled { cursor: default; }
+  .orient-opt.is-correct { border-color: #2e9e6b; background: #eafaf1; color: #1c6b48; font-weight: 600; }
+  .orient-opt.is-wrong { border-color: #d98a8a; background: #fdeaea; color: #b1403f; }
+  .orient-explain { font-size: .88rem; line-height: 1.55; color: var(--muted); margin-top: .5rem; padding-left: .1rem; }
+  .orient-explain b { color: var(--accent); }
+
+  .orient-done { margin-top: 1.6rem; text-align: center; }
+  .orient-done__score { font-weight: 800; color: var(--accent); font-size: 1.05rem; margin-bottom: .8rem; }
+  .orient-ask { text-align: center; margin-top: 1.2rem; }
+  .orient-ask a { color: var(--accent); font-weight: 600; font-size: .9rem; text-decoration: none; border-bottom: 1px solid var(--gold); }
+</style>
+
+{{> app-topbar title="Orientation"}}
+<section class="section" style="padding-top:.4rem">
+  <div class="container orient">
+
+    <!-- ===== Overview ===== -->
+    <div id="orient-overview">
+      <h1 id="orient-title">Welcome to Church 13:8</h1>
+      <p class="lead" id="orient-intro"></p>
+      <div class="orient-bar"><i id="orient-bar-fill"></i></div>
+      <div class="orient-bar-label" id="orient-bar-label"></div>
+      <ul class="orient-list" id="orient-list"></ul>
+    </div>
+
+    <!-- ===== Lesson ===== -->
+    <div id="orient-lesson" hidden>
+      <button class="orient-back" id="orient-back" type="button">&larr; All lessons</button>
+      <div id="orient-lesson-body"></div>
+    </div>
+
+    <!-- ===== Glossary — our words, in plain language. Always on the page so the
+         app search can jump straight here (/app-orientation/#glossary). ===== -->
+    <section id="glossary" class="orient-gloss" aria-label="Glossary — what our words mean">
+      <h2>What we mean</h2>
+      <p class="orient-gloss__intro">New to some of these words? Here's what we mean, in plain language.</p>
+      <details>
+        <summary>B.E.L.L.S. &amp; Daily Mission</summary>
+        <p>Five everyday habits of a person living sent: <strong>B</strong>less someone, <strong>E</strong>at with others, <strong>L</strong>isten to the Holy Spirit, <strong>L</strong>earn from Jesus, and live <strong>S</strong>ent. Your “Daily Mission” is simply you living these out in your corner of the Wiregrass — and jotting it down.</p>
+      </details>
+      <details>
+        <summary>DMC</summary>
+        <p>A <strong>Disciple-Making Community</strong> — a few people who meet weekly to become like Jesus together, usually around a simple Bible conversation.</p>
+      </details>
+      <details>
+        <summary>DBS (Discovery Bible Study)</summary>
+        <p>The simple, question-based way a DMC reads the Bible together: What does it say? What does it mean? What will I do about it — and who will I tell? No expert required; the Scripture and the Spirit do the teaching.</p>
+      </details>
+      <details>
+        <summary>“My One” &amp; oikos</summary>
+        <p>Your <em>oikos</em> (an old Greek word for “household”) is your circle — the people already in your life. Your “<strong>My One</strong>” is the person in that circle you’re praying toward Jesus right now.</p>
+      </details>
+      <details>
+        <summary>Move Up · Move In · Move Out</summary>
+        <p>Our three rhythms: <strong>Move Up</strong> — follow Jesus in worship; <strong>Move In</strong> — become like him with a few others; <strong>Move Out</strong> — do what he did, living sent. In short: <em>Follow, Become, Do.</em></p>
+      </details>
+      <details>
+        <summary>Foursquare</summary>
+        <p>Our church family — the <strong>Foursquare Church</strong>, a worldwide, Spirit-filled movement. “Foursquare” points to four ways we see Jesus: Savior, Baptizer with the Holy Spirit, Healer, and Soon-Coming King.</p>
+      </details>
+    </section>
+
+  </div>
+</section>
+
+<style>
+  .orient-gloss { margin-top: 2.2rem; padding-top: 1.6rem; border-top: 1px solid var(--border, #e6e2d6); scroll-margin-top: 70px; }
+  .orient-gloss h2 { font-size: 1.3rem; margin: 0 0 .3rem; color: var(--accent, #1B4C81); }
+  .orient-gloss__intro { color: var(--muted, #5b5b5b); margin: 0 0 1rem; font-size: .96rem; }
+  .orient-gloss details { border-bottom: 1px solid var(--border, #e6e2d6); }
+  .orient-gloss details:last-of-type { border-bottom: 0; }
+  .orient-gloss summary { cursor: pointer; font-weight: 700; color: var(--accent, #1B4C81); padding: .7rem 0; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+  .orient-gloss summary::-webkit-details-marker { display: none; }
+  .orient-gloss summary::after { content: '+'; color: var(--gold-deep, #A8822A); font-weight: 800; font-size: 1.15rem; }
+  .orient-gloss details[open] summary::after { content: '–'; }
+  .orient-gloss details p { margin: 0 0 .8rem; color: var(--muted, #5b5b5b); font-size: .96rem; line-height: 1.55; }
+</style>
+
+<script src="/js/orientation.js?v={{cachebust}}"></script>
+<script>
+  (function () {
+    var DATA = window.C138_ORIENTATION || { title: 'Welcome', intro: '', lessons: [] };
+    var KEY = 'c138_orient';
+    var overview = document.getElementById('orient-overview');
+    var lessonEl = document.getElementById('orient-lesson');
+    var lessonBody = document.getElementById('orient-lesson-body');
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+    function getProgress() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+    function saveProgress(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} }
+
+    // When a signed-in disciple finishes the whole orientation, check the
+    // "Oriented" step on their discipleship pathway (idempotent; once per device).
+    var BELLS_API = 'https://church138-bells.church138-chat.workers.dev';
+    var BELLS_TOKEN = ''; try { BELLS_TOKEN = localStorage.getItem('c138_bells_token') || ''; } catch (e) {}
+    var AUDIO = {};        // lesson.id -> { id, name, ct, ts }  (teaching audio)
+    var ME = null;         // signed-in profile, for is_pastor upload controls
+    var CUR = -1;          // index of the lesson currently open (for re-render after upload)
+
+    // Pull the lesson->audio map (public) and, if signed in, whether this
+    // device is the pastor (only the pastor sees the upload controls).
+    function loadAudio() {
+      fetch(BELLS_API + '/orientation/audio').then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.ok && j.audio) { AUDIO = j.audio; if (CUR >= 0) openLesson(CUR); } }).catch(function () {});
+      if (BELLS_TOKEN) {
+        fetch(BELLS_API + '/me', { headers: { 'X-Bells-Token': BELLS_TOKEN } }).then(function (r) { return r.json(); })
+          .then(function (j) { if (j && j.ok && j.profile) { ME = j.profile; if (CUR >= 0 && ME.is_pastor) openLesson(CUR); } }).catch(function () {});
+      }
+    }
+
+    function markOriented() {
+      var t = ''; try { t = localStorage.getItem('c138_bells_token') || ''; } catch (e) {}
+      var synced = false; try { synced = localStorage.getItem('c138_orient_synced') === '1'; } catch (e) {}
+      if (!t || synced) return;
+      try {
+        fetch(BELLS_API + '/journey/milestone', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bells-Token': t }, body: JSON.stringify({ key: 'oriented', done: true }) })
+          .then(function () { try { localStorage.setItem('c138_orient_synced', '1'); } catch (e) {} }).catch(function () {});
+      } catch (e) {}
+    }
+
+    function renderOverview() {
+      lessonEl.hidden = true; overview.hidden = false;
+      try { window.scrollTo(0, 0); } catch (e) {}
+      document.getElementById('orient-title').textContent = DATA.title || 'Welcome to Church 13:8';
+      document.getElementById('orient-intro').textContent = DATA.intro || '';
+      var prog = getProgress();
+      var lessons = DATA.lessons || [];
+      var done = lessons.filter(function (l) { return prog[l.id] && prog[l.id].done; }).length;
+      var pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
+      document.getElementById('orient-bar-fill').style.width = pct + '%';
+      document.getElementById('orient-bar-label').textContent = done + ' of ' + lessons.length + ' complete';
+      if (lessons.length && done === lessons.length) markOriented();
+      var ul = document.getElementById('orient-list');
+      ul.innerHTML = '';
+      lessons.forEach(function (lesson, i) {
+        var isDone = prog[lesson.id] && prog[lesson.id].done;
+        var li = document.createElement('li');
+        var btn = document.createElement('button');
+        btn.className = 'orient-card' + (isDone ? ' is-done' : '');
+        btn.type = 'button';
+        btn.innerHTML =
+          '<span class="orient-num">' + (isDone ? '✓' : (i + 1)) + '</span>' +
+          '<span class="orient-card__body"><span class="orient-card__title">' + esc(lesson.title) + '</span>' +
+          '<span class="orient-card__sub">' + esc(lesson.subtitle || '') + '</span></span>' +
+          '<span class="orient-card__status">' + (isDone ? 'Done' : 'Start') + '</span>';
+        btn.addEventListener('click', function () { openLesson(i); });
+        li.appendChild(btn); ul.appendChild(li);
+      });
+    }
+
+    function mediaHtml(lesson) {
+      var ear = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 8a3 3 0 0 1 6 0c0 2-2 2.5-2 4"/><path d="M5 12a7 7 0 0 1 14 0"/><circle cx="13" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg>';
+      var a = AUDIO[lesson.id];
+      var html;
+      if (a && a.id) {
+        var src = BELLS_API + '/media/' + encodeURIComponent(a.id);
+        html = '<div class="orient-audio">' +
+          '<div class="orient-audio__eyebrow">' + ear + '<span>Listen to this lesson</span></div>' +
+          '<audio controls preload="none" src="' + esc(src) + '"></audio></div>';
+      } else {
+        html = '<div class="orient-audio"><div class="orient-audio__ph">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>' +
+          '<span>Pastor Brian’s teaching audio for this lesson is coming soon.</span></div></div>';
+      }
+      // Pastor-only: upload / replace / remove the teaching audio for this lesson.
+      if (ME && ME.is_pastor) {
+        html += '<div class="orient-upload">' +
+          '<div class="orient-upload__hd">Pastor · teaching audio</div>' +
+          '<div class="orient-upload__row">' +
+          '<input type="file" id="orient-aud-file" accept="audio/*">' +
+          (a && a.id ? '<button type="button" class="orient-upload__rm" id="orient-aud-remove">Remove audio</button>' : '') +
+          '</div>' +
+          '<div class="orient-upload__status" id="orient-aud-status">' +
+          (a && a.name ? 'Current file: ' + esc(a.name) : 'Choose an MP3/M4A (keep it under ~90MB).') + '</div></div>';
+      }
+      return html;
+    }
+
+    function wireAudioUpload(lesson) {
+      var inp = document.getElementById('orient-aud-file');
+      var st = document.getElementById('orient-aud-status');
+      function save(payload, okMsg) {
+        return fetch(BELLS_API + '/orientation/audio', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Bells-Token': BELLS_TOKEN }, body: JSON.stringify(payload) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok) throw new Error((j && j.error) || 'save failed');
+            AUDIO = j.audio || AUDIO;
+            if (st) st.textContent = okMsg;
+            openLesson(CUR);
+          });
+      }
+      if (inp) inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        if (st) st.textContent = 'Uploading “' + f.name + '”… this can take a moment for a long recording.';
+        var fd = new FormData(); fd.append('file', f); fd.append('kind', 'audio');
+        fetch(BELLS_API + '/media', { method: 'POST', headers: { 'X-Bells-Token': BELLS_TOKEN }, body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok) throw new Error((j && j.error) || 'upload failed');
+            return save({ lesson: lesson.id, media_id: j.id, name: f.name, content_type: j.content_type }, 'Saved — disciples will hear this teaching on this lesson.');
+          })
+          .catch(function (e) { if (st) st.textContent = 'Sorry — that didn’t upload (' + (e.message || 'error') + '). Please try again.'; });
+      });
+      var rm = document.getElementById('orient-aud-remove');
+      if (rm) rm.addEventListener('click', function () {
+        if (!window.confirm('Remove the teaching audio from this lesson?')) return;
+        if (st) st.textContent = 'Removing…';
+        save({ lesson: lesson.id }, 'Removed.').catch(function () { if (st) st.textContent = 'Sorry — could not remove it. Try again.'; });
+      });
+    }
+
+    function openLesson(i) {
+      var lesson = (DATA.lessons || [])[i];
+      if (!lesson) return;
+      CUR = i;
+      overview.hidden = true; lessonEl.hidden = false;
+      try { window.scrollTo(0, 0); } catch (e) {}
+
+      var html = '<div class="orient-lesson__eyebrow">Lesson ' + (i + 1) + ' of ' + DATA.lessons.length + '</div>' +
+        '<h2 class="orient-lesson__title">' + esc(lesson.title) + '</h2>' +
+        (lesson.subtitle ? '<p class="orient-lesson__sub">' + esc(lesson.subtitle) + '</p>' : '') +
+        mediaHtml(lesson);
+      (lesson.sections || []).forEach(function (s) {
+        html += '<div class="orient-section"><h3>' + esc(s.heading) + '</h3><p>' + esc(s.body) + '</p></div>';
+      });
+      if (lesson.links && lesson.links.length) {
+        html += '<div class="orient-links">';
+        lesson.links.forEach(function (lk) { html += '<a class="orient-link-btn" href="' + esc(lk.href) + '">' + esc(lk.label) + '</a>'; });
+        html += '</div>';
+      }
+
+      var quiz = lesson.quiz || [];
+      html += '<div class="orient-quiz"><div class="orient-quiz__head">Quick check</div>' +
+        '<p class="orient-quiz__note">Answer each one — you’ll see the answer right away. No pressure; this is just to help it stick.</p>' +
+        '<div id="orient-qwrap"></div>' +
+        '<div class="orient-done" id="orient-done" hidden></div></div>' +
+        '<div class="orient-ask"><a href="#" id="orient-ask-link">Have a question? Ask our bot →</a></div>';
+      lessonBody.innerHTML = html;
+
+      wireAudioUpload(lesson);
+
+      // open the chat widget if present
+      var ask = document.getElementById('orient-ask-link');
+      if (ask) ask.addEventListener('click', function (e) {
+        e.preventDefault();
+        var launch = document.querySelector('.c138chat-launch');
+        if (launch) launch.click();
+      });
+
+      renderQuiz(lesson, i, quiz);
+    }
+
+    function renderQuiz(lesson, i, quiz) {
+      var wrap = document.getElementById('orient-qwrap');
+      var answered = 0, correct = 0;
+      quiz.forEach(function (item, qi) {
+        var opts = item.type === 'tf' ? ['True', 'False'] : (item.options || []);
+        var correctIdx = item.type === 'tf' ? (item.answer === true ? 0 : 1) : item.answer;
+        var q = document.createElement('div');
+        q.className = 'orient-q';
+        var inner = '<p class="orient-q__q">' + esc(item.q) + '</p>';
+        opts.forEach(function (o, oi) { inner += '<button class="orient-opt" type="button" data-oi="' + oi + '">' + esc(o) + '</button>'; });
+        inner += '<div class="orient-explain" hidden></div>';
+        q.innerHTML = inner;
+        var buttons = q.querySelectorAll('.orient-opt');
+        var explain = q.querySelector('.orient-explain');
+        buttons.forEach(function (b) {
+          b.addEventListener('click', function () {
+            var oi = parseInt(b.getAttribute('data-oi'), 10);
+            buttons.forEach(function (bb) { bb.disabled = true; });
+            buttons[correctIdx].classList.add('is-correct');
+            var right = oi === correctIdx;
+            if (!right) b.classList.add('is-wrong');
+            explain.hidden = false;
+            explain.innerHTML = '<b>' + (right ? 'Correct.' : 'Not quite.') + '</b> ' + esc(item.explain || '');
+            answered++; if (right) correct++;
+            if (answered === quiz.length) finishLesson(lesson, correct, quiz.length);
+          });
+        });
+        wrap.appendChild(q);
+      });
+      if (!quiz.length) finishLesson(lesson, 0, 0);
+    }
+
+    function finishLesson(lesson, score, total) {
+      var prog = getProgress();
+      prog[lesson.id] = { done: true, score: score, total: total };
+      saveProgress(prog);
+      var doneEl = document.getElementById('orient-done');
+      var lessons = DATA.lessons || [];
+      var idx = lessons.indexOf(lesson);
+      var next = lessons[idx + 1];
+      doneEl.hidden = false;
+      doneEl.innerHTML =
+        (total ? '<div class="orient-done__score">You got ' + score + ' of ' + total + ' — nicely done.</div>' : '') +
+        (next
+          ? '<button class="btn btn--primary" id="orient-next" type="button">Next: ' + esc(next.title) + ' →</button>'
+          : '<div class="orient-done__score">🎉 That’s the pathway for now — more lessons are on the way.</div>') +
+        '<div style="margin-top:.7rem;"><button class="btn btn--ghost" id="orient-tolist" type="button">Back to all lessons</button></div>';
+      var nb = document.getElementById('orient-next');
+      if (nb) nb.addEventListener('click', function () { openLesson(idx + 1); });
+      var tl = document.getElementById('orient-tolist');
+      if (tl) tl.addEventListener('click', renderOverview);
+      try { doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+
+    document.getElementById('orient-back').addEventListener('click', renderOverview);
+    renderOverview();
+    loadAudio();
+  })();
+</script>

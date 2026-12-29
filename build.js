@@ -221,6 +221,8 @@ function generateSitemap(config, pages, blogPosts) {
   xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
   for (const page of pages) {
+    // Skip noindexed / app-only pages from the sitemap (e.g. /app-home/).
+    if (page.noindex || page.sitemap === false) continue;
     xml += `  <url>\n`;
     xml += `    <loc>https://${config.domain}${page.path}</loc>\n`;
     xml += `    <lastmod>${today}</lastmod>\n`;
@@ -259,6 +261,78 @@ function generateSitemap(config, pages, blogPosts) {
 // ─── Generate robots.txt ───────────────────────────────────────────────
 function generateRobots(config) {
   return `User-agent: *\nAllow: /\n\nSitemap: https://${config.domain}/sitemap.xml\n`;
+}
+
+// ─── Global-search deep index (search-extra.js) ─────────────────────────
+// The header search overlay (layouts/base.html) covers the ~18 app SECTIONS
+// inline. This builds the DEEP layer — individual devotionals, equip trainings,
+// and Lectio studies — so a member can search straight to a single item.
+// Generated from the real sources (devotionals.js, the equip + lectio arrays)
+// so it can never drift from what Brian edits. Emitted as /search-extra.js and
+// lazy-loaded by the overlay on first open. Best-effort: on any parse failure
+// we warn and skip that source rather than fail the build.
+function _decodeEntities(s) {
+  return String(s || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&rsquo;|&lsquo;|&#8217;|&#8216;/g, "'")
+    .replace(/&ldquo;|&rdquo;|&#8220;|&#8221;/g, '"')
+    .replace(/&mdash;|&#8212;/g, '\u2014').replace(/&ndash;|&#8211;/g, '\u2013')
+    .replace(/&hellip;|&#8230;/g, '\u2026').replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ').trim();
+}
+function _kw(/* ...parts */) {
+  return Array.prototype.slice.call(arguments).map(_decodeEntities).join(' ').toLowerCase().slice(0, 400);
+}
+// Pull a top-level `var NAME = [ ... \n  ];` array literal out of JS source and
+// eval it as pure data. These arrays are consistently formatted with the close
+// bracket on its own line, so a non-greedy match to the first `\n  ];` is far
+// more robust than hand-rolled bracket counting across quote-heavy HTML strings.
+function _extractArray(src, name) {
+  const m = src.match(new RegExp('var\\s+' + name + '\\s*=\\s*(\\[[\\s\\S]*?\\n\\s*\\])\\s*;'));
+  if (!m) return null;
+  return new Function('return (' + m[1] + ');')();
+}
+function generateSearchIndex(outputDir) {
+  const out = [];
+  // Devotionals (app-only: "Today's Word" shows only in the app) ----------
+  try {
+    const src = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'devotionals.js'), 'utf8');
+    const win = {}; new Function('window', src)(win);
+    const D = win.C138_DEVOTIONALS || {};
+    Object.keys(D.dated || {}).forEach(function (k) {
+      const d = D.dated[k];
+      out.push({ l: _decodeEntities(d.tag), l_es: d.tag_es ? _decodeEntities(d.tag_es) : '', s: 'Devotional · ' + _decodeEntities(d.ref), s_es: d.ref_es ? ('Devocional · ' + _decodeEntities(d.ref_es)) : '', h: '/app-home/?devo=' + k, k: _kw(d.tag, d.ref, d.verse, d.reflect, d.tag_es, d.ref_es, d.verse_es, 'devotional devocional palabra word'), app: true });
+    });
+    (D.pool || []).forEach(function (d, i) {
+      out.push({ l: _decodeEntities(d.tag), l_es: d.tag_es ? _decodeEntities(d.tag_es) : '', s: 'Devotional · ' + _decodeEntities(d.ref), s_es: d.ref_es ? ('Devocional · ' + _decodeEntities(d.ref_es)) : '', h: '/app-home/?devo=pool:' + i, k: _kw(d.tag, d.ref, d.verse, d.reflect, d.tag_es, d.ref_es, d.verse_es, 'devotional devocional palabra word'), app: true });
+    });
+  } catch (e) { console.warn('  WARN: search index — devotionals skipped (' + e.message + ')'); }
+  // Equip trainings -------------------------------------------------------
+  try {
+    const src = fs.readFileSync(path.join(ROOT, 'templates', 'pages', 'app-equip.html'), 'utf8');
+    const T = _extractArray(src, 'T_EN') || _extractArray(src, 'T') || [];
+    const TES = _extractArray(src, 'T_ES') || [];
+    T.forEach(function (t, i) {
+      if (!t || !t.id) return;
+      const te = TES[i] || {};
+      out.push({ l: _decodeEntities(t.title), l_es: te.title ? _decodeEntities(te.title) : '', s: 'Training · ' + _decodeEntities(t.sub), s_es: 'Entrenamiento · ' + _decodeEntities(te.sub || t.sub), h: '/equip/#' + t.id, k: _kw(t.title, t.sub, t.why, (t.steps || []).join(' '), t.tryit, te.title, te.sub, te.why, 'equip training entrenamiento capacitacion') });
+    });
+  } catch (e) { console.warn('  WARN: search index — equip skipped (' + e.message + ')'); }
+  // Lectio studies --------------------------------------------------------
+  try {
+    const src = fs.readFileSync(path.join(ROOT, 'templates', 'pages', 'app-rhythms.html'), 'utf8');
+    const LECTIO = _extractArray(src, 'LECTIO_EN') || _extractArray(src, 'LECTIO') || [];
+    const LECES = _extractArray(src, 'LECTIO_ES') || [];
+    LECTIO.forEach(function (p, i) {
+      if (!p || !p.ref) return;
+      const pe = LECES[i] || {};
+      out.push({ l: _decodeEntities(p.theme), l_es: pe.theme ? _decodeEntities(pe.theme) : '', s: 'Study · ' + _decodeEntities(p.ref), s_es: 'Estudio · ' + _decodeEntities(p.ref), h: '/rhythms/?lectio=' + i, k: _kw(p.theme, p.ref, p.read, p.think, pe.theme, pe.read, pe.think, 'lectio study estudio pasaje scripture bible') });
+    });
+  } catch (e) { console.warn('  WARN: search index — lectio skipped (' + e.message + ')'); }
+
+  fs.writeFileSync(path.join(outputDir, 'search-extra.js'), 'window.C138_SEARCH_EXTRA=' + JSON.stringify(out) + ';\n');
+  console.log('  OK: search-extra.js (' + out.length + ' deep items: devotionals + equip + studies)');
 }
 
 // ─── Agent Readiness (Markdown for Agents, llms.txt) ───────────────────
@@ -390,6 +464,9 @@ function generateLlmsTxt(config, pages, blogPosts) {
 
   out += `Pages below offer a Markdown version via \`Accept: text/markdown\` content negotiation, or by appending the linked path.\n\n## Pages\n\n`;
   for (const p of pages) {
+    // Never list noindexed / app-only pages (e.g. the app pages and the
+    // pastor-only Plan Keeper) in the machine-readable index.
+    if (p.noindex || p.sitemap === false) continue;
     const urlPath = p.path || ('/' + String(p.output || '').replace(/index\.html$/, '').replace(/\.html$/, ''));
     const t = decodeHtmlEntities(String(p.title || urlPath)).replace(/\s*[|—-].*$/, '').trim() || urlPath;
     const d = p.meta_description ? `: ${decodeHtmlEntities(p.meta_description).trim()}` : '';
@@ -821,6 +898,10 @@ function generateVariablesCSS(config) {
   --white: ${b.white};
   --muted: ${b.muted};
   --muted2: ${b.muted2};
+  --navy: ${b.accent};
+  --cream: ${b.card2};
+  --ink: ${b.black};
+  --gold-deep: ${b.gold_deep || b.gold};
   --font-heading: ${b.font_heading};
   --font-body: ${b.font_body};
   --font-accent: ${b.font_accent};
@@ -895,7 +976,15 @@ function applyMonthlyEventDates(config) {
   const buildDateUTC = getBuildDateUTC();
   const set = (evt, weekday, n, defPrefix) => {
     if (!evt) return;
-    if (evt.date_override) { evt.date_label = evt.date_override; return; }
+    // A one-off override. If `date_override_month` (YYYY-MM) is set, the override
+    // only applies while the build month matches, so a future one-off (e.g. the
+    // March 2027 Interest Night moved off Easter) can be staged now without
+    // pinning every other month until someone remembers to remove it.
+    if (evt.date_override) {
+      const bd = new Date(buildDateUTC);
+      const curYM = `${bd.getUTCFullYear()}-${String(bd.getUTCMonth() + 1).padStart(2, '0')}`;
+      if (!evt.date_override_month || evt.date_override_month === curYM) { evt.date_label = evt.date_override; return; }
+    }
     const prefix = evt.label_prefix || defPrefix;
     evt.date_label = `${prefix} · ${fmtEventDate(nextMonthlyEvent(buildDateUTC, weekday, n))}`;
   };
@@ -980,9 +1069,11 @@ function hideWatchIfEmpty(config) {
   const featured = (config.featured_videos || []).length;
   const feed = (config.feed_videos || []).length;
   if (featured + feed > 0) {
+    config.watch_enabled = true;   // /watch/ archive exists → the Live room can link to it
     console.log(`  WATCH: ${featured} featured + ${feed} from feed → building /watch/`);
     return;
   }
+  config.watch_enabled = false;    // /watch/ omitted → the Live room falls back to YouTube
   if (Array.isArray(config.pages)) config.pages = config.pages.filter((p) => p.path !== '/watch/');
   if (Array.isArray(config.nav_links)) config.nav_links = config.nav_links.filter((n) => n.href !== '/watch/');
   console.log('  WATCH: no videos (manual or feed) — /watch/ page and nav link omitted');
@@ -997,7 +1088,7 @@ function loadBlogPosts(config) {
   if (!fs.existsSync(blogDir)) return [];
 
   const files = fs.readdirSync(blogDir)
-    .filter(f => f.endsWith('.md') && !f.startsWith('_'));
+    .filter(f => f.endsWith('.md') && !f.endsWith('.es.md') && !f.startsWith('_'));
 
   const buildDateUTC = getBuildDateUTC();
   const posts = [];
@@ -1031,6 +1122,17 @@ function loadBlogPosts(config) {
       }
 
       data.content = marked.parse(bodyMd.trim());
+      // Optional Spanish body: a sibling <slug>.es.md (body only, no frontmatter).
+      // Rendered into the post page alongside the English body; a small toggle
+      // in blog-post.html shows the one matching the reader's language, falling
+      // back to English when no Spanish sibling exists.
+      try {
+        const esFile = path.join(blogDir, file.replace(/\.md$/, '.es.md'));
+        if (fs.existsSync(esFile)) {
+          const esMd = fs.readFileSync(esFile, 'utf8');
+          if (esMd.trim()) data.content_es = marked.parse(esMd.trim());
+        }
+      } catch (e) { /* missing/invalid ES body → English only */ }
       data.excerpt = data.excerpt || excerptFromHtml(data.content);
       data.meta_description = data.meta_description || data.excerpt;
       data.published_date_display = d.toLocaleDateString('en-US', {
@@ -1385,12 +1487,21 @@ async function buildSite(siteId) {
   // links to a page that no longer exists.
   const show_advent = (config.pages || []).some((p) => p.path === '/advent/');
   const show_21days = (config.pages || []).some((p) => p.path === '/21-days/');
+  // Interest Night card hides until this_interest.start (first one is Jan 2027),
+  // so a pre-January build never shows a stale December date.
+  const show_interest = (() => {
+    const s = config.this_interest && config.this_interest.start;
+    if (!s) return true;
+    const d = new Date(s);
+    return getBuildDateUTC() >= Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  })();
 
   // Build template context
   const context = {
     ...config,
     show_advent,
     show_21days,
+    show_interest,
     location: {
       name: config.business.name,
       phone: config.business.phone,
@@ -1403,6 +1514,77 @@ async function buildSite(siteId) {
       timezone: 'US/Central'
     }
   };
+
+  // ---- Website chatbot live context (pages + upcoming gatherings) ----
+  // Assembled from the already-resolved config (expired cards/pages dropped,
+  // monthly event dates applied) so the chat widget links only real pages and
+  // lists what's actually coming up. base.html injects it into the page and the
+  // widget passes it to the chat Worker per request, so it refreshes on every
+  // daily rebuild with no manual edits. Only built when the chatbot is enabled.
+  if (config.chatbot && config.chatbot.enabled) {
+    const PAGE_LABELS = {
+      '/': 'Home',
+      '/beliefs/': 'What We Believe — our statement of faith',
+      '/gatherings/': 'Gatherings & what to expect',
+      '/give/': 'Give / giving',
+      '/connect/': 'Say Hello — connect or ask a question',
+      '/app/': 'Get the Church 13:8 app',
+      '/mission/': 'Mission & Discipleship — the app hub for following Jesus together (Daily Mission + Disciple Making Communities)',
+      '/disciple/': 'What Is a Disciple? — our definition of a disciple, fully unpacked (Follow, Become, Do)',
+      '/gospel/': 'The Gospel Story — an interactive walk through the Good News, with a way to say yes to Jesus',
+      '/baptism/': 'Baptism — what it is, why it matters, and a way to ask to be baptized',
+      '/spirit/': 'The Baptism in the Holy Spirit — being filled with the Spirit, with a prayer to be filled',
+      '/equip/': 'Equip — short phone-sized trainings to help you share your faith and make disciples',
+      '/family/': 'Family Discipleship — disciple your home: the Family Table and Kids’ B.E.L.L.S.',
+      '/watch/': 'Church 13:8 TV — watch online',
+      '/advent/': 'Advent Study',
+      '/21-days/': '21 Days of Prayer & Fasting',
+    };
+    const lines = [];
+    lines.push('PAGES YOU CAN LINK TO (use the exact path in a markdown link, e.g. [What We Believe](/beliefs/)):');
+    (config.pages || []).forEach((p) => {
+      if (p && p.path && PAGE_LABELS[p.path]) lines.push(`- ${PAGE_LABELS[p.path]}: ${p.path}`);
+    });
+    // The blog is generated separately (not in pages[]) but is a real, linkable section.
+    lines.push('- Forever Jesus — our blog: /blog/');
+    lines.push('');
+    lines.push("GATHERINGS & EVENTS COMING UP (list these when asked where/when we gather; link to [our gatherings page](/gatherings/) for the full picture):");
+    const gs = Array.isArray(config.gatherings) ? config.gatherings : [];
+    if (!gs.length) {
+      lines.push('- We are in a quiet, forming season with no fixed weekly service yet. Gatherings are shared on the website and by text — the best next step is to text Pastor Brian.');
+    } else {
+      gs.forEach((item) => {
+        if (!item) return;
+        const when = [item.when, item.time].filter(Boolean).join(', ');
+        const head = [item.what, when].filter(Boolean).join(' — ');
+        const detail = (item.detail || '').trim();
+        if (head) lines.push(`- ${head}${detail ? '. ' + detail : ''}`);
+      });
+    }
+    // Concrete next Serve the City date (resolved by applyMonthlyEventDates above).
+    const ts = config.this_saturday;
+    if (ts && ts.date_label) {
+      const bits = [ts.date_label.replace(/^[^·]*·\s*/, '')]; // keep just the date
+      if (ts.time) bits.push(`at ${ts.time}`);
+      if (ts.location_name) bits.push(`(${ts.location_name})`);
+      lines.push(`- Next Serve the City date: ${bits.join(' ')}. ${(ts.note || '').trim()}`.trim());
+    }
+    // Leadership bios (same source as the beliefs page) so the bot can give
+    // basic info about Pastor Brian and Jaclyn.
+    const leaders = Array.isArray(config.leadership) ? config.leadership : [];
+    if (leaders.length) {
+      lines.push('');
+      lines.push('LEADERSHIP (basic public bios — share these if asked who leads the church or about Pastor Brian or Jaclyn; the same bios are on the [What We Believe](/beliefs/) page):');
+      leaders.forEach((p) => {
+        if (!p || !p.name) return;
+        const role = p.role ? ` (${p.role})` : '';
+        const bio = (p.bio || '').trim();
+        lines.push(`- ${p.name}${role}: ${bio}`);
+      });
+    }
+    context.chatbot_context = lines.join('\n');
+    context.chatbot_context_json = JSON.stringify(context.chatbot_context);
+  }
 
   // Generate CSS variables file (used by default + op-select themes)
   if (config.branding && config.branding.black) {
@@ -1441,6 +1623,23 @@ async function buildSite(siteId) {
   }
   // Make critical CSS available to templates
   context.critical_css = inlineCriticalCSS;
+
+  // Copy self-hosted fonts (assets/fonts/*.woff2) VERBATIM → /fonts/.
+  // Referenced by the inlined @font-face block + <link rel=preload> in base.html.
+  const srcFontsDir = path.join(assetsDir, 'fonts');
+  if (fs.existsSync(srcFontsDir)) {
+    const fontsOut = path.join(outputDir, 'fonts');
+    fs.mkdirSync(fontsOut, { recursive: true });
+    let fn = 0, fbytes = 0;
+    for (const file of fs.readdirSync(srcFontsDir)) {
+      const fp = path.join(srcFontsDir, file);
+      if (fs.statSync(fp).isFile()) {
+        fs.copyFileSync(fp, path.join(fontsOut, file));
+        fbytes += fs.statSync(fp).size; fn++;
+      }
+    }
+    console.log(`  FONTS: ${fn} self-hosted files → /fonts/ (${(fbytes / 1024).toFixed(0)} KB on disk)`);
+  }
 
   // Copy + minify JS files (process with Handlebars for config injection)
   const jsDir = path.join(outputDir, 'js');
@@ -1680,6 +1879,70 @@ async function buildSite(siteId) {
   // ── Build blog posts ──
   const blogPosts = await buildBlogPages(config, templatesDir, outputDir, context, baseLayout);
 
+  // ── Website chatbot knowledge file (published-only) ──
+  // A plain-text knowledge doc the chat widget fetches (same-origin) and passes
+  // to the Worker, so the bot can answer from real page content and blog posts.
+  // Built from the clean .md page companions written above and loadBlogPosts'
+  // already published-only list — so drafts, future-dated posts, and the
+  // unreleased rebrand can never leak in. Served at /chatbot-knowledge.txt.
+  if (config.chatbot && config.chatbot.enabled) {
+    const KB_PAGES = {
+      '/beliefs/': ['What We Believe (our statement of faith)', 2600],
+      '/gatherings/': ['Gatherings & What to Expect', 2000],
+      '/': ['Home — who we are', 1600],
+      '/give/': ['Give', 900],
+      '/connect/': ['Say Hello / Connect', 800],
+      '/app/': ['Get the Church 13:8 app (install on your phone)', 1200],
+      '/advent/': ['Advent Study', 1400],
+      '/21-days/': ['21 Days of Prayer & Fasting', 1600],
+    };
+    const kb = [
+      '=== CHURCH 13:8 — PUBLISHED SITE KNOWLEDGE ===',
+      'Answer from this real content. Cite the page or post and link it with the path shown. If something is not here, point the person to the right page or to texting Pastor Brian.',
+    ];
+    (config.pages || []).forEach((p) => {
+      if (!p || !KB_PAGES[p.path]) return;
+      const mdFile = path.join(outputDir, p.output.replace(/\.html$/, '.md'));
+      if (!fs.existsSync(mdFile)) return;
+      let txt = fs.readFileSync(mdFile, 'utf8');
+      const sep = txt.indexOf('\n\n---\n\n'); // drop the companion's title/desc/Source header
+      if (sep >= 0) txt = txt.slice(sep + 7);
+      txt = txt.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      const [label, cap] = KB_PAGES[p.path];
+      if (txt.length > cap) txt = txt.slice(0, cap).replace(/\s+\S*$/, '') + ' … (more on this page)';
+      kb.push(`\n----- PAGE: ${label} — link: ${p.path} -----\n${txt}`);
+    });
+    const livePosts = (blogPosts || []).filter((p) => p && !p._noindex);
+    if (livePosts.length) {
+      kb.push('\n----- BLOG: "Forever Jesus" (published posts, newest first; link each with the path) -----');
+      livePosts.slice(0, 18).forEach((p) => {
+        const ex = (p.excerpt || '').replace(/\s+/g, ' ').trim();
+        kb.push(`- "${p.title}" (${p.published_date_display}) — /blog/${p.slug}/${ex ? '\n  ' + ex : ''}`);
+      });
+    }
+    fs.writeFileSync(path.join(outputDir, 'chatbot-knowledge.txt'), kb.join('\n'));
+    console.log(`  CHATBOT: chatbot-knowledge.txt (${livePosts.length} posts)`);
+  }
+
+  // Static root files: copy assets/sites/<siteId>/{favicons,root}/ to the site
+  // root VERBATIM — these must NOT pass through the image→WebP pipeline.
+  //   favicons/ : the icon set (favicon.ico, PNGs) + site.webmanifest (PWA)
+  //   root/     : service worker (sw.js), offline.html, any other literal root file
+  // Referenced by the gated {{#if favicons}}/{{#if pwa}} blocks in layouts/base.html.
+  for (const sub of ['favicons', 'root']) {
+    const srcDir = path.join(ROOT, 'assets', 'sites', siteId, sub);
+    if (!fs.existsSync(srcDir)) continue;
+    let n = 0;
+    for (const file of fs.readdirSync(srcDir)) {
+      const fp = path.join(srcDir, file);
+      if (fs.statSync(fp).isFile()) { fs.copyFileSync(fp, path.join(outputDir, file)); n++; }
+    }
+    console.log(`  OK: static root files from ${sub}/ (${n} copied)`);
+  }
+
+  // Global-search deep index (devotionals + equip + studies) → /search-extra.js
+  generateSearchIndex(outputDir);
+
   // Generate sitemap.xml (includes blog posts)
   const sitemap = generateSitemap(config, pages, blogPosts);
   fs.writeFileSync(path.join(outputDir, 'sitemap.xml'), sitemap);
@@ -1708,16 +1971,48 @@ async function buildSite(siteId) {
   // Generate Agent-Native discovery docs (MCP Server Card, A2A Agent Card,
   // API Catalog, OpenAPI, auth.md, OAuth metadata) when the config opts in.
   {
+    // Global security headers (defense-in-depth), applied to every response.
+    // CSP keeps 'unsafe-inline' for scripts/styles (the app is built with inline
+    // handlers) but locks down object/base/frame-ancestors and allowlists exactly
+    // the origins the app talks to (all our Workers live under *.church138-chat.workers.dev).
+    const csp = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://*.church138-chat.workers.dev https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://analytics.ahrefs.com https://www.youtube.com https://s.ytimg.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob: https://*.church138-chat.workers.dev",
+      "connect-src 'self' https://*.church138-chat.workers.dev https://bible-api.com https://services.leadconnectorhq.com https://arise-giving-api.onrender.com https://challenges.cloudflare.com https://analytics.ahrefs.com https://www.google-analytics.com https://www.googletagmanager.com",
+      "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com https://pushpay.com https://*.pushpay.com",
+      "frame-ancestors 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "form-action 'self' https://services.leadconnectorhq.com https://pushpay.com",
+      "upgrade-insecure-requests"
+    ].join('; ');
+    const securityHeaders = [
+      '/*',
+      '  X-Content-Type-Options: nosniff',
+      '  X-Frame-Options: SAMEORIGIN',
+      '  Referrer-Policy: strict-origin-when-cross-origin',
+      '  Permissions-Policy: geolocation=(), microphone=(), camera=()',
+      '  Content-Security-Policy: ' + csp,
+      '',
+    ].join('\n');
+
     const agentNative = generateAgentNative(config, pages);
+    const parts = [securityHeaders];
     if (agentNative) {
       for (const f of agentNative.files) {
         const fp = path.join(outputDir, f.rel);
         fs.mkdirSync(path.dirname(fp), { recursive: true });
         fs.writeFileSync(fp, f.content);
       }
-      fs.writeFileSync(path.join(outputDir, '_headers'), agentNative.headers);
-      console.log(`  OK: agent-native discovery (${agentNative.files.length} docs + _headers) → MCP ${config.agent_native.mcp_endpoint || ''}`);
+      parts.push(agentNative.headers);
+      console.log(`  OK: agent-native discovery (${agentNative.files.length} docs) → MCP ${config.agent_native.mcp_endpoint || ''}`);
     }
+    fs.writeFileSync(path.join(outputDir, '_headers'), parts.join('\n'));
+    console.log(`  OK: _headers (security headers${agentNative ? ' + agent-native' : ''})`);
   }
   // NOTE: Markdown content negotiation is served by the repo-root
   // functions/_middleware.js Pages Function (shared across all sites), which

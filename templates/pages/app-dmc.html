@@ -1,0 +1,1065 @@
+<!-- DMC + Discovery Bible Study -------------------------------------------------
+     Disciple Making Communities — Church 13:8's permanent core rhythm — powered
+     by Discovery Bible Study: a reproducible, obedience-based, Spirit-led meeting
+     anyone can facilitate and hand off. Three movements each gathering:
+       Look Back (Become / In)  — care, thanks, accountability
+       Look Up   (Follow / Up)  — read, retell, discover, listen to the Spirit
+       Look Forward (Do / Out)  — "I will" + "I will tell," pray for one another
+     Unashamedly Foursquare: Jesus our Savior, Baptizer with the Holy Spirit,
+     Healer, and Soon-Coming King — yet sane, sensitive, and orderly (1 Cor 14:40).
+     Passage text is the Berean Standard Bible (public domain). Backed by the
+     church138-bells Worker (shared account with Daily Mission). Self-contained. -->
+<style>
+  :root{
+    --d-navy:#1B4C81; --d-navy2:#17406e; --d-gold:#D7B448; --d-ink:#0F2C4A;
+    --d-parch:#fdf6ee; --d-cream:#fffdf8; --d-line:#e6ddcb; --d-muted:#6b6256;
+    --d-soft:#f3ead9; --d-up:#2E6FB0; --d-in:#3C9A5F; --d-out:#CD7F2F;
+  }
+  #sticky-cta,.app-band{display:none !important}
+  /* Show the global bottom tab bar on every DMC view (Brian's request). Let the
+     layout's default in-app body padding-bottom reserve space for it. */
+  main{overflow:hidden}
+
+  .dmc{max-width:680px;margin:0 auto;min-height:100svh;background:var(--d-parch);color:var(--d-ink);
+    font-family:var(--font-body);
+    padding:0 0 40px;box-sizing:border-box;position:relative}
+  .dmc *{box-sizing:border-box}
+
+  .dtop{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.6rem;
+    padding:calc(.6rem + env(safe-area-inset-top)) .9rem .6rem;background:var(--d-navy);color:#fff}
+  .dtop__title{font-family:var(--font-heading);font-weight:700;font-size:1.12rem;flex:1 1 auto;line-height:1.1}
+  .dtop__title small{display:block;font-family:inherit;font-weight:400;font-size:.62rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--d-gold);margin-top:2px}
+  .dtop__btn{background:rgba(255,255,255,.14);border:none;color:#fff;min-width:34px;height:34px;border-radius:17px;
+    display:inline-flex;align-items:center;justify-content:center;gap:.3rem;cursor:pointer;flex:0 0 auto;
+    padding:0 .7rem;font-size:.8rem;font-weight:700}
+  .dtop__btn svg{width:16px;height:16px}
+  /* persistent room switch (Daily Mission <-> DMC), lives in the sticky top bar */
+  .roomsw{display:flex;flex:1 1 auto;max-width:252px;margin:0 .25rem;background:rgba(255,255,255,.15);border-radius:999px;padding:3px}
+  .roomsw>*{flex:1 1 0;text-align:center;font-size:.72rem;font-weight:800;color:rgba(255,255,255,.82);text-decoration:none;padding:.34rem .35rem;border-radius:999px;white-space:nowrap;line-height:1.05}
+  .roomsw>.on{background:#fff;color:var(--d-navy)}
+  .roomsw>.rs-home{flex:0 0 auto;padding:.3rem .45rem;color:rgba(255,255,255,.85);display:grid;place-items:center}
+  .roomsw>.rs-home svg{width:15px;height:15px;display:block}
+
+  .dview{display:none;animation:dfade .32s ease}
+  .dview.on{display:block}
+  @keyframes dfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .dwrap{padding:1rem .9rem 0}
+  h2.dh{font-family:var(--font-heading);font-size:1.3rem;margin:.2rem 0 .1rem;color:var(--d-ink)}
+  .dsub{color:var(--d-muted);font-size:.9rem;margin:0 0 1rem}
+  .dcard{background:var(--d-cream);border:1px solid var(--d-line);border-radius:16px;padding:1rem 1.05rem;margin:0 0 .85rem;
+    box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .dcard h3{margin:.1rem 0 .3rem;font-family:var(--font-heading);font-size:1.12rem}
+  .dcard p{margin:.25rem 0;font-size:.93rem;line-height:1.5}
+  .eyebrow{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--d-navy)}
+  .pill{display:inline-block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;
+    padding:.18rem .5rem;border-radius:999px;background:var(--d-soft);color:var(--d-navy);margin-left:.35rem}
+  .pill.fac{background:var(--d-gold);color:#3a2d00}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:999px;
+    font-weight:800;font-size:.95rem;padding:.8rem 1.25rem;cursor:pointer;text-decoration:none;line-height:1;
+    -webkit-tap-highlight-color:transparent;transition:transform .1s,filter .15s}
+  .btn:active{transform:scale(.98)}
+  .btn--gold{background:var(--d-gold);color:#3a2d00}
+  .btn--navy{background:var(--d-navy);color:#fff}
+  .btn--ghost{background:transparent;color:var(--d-navy);border:1.5px solid var(--d-navy)}
+  .btn--block{display:flex;width:100%}
+  .btn--sm{padding:.55rem .9rem;font-size:.85rem}
+  .brow{display:flex;gap:.6rem;flex-wrap:wrap;margin:.6rem 0}
+  .brow .btn{flex:1 1 auto}
+
+  label.dl{display:block;font-weight:700;font-size:.86rem;margin:.85rem 0 .3rem;color:var(--d-ink)}
+  input.di,textarea.di,select.di{width:100%;min-width:0;max-width:100%;border:1.5px solid var(--d-line);border-radius:12px;padding:.7rem .8rem;
+    font-size:1rem;font-family:inherit;background:#fff;color:var(--d-ink)}
+  /* Schedule row (How often · Day · Time): wrap on narrow screens, and let each
+     column shrink so the native time control never spills past the card. */
+  .d-sched{display:flex;gap:.6rem;flex-wrap:wrap}
+  .d-sched > div{min-width:0}
+  .d-sched__col{flex:1 1 7rem}
+  .d-sched__time{flex:0 0 7.5rem}
+  /* On phones, don't cram all three across — How often + Day share the top row
+     and Time gets its own full-width row below, so it never hugs the edge. */
+  @media (max-width:560px){
+    .d-sched__col{flex:1 1 40%}
+    .d-sched__time{flex:1 1 100%}
+    .d-sched__time .di{width:auto;min-width:9.5rem}
+  }
+  textarea.di{resize:vertical;min-height:70px;line-height:1.5}
+  .hint{font-size:.78rem;color:var(--d-muted);margin:.3rem 0 0}
+  .derr{color:#b3261e;font-size:.85rem;margin:.5rem 0 0;min-height:1em}
+
+  .trackopt{display:block;border:1.5px solid var(--d-line);border-radius:12px;padding:.7rem .85rem;margin:.4rem 0;cursor:pointer;background:#fff}
+  .trackopt.sel{border-color:var(--d-navy);background:#f3f7fc;box-shadow:0 0 0 2px rgba(27,76,129,.12)}
+  .trackopt b{font-size:.95rem}
+  .trackopt .tf{font-size:.8rem;color:var(--d-muted);margin-top:.2rem;line-height:1.45}
+  .trackopt .tc{font-size:.7rem;color:var(--d-navy);font-weight:700;margin-top:.25rem}
+
+  .members{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 0}
+  .mchip{display:inline-flex;align-items:center;gap:.35rem;background:var(--d-soft);border-radius:999px;padding:.25rem .6rem .25rem .3rem;font-size:.82rem;font-weight:600}
+  .mav{width:22px;height:22px;border-radius:50%;background:var(--d-navy);color:#fff;display:grid;place-items:center;font-size:.64rem;font-weight:800;overflow:hidden}
+  .mav img{width:100%;height:100%;object-fit:cover}
+
+  .invite{display:flex;align-items:center;gap:.5rem;background:#fff;border:1.5px dashed var(--d-gold);border-radius:12px;padding:.6rem .7rem;margin:.5rem 0}
+  .invite code{font-family:ui-monospace,Menlo,monospace;font-size:1.3rem;font-weight:800;letter-spacing:.18em;color:var(--d-navy);flex:1 1 auto}
+
+  /* meeting stepper */
+  .mv-prog{display:flex;gap:.3rem;padding:.75rem .9rem 0}
+  .mv-prog span{flex:1 1 0;height:5px;border-radius:3px;background:var(--d-line)}
+  .mv-prog span.on{background:var(--d-gold)}
+  .movelabel{display:inline-flex;align-items:center;gap:.4rem;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;padding:.2rem .55rem;border-radius:999px;color:#fff}
+  .movelabel.back{background:var(--d-in)} .movelabel.up{background:var(--d-up)} .movelabel.fwd{background:var(--d-out)}
+  .passref{font-family:var(--font-heading);font-size:1.35rem;font-weight:700;color:var(--d-navy);margin:.5rem 0 .1rem}
+  .passtitle{color:var(--d-muted);font-size:.92rem;margin:0 0 .3rem}
+  .scripture{background:#fff;border:1px solid var(--d-line);border-radius:12px;padding:.85rem .95rem;margin:.6rem 0;max-height:46svh;overflow:auto;line-height:1.62;font-size:1rem}
+  .scripture sup{color:var(--d-gold);font-weight:800;font-size:.7rem;margin-right:.15rem}
+  .srcnote{font-size:.72rem;color:var(--d-muted);margin:.35rem 0 0;text-align:right}
+  .qprompt{font-size:.95rem;font-weight:700;margin:.9rem 0 .15rem}
+  .qhelp{font-size:.82rem;color:var(--d-muted);margin:0 0 .3rem;line-height:1.45}
+  .reviewitem{background:#fff;border:1px solid var(--d-line);border-radius:12px;padding:.65rem .75rem;margin:.45rem 0}
+  .reviewitem .who{font-weight:800;font-size:.82rem;color:var(--d-navy)}
+  .reviewitem .iw{font-size:.9rem;margin:.2rem 0}
+  .reviewitem.done{opacity:.55}
+  .chk{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:700;color:var(--d-in);cursor:pointer;margin-top:.2rem}
+  .spiritbox{background:#f3f7fc;border:1px solid #cfe0f2;border-radius:12px;padding:.7rem .8rem;margin:.7rem 0}
+  .spiritbox .st{font-weight:800;color:var(--d-up);font-size:.9rem}
+  .prayerbox{background:#fcf6e6;border:1px solid #ecd999;border-radius:12px;padding:.8rem .85rem;margin:.7rem 0;font-size:.9rem;line-height:1.5}
+  .prayerbox b{color:#8a6d12}
+  /* Look Forward sequence labels + communion/sending */
+  .mseq{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--d-out);margin:1.1rem 0 -.2rem}
+  .commtog{display:flex;align-items:center;gap:.7rem;background:var(--d-cream);border:1px solid var(--d-line);border-radius:14px;padding:.75rem .9rem;margin:.85rem 0}
+  .commtog .tt{flex:1 1 auto}
+  .commtog .tt b{font-size:.92rem;color:var(--d-ink)}
+  .commtog .tt span{display:block;font-size:.78rem;color:var(--d-muted);margin-top:.15rem;line-height:1.4}
+  .sw{position:relative;width:46px;height:27px;flex:0 0 auto;border-radius:999px;background:#cfc6b4;transition:background .18s;cursor:pointer}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .sw.on{background:var(--d-in)}
+  .sw.on::after{transform:translateX(19px)}
+  .lttable{background:var(--d-cream);border:1px solid var(--d-line);border-radius:16px;padding:0;margin:.4rem 0 .85rem;overflow:hidden}
+  .lttable .ltcap{background:linear-gradient(90deg,var(--d-gold),#e7c766);padding:.55rem 1.05rem;font-family:var(--font-heading);font-weight:700;color:#3a2d00;font-size:1.05rem}
+  .lttable .ltinner{padding:.9rem 1.05rem 1.05rem}
+  .ltlit{font-size:.9rem;line-height:1.62;color:var(--d-ink);margin:0}
+  .ltref{font-size:.74rem;color:var(--d-muted);font-style:italic}
+  .ltels{margin:.75rem 0 .2rem;border-top:1px solid var(--d-line);padding-top:.7rem}
+  .ltel{font-size:.92rem;line-height:1.5;margin:.35rem 0}
+  .ltel b{color:#8a6d12}
+  .ltseal{font-family:var(--font-heading);font-size:1rem;color:var(--d-navy);margin:.65rem 0 0;line-height:1.5}
+  .ltpreside{font-size:.76rem;color:var(--d-muted);background:#f3ead9;border-radius:10px;padding:.5rem .65rem;margin:.75rem 0 0;line-height:1.45}
+  .ltsend{background:#f3f7fc;border:1px solid #cfe0f2;border-radius:16px;padding:.9rem 1.05rem;margin:.4rem 0 .85rem}
+  .ltsend .ltsendcap{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--d-up)}
+  .ltsend h3{font-family:var(--font-heading);font-weight:600;font-size:1.1rem;margin:.2rem 0 .4rem;color:var(--d-navy)}
+  .ltsend p{font-size:.93rem;line-height:1.6;margin:.3rem 0}
+  .bellsrow{display:flex;gap:.35rem;margin:.55rem 0 .3rem}
+  .bchip{flex:1 1 0;min-width:48px;text-align:center;border:1px solid var(--d-line);border-radius:10px;padding:.45rem .2rem;background:#fff}
+  .bchip .bl{display:block;font-weight:800;font-size:1rem;color:var(--d-muted);line-height:1}
+  .bchip .bn{display:block;font-size:.64rem;color:var(--d-muted);margin-top:.2rem;letter-spacing:.02em}
+  .bchip.lit{border-color:var(--d-in);background:#eef7f0}
+  .bchip.lit .bl,.bchip.lit .bn{color:var(--d-in)}
+  .roomlink{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;font-weight:700;color:var(--d-navy);text-decoration:none;border:1.5px solid var(--d-line);border-radius:999px;padding:.45rem .8rem;background:#fff}
+  .memitem{border-bottom:1px solid var(--d-line);padding-bottom:.3rem;margin-bottom:.1rem}
+  .memitem:last-child{border-bottom:none}
+  .msrow{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:.05rem 0 .3rem}
+  .mslabel{font-size:.68rem;color:var(--d-muted);font-weight:700;margin-right:.1rem}
+  .mschip{font-size:.72rem;font-weight:700;border:1.5px solid var(--d-line);background:#fff;color:var(--d-muted);border-radius:999px;padding:.24rem .6rem;cursor:pointer}
+  .mschip.on{background:#eef7f0;border-color:var(--d-in);color:var(--d-in)}
+  .mschip.on::before{content:"\2713 "}
+
+  .celebrate{text-align:center;padding:2rem 1rem}
+  .celebrate .big{font-family:var(--font-heading);font-size:1.5rem;color:var(--d-navy);margin:.3rem 0}
+
+  .bannerc{background:var(--d-navy);color:#fff;border-radius:14px;padding:.8rem .9rem;margin:0 0 .85rem;display:flex;align-items:center;gap:.7rem}
+  .bannerc .n{background:var(--d-gold);color:#3a2d00;font-weight:800;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-size:.85rem}
+  .bannerc .t{flex:1 1 auto;font-size:.88rem;font-weight:600}
+  .bannerc button{background:rgba(255,255,255,.16);border:none;color:#fff;border-radius:999px;padding:.4rem .75rem;font-weight:700;font-size:.8rem;cursor:pointer}
+
+  .leadrow{display:flex;align-items:center;gap:.5rem;padding:.55rem .2rem;border-bottom:1px solid var(--d-line)}
+  .leadrow .gen{font-size:.68rem;font-weight:800;color:#fff;background:var(--d-navy);border-radius:6px;padding:.1rem .4rem}
+  .leadrow .nm{flex:1 1 auto}
+  .leadrow .nm b{display:block;font-size:.95rem}
+  .leadrow .nm span{font-size:.76rem;color:var(--d-muted)}
+  .leadrow .hp{font-size:.74rem;text-align:right;color:var(--d-muted)}
+
+  .center{text-align:center}
+  .muted{color:var(--d-muted)}
+  .tiny{font-size:.78rem}
+  .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--d-line);border-top-color:var(--d-navy);border-radius:50%;animation:dspin .8s linear infinite;vertical-align:middle}
+  @keyframes dspin{to{transform:rotate(360deg)}}
+</style>
+
+<h1 class="vh">Disciple-Making Communities</h1>
+<div class="dmc" id="dmc" data-api="{{integrations.dmc_endpoint}}" data-nodraft>
+
+  <div class="dtop">
+    <button class="dtop__btn" id="d-back" style="display:none" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="roomsw" role="tablist" aria-label="Mission hub, Daily Mission, DMC"><a class="rs-home" href="/mission/" aria-label="Mission &amp; Discipleship hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg></a><a href="/bells/">Daily Mission</a><span class="on" aria-current="page">DMC</span></div>
+    <a class="dtop__btn" id="d-msg" href="/messages/" aria-label="Messages" style="position:relative;display:grid;place-items:center;color:inherit;text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="dMsgDot" style="display:none;position:absolute;top:1px;right:1px;width:9px;height:9px;background:var(--d-gold);border-radius:50%;border:1.5px solid var(--d-navy)"></span></a>
+    <button class="dtop__btn" id="d-home-btn" style="display:none">Home</button>
+  </div>
+
+  <div class="mv-prog" id="mv-prog" style="display:none"><span></span><span></span><span></span></div>
+
+  <!-- AUTH -->
+  <div class="dview" id="v-auth">
+    <div class="dwrap">
+      <h2 class="dh">Disciple-Making Communities <span style="font-weight:600;opacity:.6">(DMC)</span></h2>
+      <p class="dsub">A few people becoming like Jesus together — reading his Word, obeying it, and helping each other live sent. Sign in to start or join one.</p>
+      <p class="dsub" style="margin-top:-.3rem">Each week follows a simple Discovery Bible Study<button class="gloss" data-gloss="discovery-bible-study" type="button"></button> in three-thirds<button class="gloss" data-gloss="three-thirds" type="button"></button> &mdash; look back, look up, look forward.</p>
+      <p class="dsub" style="margin-top:-.3rem"><a href="/disciple/" style="color:var(--d-navy);font-weight:700">What is a disciple? &rarr;</a></p>
+      <div class="dcard">
+        <div id="auth-tabs" class="brow">
+          <button class="btn btn--navy btn--sm" id="tab-signin">Sign in</button>
+          <button class="btn btn--ghost btn--sm" id="tab-signup">Create account</button>
+        </div>
+        <form id="form-auth" autocomplete="off">
+          <div id="su-name-wrap" style="display:none">
+            <label class="dl">Your name</label>
+            <input class="di" id="su-name" maxlength="60" placeholder="First and last">
+          </div>
+          <label class="dl">Handle</label>
+          <input class="di" id="au-handle" maxlength="24" placeholder="@yourhandle" autocapitalize="none">
+          <label class="dl">Password</label>
+          <input class="di" id="au-pass" type="password" maxlength="100" placeholder="At least 6 characters">
+          <p class="hint" id="au-note">This is the same account as your Daily Mission (B.E.L.L.S.) sign-in.</p>
+          <div class="derr" id="au-err"></div>
+          <button class="btn btn--gold btn--block" id="au-go" style="margin-top:.7rem" type="submit">Sign in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="dview" id="v-home">
+    <div class="dwrap">
+      <div id="home-banner"></div>
+      <div id="home-requests"></div>
+      <h2 class="dh">Your DMCs<button class="gloss" data-gloss="dmc" type="button"></button></h2>
+      <p class="dsub" id="home-sub">The few people you're becoming like Jesus with.</p>
+      <div id="home-list"></div>
+      <div style="display:flex;flex-direction:column;gap:.6rem;margin:.6rem 0">
+        <button class="btn btn--navy btn--block" id="go-browse">Browse DMCs currently meeting</button>
+        <button class="btn btn--ghost btn--block" id="go-join">Join with a code</button>
+        <button class="btn btn--ghost btn--block" id="go-create">+ Start a DMC</button>
+      </div>
+      <div id="home-leader" style="display:none;margin-top:.4rem">
+        <button class="btn btn--ghost btn--sm btn--block" id="go-leader">Leader view — all DMCs &amp; multiplication map</button>
+      </div>
+      <div class="center" style="margin-top:1.1rem"><a class="roomlink" href="/bells/">Your Daily Mission (B.E.L.L.S.) &rarr;</a></div>
+      <p class="tiny muted center" style="margin-top:1rem">Follow &middot; Become &middot; Do &mdash; in the power of his Spirit.</p>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+  <div class="dview" id="v-create">
+    <div class="dwrap">
+      <h2 class="dh">Start a DMC</h2>
+      <p class="dsub">Three or four people is plenty. You can always invite more.</p>
+      <div class="dcard">
+        <label class="dl" for="c-name">Name your DMC</label>
+        <input class="di" id="c-name" maxlength="60" placeholder="e.g. Tuesday Night, or The Smiths' group">
+        <label class="dl">What will you read together?</label>
+        <div id="c-tracks"></div>
+        <div class="d-sched">
+          <div class="d-sched__col">
+            <label class="dl" for="c-cadence">How often</label>
+            <select class="di" id="c-cadence"><option value="weekly">Weekly</option><option value="biweekly">Every other week</option></select>
+          </div>
+          <div class="d-sched__col">
+            <label class="dl" for="c-day">Day</label>
+            <select class="di" id="c-day">
+              <option value="">—</option><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+            </select>
+          </div>
+          <div class="d-sched__time">
+            <label class="dl" for="c-time">Time</label>
+            <input class="di" id="c-time" type="time">
+          </div>
+        </div>
+        <label class="dl" for="c-loc">Where (optional)</label>
+        <input class="di" id="c-loc" maxlength="120" placeholder="A home, a coffee shop, online…">
+        <div class="derr" id="c-err"></div>
+        <button class="btn btn--gold btn--block" id="c-go" style="margin-top:.9rem">Create DMC</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOIN -->
+  <div class="dview" id="v-join">
+    <div class="dwrap">
+      <h2 class="dh">Join a DMC</h2>
+      <p class="dsub">Enter the invite code someone shared with you.</p>
+      <div class="dcard">
+        <label class="dl" for="j-code">Invite code</label>
+        <input class="di" id="j-code" maxlength="8" placeholder="e.g. 7PQK4M" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700;font-size:1.2rem">
+        <div class="derr" id="j-err"></div>
+        <button class="btn btn--gold btn--block" id="j-go" style="margin-top:.8rem">Join</button>
+      </div>
+      <p class="tiny muted center" style="margin:.9rem 0 .3rem">Don’t have a code?</p>
+      <button class="btn btn--ghost btn--block" id="go-browse2">Browse DMCs currently meeting</button>
+    </div>
+  </div>
+
+  <!-- CHOOSE YOUR PART / START REQUEST / JOIN REQUEST (shared composer) -->
+  <div class="dview" id="v-interest"><div class="dwrap" id="interest-body"></div></div>
+
+  <!-- BROWSE DMCs -->
+  <div class="dview" id="v-browse"><div class="dwrap" id="browse-body"></div></div>
+
+  <!-- REQUESTS QUEUE (leaders / pastor) -->
+  <div class="dview" id="v-requests"><div class="dwrap" id="requests-body"></div></div>
+
+  <!-- GROUP -->
+  <div class="dview" id="v-group">
+    <div class="dwrap" id="group-body"></div>
+  </div>
+
+  <!-- MANAGE -->
+  <div class="dview" id="v-manage">
+    <div class="dwrap" id="manage-body"></div>
+  </div>
+
+  <!-- MEETING -->
+  <div class="dview" id="v-meeting">
+    <div class="dwrap" id="meeting-body"></div>
+  </div>
+
+  <!-- COMMITMENTS -->
+  <div class="dview" id="v-commit">
+    <div class="dwrap">
+      <h2 class="dh">What you said you'd do</h2>
+      <p class="dsub">Keeping our word — gently, with his help. Tap one when it's done.</p>
+      <div id="commit-list"></div>
+    </div>
+  </div>
+
+  <!-- LEADER -->
+  <div class="dview" id="v-leader">
+    <div class="dwrap">
+      <h2 class="dh">All DMCs</h2>
+      <p class="dsub">Every group, by generation — so multiplication stays visible and celebrated.</p>
+      <div id="leader-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('dmc'); if(!root) return;
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+
+  // ---- identity: SHARES the Daily Mission (B.E.L.L.S.) account/token ----
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  function setToken(t){ TOKEN=t||''; try{ if(TOKEN){ localStorage.setItem('c138_bells_token',TOKEN); localStorage.setItem('c138_has_account','1'); } else localStorage.removeItem('c138_bells_token'); }catch(e){} }
+  // Return-to-origin: a generic "sign in / create account" link may arrive with
+  // ?next=/some/path so we can send the person back where they started once they
+  // authenticate. Stash it at load, validate it's a safe same-origin path.
+  var NEXT_URL=(function(){ try{ var p=new URLSearchParams(location.search).get('next')||''; return (p&&p.charAt(0)==='/'&&p.charAt(1)!=='/')?p:''; }catch(e){ return ''; } })();
+  function nextQS(){ return NEXT_URL?('?next='+encodeURIComponent(NEXT_URL)):''; }
+  function afterAuthRedirect(){ if(NEXT_URL){ location.href=NEXT_URL; return true; } return false; }
+  var ME=null;
+
+  function api(path,opts){ opts=opts||{}; var h=opts.headers||{}; if(TOKEN) h['X-Bells-Token']=TOKEN; if(opts.body&&typeof opts.body!=='string'){ h['Content-Type']='application/json'; opts.body=JSON.stringify(opts.body); } opts.headers=h; return fetch(API+path,opts).then(function(r){return r.json();}).catch(function(){return {ok:false,error:'Network trouble — try again.'};}); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function toast(m,t){ if(window.c138toast) window.c138toast(m,t); }
+  function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+  // Communion is the facilitator's call, remembered per DMC (defaults OFF — the
+  // facilitator toggles it on when the group is sharing the Table).
+  var KCOMM='c138_dmc_communion';
+  function commOn(dmcId){ try{ var m=JSON.parse(localStorage.getItem(KCOMM)||'{}'); return m[dmcId]===true; }catch(e){ return false; } }
+  function setComm(dmcId,on){ try{ var m=JSON.parse(localStorage.getItem(KCOMM)||'{}'); m[dmcId]=!!on; localStorage.setItem(KCOMM,JSON.stringify(m)); }catch(e){} }
+  function updateMsgDot(){ var d=document.getElementById('dMsgDot'); if(!d) return; api('/dm/unread').then(function(r){ d.style.display=(r&&r.ok&&r.unread>0)?'block':'none'; }).catch(function(){}); }
+  // Keep the unread-message dot live while the app is open — it was only set once
+  // at load, so a message that arrived afterward never lit the icon. Poll, and
+  // re-check whenever the tab regains focus (e.g. returning from Messages, where
+  // reading a thread clears the unread count).
+  function dotTick(){ if(ME && document.visibilityState!=='hidden') updateMsgDot(); }
+  setInterval(dotTick, 30000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') dotTick(); });
+  window.addEventListener('focus', dotTick);
+  window.addEventListener('pageshow', dotTick);
+  function initials(n){ n=String(n||'').trim(); if(!n) return '?'; var p=n.split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
+  function $(id){ return document.getElementById(id); }
+  function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); } // local tz, not UTC
+
+  var VIEWS=['auth','home','create','join','interest','browse','requests','group','meeting','commit','leader','manage'];
+  var GROUP=null; // {dmc, members} of the currently open group
+  var CAN_CREATE=false; // pastor or an existing facilitator may create a DMC directly
+  var stack=[];
+  function show(v,noPush){ if(!noPush && current && current!==v) stack.push(current); current=v;
+    VIEWS.forEach(function(x){ var el=$('v-'+x); if(el) el.classList.toggle('on',x===v); });
+    $('d-back').style.display = 'inline-flex'; // always available: internal back when drilled in, cross-page back at the top level
+    $('d-home-btn').style.display = (v==='home'||v==='auth')?'none':'inline-flex';
+    $('mv-prog').style.display='none';
+    try{ root.scrollIntoView({block:'start'}); window.scrollTo(0,0); }catch(e){}
+  }
+  var current='';
+  $('d-back').onclick=function(){
+    var p=stack.pop();
+    if(p){ show(p,true); if(p==='home'){ refreshCommitBanner(); renderReqBanner(); } return; } // drilled into a sub-view: step back within DMC (refresh home banners so a handled commitment/request clears)
+    // at the top level: go back to wherever you came from (disciple menu, hub, app home)
+    try{ if(window.history.length>1 && (!document.referrer||document.referrer.indexOf(location.origin)===0)){ history.back(); return; } }catch(e){}
+    location.href='/app-home/';
+  };
+  $('d-home-btn').onclick=function(){ stack=[]; loadHome(); };
+
+  // ---------------- AUTH ----------------
+  var mode='signin';
+  function setMode(m){ mode=m;
+    $('tab-signin').className='btn btn--sm '+(m==='signin'?'btn--navy':'btn--ghost');
+    $('tab-signup').className='btn btn--sm '+(m==='signup'?'btn--navy':'btn--ghost');
+    $('su-name-wrap').style.display=m==='signup'?'block':'none';
+    $('au-go').textContent=m==='signup'?'Create account':'Sign in';
+    $('au-note').textContent=m==='signup'?'One account works across the whole app (Daily Mission too).':'This is the same account as your Daily Mission (B.E.L.L.S.) sign-in.';
+    $('au-err').textContent='';
+  }
+  $('tab-signin').onclick=function(){setMode('signin');};
+  // New accounts are created in the full Daily Mission (B.E.L.L.S.) flow — the one
+  // place with the security question + recovery, so you can reset your login later.
+  // Account creation happens in the full Daily Mission flow; carry the return
+  // target so the person lands back where they started — or back here in DMC if
+  // they came straight to DMC (so tapping into DMC still ends up in DMC).
+  $('tab-signup').onclick=function(){ window.location.href='/bells/?next='+encodeURIComponent(NEXT_URL||'/dmc/')+'#create'; };
+  $('form-auth').onsubmit=function(e){ e.preventDefault();
+    var handle=$('au-handle').value.trim(), pass=$('au-pass').value, name=$('su-name').value.trim();
+    if(!handle||!pass){ $('au-err').textContent='Enter your handle and password.'; return; }
+    $('au-go').innerHTML='<span class="spin"></span>';
+    var body=mode==='signup'?{handle:handle,password:pass,display_name:name}:{handle:handle,password:pass};
+    api(mode==='signup'?'/signup':'/signin',{method:'POST',body:body}).then(function(r){
+      $('au-go').textContent=mode==='signup'?'Create account':'Sign in';
+      if(!r.ok){ $('au-err').textContent=r.error||'That didn’t work.'; return; }
+      setToken(r.token); ME=r.profile; if(afterAuthRedirect()) return; stack=[]; loadHome();
+    });
+  };
+
+  // ---------------- HOME ----------------
+  // The "commitment from last time" banner — rendered on load AND refreshed after
+  // a decision so it clears the moment the review is handled (not on next app open).
+  function renderCommitBanner(open){
+    var b=$('home-banner'); if(!b) return;
+    if(open>0){
+      b.innerHTML='<div class="bannerc"><span class="n">'+open+'</span><span class="t">You have '+(open===1?'a commitment':'commitments')+' from last time.</span><button id="b-commit">Review</button></div>';
+      $('b-commit').onclick=loadCommit;
+    } else { b.innerHTML=''; }
+  }
+  function refreshCommitBanner(){ api('/dmc/mine').then(function(r){ if(r&&r.ok) renderCommitBanner(r.open_commitments||0); }); }
+  function loadHome(){ show('home');
+    $('home-list').innerHTML='<div class="center" style="padding:1.5rem"><span class="spin"></span></div>';
+    api('/dmc/mine').then(function(r){
+      if(r.signed_in===false){ show('auth'); return; }
+      if(!r.ok){ $('home-list').innerHTML='<div class="dcard center"><p class="muted" style="margin:.2rem 0 .6rem">Couldn’t reach the server just now — your sign-in is safe.</p><button class="btn btn--navy btn--sm" id="d-retry">Try again</button></div>'; var rt=$('d-retry'); if(rt) rt.onclick=loadHome; return; }
+      ME=ME||{is_pastor:r.is_pastor};
+      CAN_CREATE = !!r.is_pastor || (r.dmcs||[]).some(function(d){ return d.is_facilitator; });
+      renderCommitBanner(r.open_commitments||0);
+      var list=$('home-list');
+      if(!r.dmcs.length){
+        list.innerHTML='<div class="dcard center"><p style="margin:.2rem 0 .6rem">You’re not in a DMC yet.</p><p class="tiny muted">Start one with a couple of friends, or join with a code someone gives you.</p></div>';
+        $('home-sub').textContent='A few people becoming like Jesus together.';
+      } else {
+        $('home-sub').textContent='The few people you’re becoming like Jesus with.';
+        list.innerHTML=r.dmcs.map(function(d){
+          var np=d.next_passage?('<p class="tiny muted" style="margin-top:.3rem">Next: <b>'+esc(d.next_passage.ref)+'</b> &middot; '+d.next_passage.n+' of '+d.next_passage.total+'</p>'):'';
+          var when=fmtWhen(d);
+          var meta=(when||d.location_note)?('<p class="dsub" style="margin:.2rem 0 0">'+(when?('<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v3M16 3v3"/></svg>'+esc(when)):'')+(when&&d.location_note?' &middot; ':'')+(d.location_note?esc(d.location_note):'')+'</p>'):'<p class="tiny muted" style="margin:.2rem 0 0">No day/time set yet — tap to add one in Manage.</p>';
+          var partBtn=d.is_facilitator?'':'<button class="btn btn--ghost btn--sm" data-part="'+d.id+'">Choose your part</button>';
+          return '<div class="dcard" data-open="'+d.id+'" style="cursor:pointer">'+
+            '<span class="eyebrow">'+esc(d.track_label)+'</span>'+(d.is_facilitator?'<span class="pill fac">You lead</span>':'<span class="pill">'+d.member_count+' people</span>')+
+            '<h3>'+esc(d.name)+'</h3>'+meta+np+
+            '<div class="brow" style="margin:.6rem 0 0"><button class="btn btn--gold btn--sm" data-meet="'+d.id+'">This week’s gathering &rarr;</button>'+partBtn+'</div>'+
+            '</div>';
+        }).join('');
+        Array.prototype.forEach.call(list.querySelectorAll('[data-open]'),function(c){ c.onclick=function(e){ if(e.target.getAttribute('data-meet')||e.target.getAttribute('data-part'))return; openGroup(c.getAttribute('data-open')); }; });
+        Array.prototype.forEach.call(list.querySelectorAll('[data-meet]'),function(btn){ btn.onclick=function(e){ e.stopPropagation(); startMeeting(btn.getAttribute('data-meet')); }; });
+        Array.prototype.forEach.call(list.querySelectorAll('[data-part]'),function(btn){ btn.onclick=function(e){ e.stopPropagation(); stack=['home']; openPart(btn.getAttribute('data-part')); }; });
+      }
+      $('home-leader').style.display=r.is_pastor?'block':'none';
+      renderReqBanner();
+    });
+  }
+  function renderReqBanner(){
+    var box=$('home-requests'); if(!box) return; box.innerHTML='';
+    if(!CAN_CREATE) return;
+    api('/dmc/requests').then(function(r){
+      if(!r.ok || !r.items || !r.items.length){ box.innerHTML=''; return; }
+      var n=r.new_count||0;
+      box.innerHTML='<div class="bannerc" style="cursor:pointer" id="req-banner"><span class="n">'+(n||r.items.length)+'</span><span class="t">'+(n? (n===1?'A new request':n+' new requests')+' for you' : 'Requests you’re working')+'</span><button id="req-open">Open</button></div>';
+      $('req-banner').onclick=loadRequests;
+    });
+  }
+  $('go-create').onclick=function(){ if(CAN_CREATE) openCreate(); else openStartReq(); };
+  $('go-join').onclick=function(){ $('j-code').value=''; $('j-err').textContent=''; show('join'); };
+  $('go-browse').onclick=openBrowse;
+  $('go-browse2').onclick=openBrowse;
+  $('go-leader').onclick=loadLeader;
+
+  // ---------------- CREATE ----------------
+  var TRACKS=[], chosenTrack='c2c';
+  function openCreate(){ show('create'); $('c-err').textContent='';
+    if(!TRACKS.length){ api('/dmc/tracks').then(function(r){ if(r.ok){ TRACKS=r.tracks; renderTracks(); } }); } else renderTracks();
+  }
+  function renderTracks(){
+    $('c-tracks').innerHTML=TRACKS.map(function(t){
+      return '<label class="trackopt'+(t.id===chosenTrack?' sel':'')+'" data-t="'+t.id+'"><b>'+esc(t.label)+'</b> <span class="tc">'+t.count+' gatherings</span><div class="tf">'+esc(t.for)+'</div></label>';
+    }).join('');
+    Array.prototype.forEach.call($('c-tracks').querySelectorAll('[data-t]'),function(el){ el.onclick=function(){ chosenTrack=el.getAttribute('data-t'); renderTracks(); }; });
+  }
+  $('c-go').onclick=function(){
+    var name=$('c-name').value.trim(); if(!name){ $('c-err').textContent='Give your DMC a name.'; return; }
+    $('c-go').innerHTML='<span class="spin"></span>';
+    api('/dmc/create',{method:'POST',body:{name:name,track:chosenTrack,cadence:$('c-cadence').value,meet_day:$('c-day').value,meet_time:$('c-time').value,location_note:$('c-loc').value}}).then(function(r){
+      $('c-go').textContent='Create DMC';
+      if(!r.ok){ $('c-err').textContent=r.error||'Could not create it.'; return; }
+      stack=['home']; openGroup(r.dmc.id);
+    });
+  };
+
+  // ---------------- JOIN ----------------
+  $('j-go').onclick=function(){
+    var code=$('j-code').value.trim().toUpperCase(); if(!code){ $('j-err').textContent='Enter the code.'; return; }
+    $('j-go').innerHTML='<span class="spin"></span>';
+    api('/dmc/join',{method:'POST',body:{code:code}}).then(function(r){
+      $('j-go').textContent='Join';
+      if(!r.ok){ $('j-err').textContent=r.error||'Could not join.'; return; }
+      stack=['home']; openGroup(r.dmc.id);
+    });
+  };
+
+  // ---------------- BROWSE / FIND A DMC ----------------
+  function openBrowse(){ show('browse');
+    var head='<h2 class="dh">DMCs meeting now</h2><p class="dsub">Find a group that fits your week, then ask to join — the leader and a pastor will follow up to welcome you.</p>';
+    $('browse-body').innerHTML=head+'<div class="center" style="padding:1.2rem"><span class="spin"></span></div>';
+    api('/dmc/directory').then(function(r){
+      var body=$('browse-body');
+      if(!r.ok){ body.innerHTML=head+'<div class="dcard">'+esc(r.error||'Could not load.')+'</div>'; return; }
+      if(!r.dmcs.length){ body.innerHTML=head+'<div class="dcard center"><p style="margin:.2rem 0">No DMCs are listed yet. Tap <b>Start a DMC</b> to talk with a pastor about beginning one.</p></div>'; return; }
+      body.innerHTML=head+r.dmcs.map(function(d){
+        var when=fmtWhen(d);
+        var meta=(when||d.location_note)?('<p class="dsub" style="margin:.2rem 0 0">'+(when?('<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v3M16 3v3"/></svg>'+esc(when)):'')+(when&&d.location_note?' &middot; ':'')+(d.location_note?esc(d.location_note):'')+'</p>'):'<p class="tiny muted" style="margin:.2rem 0 0">Day &amp; time still being set.</p>';
+        var led=(d.facilitator_name?('Led by '+esc(d.facilitator_name)+' &middot; '):'')+d.member_count+' '+(d.member_count===1?'person':'people');
+        var cta=d.already_in
+          ? '<button class="btn btn--ghost btn--sm" disabled style="margin-top:.55rem">You’re in this one</button>'
+          : '<button class="btn btn--gold btn--sm" data-join="'+esc(d.id)+'" data-name="'+esc(d.name)+'" style="margin-top:.55rem">Ask to join &rarr;</button>';
+        return '<div class="dcard"><span class="eyebrow">'+esc(d.track_label)+'</span><h3>'+esc(d.name)+'</h3>'+meta+
+          '<p class="tiny muted" style="margin:.25rem 0 0">'+led+'</p>'+cta+'</div>';
+      }).join('');
+      Array.prototype.forEach.call(body.querySelectorAll('[data-join]'),function(btn){ btn.onclick=function(){ askJoin(btn.getAttribute('data-join'), btn.getAttribute('data-name')); }; });
+    });
+  }
+  function askJoin(dmcId,name){
+    openInterest({ kind:'join', dmc_id:dmcId, title:'Ask to join',
+      intro:'Send a note to the leader of <b>'+esc(name)+'</b> and a pastor. They’ll reach out to welcome you and get you connected — you’re in once you’ve connected with them.',
+      label:'Add a note (optional)', placeholder:'Anything you’d like them to know?',
+      cta:'Send to the leader &amp; pastor' });
+  }
+
+  // ---------------- INTEREST COMPOSER (part / start / join) ----------------
+  function openInterest(opts){ show('interest');
+    $('interest-body').innerHTML=
+      '<h2 class="dh">'+opts.title+'</h2>'+
+      '<p class="dsub">'+opts.intro+'</p>'+
+      (opts.extraHtml||'')+
+      '<div class="dcard">'+
+        '<label class="dl">'+(opts.label||'Your message')+'</label>'+
+        '<textarea class="di" id="int-note" rows="4" maxlength="600" placeholder="'+esc(opts.placeholder||'')+'" style="resize:vertical"></textarea>'+
+        '<div class="derr" id="int-err"></div>'+
+        '<button class="btn btn--gold btn--block" id="int-go" style="margin-top:.7rem">'+opts.cta+'</button>'+
+        '<p class="tiny muted" style="margin:.6rem 0 0">This opens a conversation in Messages — you can keep talking there.</p>'+
+      '</div>';
+    $('int-go').onclick=function(){
+      var note=$('int-note').value.trim();
+      $('int-err').textContent=''; $('int-go').innerHTML='<span class="spin"></span>';
+      api('/dmc/interest',{method:'POST',body:{kind:opts.kind,dmc_id:opts.dmc_id||'',note:note}}).then(function(r){
+        if(!r.ok){ $('int-go').innerHTML=opts.cta; $('int-err').textContent=r.error||'Could not send.'; return; }
+        location.href='/messages/?conv='+encodeURIComponent(r.conv_id);
+      });
+    };
+  }
+  var PART_HELP=[
+    ['Participate','Show up, join the conversation, pray, and take your “I will” step each week. This is the heart of it — and it’s plenty.'],
+    ['Host','Open your home or find the spot and make it warm, so everyone can focus on Jesus together.'],
+    ['Shepherd','Keep an eye on how everyone’s really doing — follow up, pray, and carry each other’s burdens between gatherings.'],
+    ['Mission lead','Help the group live sent: keep “who’s your one?” in front of us and spur us on to bless and invite.'],
+    ['Apprentice','Come alongside the facilitator — help lead the gathering and learn to lead a DMC yourself. A leader in the making.']
+  ];
+  function openPart(dmcId,name){
+    var cards='<div class="dcard"><span class="eyebrow">Ways to serve</span>'+PART_HELP.map(function(p){
+      return '<div style="padding:.5rem 0;border-bottom:1px solid var(--d-line)"><b>'+esc(p[0])+'</b><p class="tiny muted" style="margin:.15rem 0 0">'+esc(p[1])+'</p></div>';
+    }).join('')+'<p class="tiny muted" style="margin:.55rem 0 0">The facilitator is one part, not the ceiling. Every part matters — a healthy group needs all of them (it’s how the Bible pictures a church, 1 Corinthians 12). Your leader or a pastor sets each person’s part as you find your place together.</p></div>';
+    openInterest({ kind:'serve', dmc_id:dmcId, title:'Choose your part',
+      intro:'Here are the ways people serve in a DMC. Tell your leader and a pastor where you’d like to help — you’ll talk it through together before you step in.',
+      extraHtml:cards, label:'How would you like to help?',
+      placeholder:'e.g. I’d love to host, or to help care for the group…',
+      cta:'Send to my leader &amp; pastor' });
+  }
+  function openStartReq(){
+    openInterest({ kind:'start', title:'Start a DMC',
+      intro:'A DMC starts with a leader and a pastor helping you get going — you won’t do it alone. Send a note about what’s stirring, and they’ll walk the next steps with you.',
+      label:'What’s on your heart?',
+      placeholder:'Who might be in it? When could you meet? What’s prompting this?',
+      cta:'Send to my pastor' });
+  }
+
+  // ---------------- REQUESTS QUEUE (leader / pastor) ----------------
+  function reqTitle(it){
+    if(it.kind==='join') return _L('Wants to join ','Quiere unirse a ')+(it.dmc_name||_L('a DMC','un DMC'));
+    if(it.kind==='serve') return _L('Wants to serve in ','Quiere servir en ')+(it.dmc_name||_L('their DMC','su DMC'));
+    return _L('Hoping to start a DMC','Con la esperanza de iniciar un DMC');
+  }
+  function loadRequests(){ show('requests');
+    var head='<h2 class="dh">Requests</h2><p class="dsub">People reaching out to join, to serve, or to start a DMC. Say hello in Messages, then take the next step together.</p>';
+    $('requests-body').innerHTML=head+'<div class="center" style="padding:1.2rem"><span class="spin"></span></div>';
+    api('/dmc/requests').then(function(r){
+      var body=$('requests-body');
+      if(!r.ok){ body.innerHTML=head+'<div class="dcard">'+esc(r.error||'Could not load.')+'</div>'; return; }
+      if(!r.items.length){ body.innerHTML=head+'<div class="dcard center"><p style="margin:.2rem 0">No open requests right now. When someone asks to join, serve, or start a DMC, it shows up here.</p></div>'; return; }
+      body.innerHTML=head+r.items.map(function(it){
+        var kindTag={join:'Wants to join',serve:'Wants to serve',start:'Wants to start'}[it.kind]||'Request';
+        var statusChip = it.status==='claimed'
+          ? '<span class="pill" style="background:#eef2f8;color:var(--d-navy)">'+(it.claimed_name?('With '+esc(it.claimed_name.split(' ')[0])):'Claimed')+'</span>'
+          : '<span class="pill fac">New</span>';
+        var note = it.note? '<p style="margin:.4rem 0 0;font-size:.92rem">&ldquo;'+esc(it.note)+'&rdquo;</p>' : '';
+        var msg='<a class="btn btn--ghost btn--sm" href="/messages/?conv='+encodeURIComponent(it.conv_id)+'" style="text-decoration:none">Open in Messages</a>';
+        var actions = it.kind==='join'
+          ? '<button class="btn btn--gold btn--sm" data-approve="'+esc(it.id)+'">Approve &amp; add &rarr;</button>'+msg+'<button class="btn btn--ghost btn--sm" data-done="'+esc(it.id)+'">Dismiss</button>'
+          : (it.status==='new'
+              ? '<button class="btn btn--navy btn--sm" data-claim="'+esc(it.id)+'">I’ve got this</button>'
+              : '<button class="btn btn--gold btn--sm" data-done="'+esc(it.id)+'">Mark done</button>')
+            + msg;
+        return '<div class="dcard"><span class="eyebrow">'+kindTag+'</span>'+statusChip+
+          '<h3 style="margin:.15rem 0 0">'+esc(it.from_name)+'</h3>'+
+          '<p class="dsub" style="margin:.1rem 0 0">'+esc(reqTitle(it))+'</p>'+note+
+          '<div class="brow" style="margin:.6rem 0 0">'+actions+'</div></div>';
+      }).join('');
+      Array.prototype.forEach.call(body.querySelectorAll('[data-approve]'),function(b){ b.onclick=function(){ b.disabled=true; b.innerHTML='<span class="spin"></span>'; api('/dmc/requests/approve',{method:'POST',body:{id:b.getAttribute('data-approve')}}).then(function(r){ if(!r.ok){ toast(r.error||'Could not approve.','err'); } else { toast('Approved — welcome them in.','ok'); } loadRequests(); }); }; });
+      Array.prototype.forEach.call(body.querySelectorAll('[data-claim]'),function(b){ b.onclick=function(){ reqUpdate(b.getAttribute('data-claim'),'claimed'); }; });
+      Array.prototype.forEach.call(body.querySelectorAll('[data-done]'),function(b){ b.onclick=function(){ reqUpdate(b.getAttribute('data-done'),'done'); }; });
+    });
+  }
+  function reqUpdate(idv,status){
+    api('/dmc/requests/update',{method:'POST',body:{id:idv,status:status}}).then(function(r){
+      if(!r.ok){ toast(r.error||'Could not update.','err'); return; }
+      loadRequests();
+    });
+  }
+
+  // ---------------- GROUP ----------------
+  var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var DAYS_ES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  // Meeting cadence line (e.g. "Mondays at 6:00pm") is built by interpolation, so
+  // the DOM translator never sees it — format it per language here.
+  function fmtWhen(d){ if(d.meet_day==null||d.meet_day==='')return ''; var es=(window.C138I18N&&C138I18N.lang&&C138I18N.lang()==='es'); if(es) return 'los '+DAYS_ES[d.meet_day]+(d.meet_time?(' a las '+fmtTime(d.meet_time)):''); return DAYS[d.meet_day]+(d.meet_time?('s at '+fmtTime(d.meet_time)):'s'); }
+  // Serving roles in a DMC — the body of Christ has many parts (1 Cor 12). The
+  // facilitator is one gift, not the ceiling; host, care, and mission lead each
+  // count as "serving your part" on the pathway.
+  var ROLE_LABEL={facilitator:'Facilitator',apprentice:'Apprentice',host:'Host',care:'Shepherd',mission:'Mission lead',member:''};
+  var PART_OPTS=[['member','Participate'],['apprentice','Apprentice'],['host','Host'],['care','Shepherd'],['mission','Mission lead']];
+  function roleBadge(role){ if(role==='facilitator') return ' <span style="color:#8a6d12">★</span>'; return ROLE_LABEL[role]?' <span style="font-size:.6rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--d-navy);background:#eef2f8;border-radius:999px;padding:.1rem .42rem;vertical-align:middle">'+ROLE_LABEL[role]+'</span>':''; }
+  function openGroup(idv){ show('group'); $('group-body').innerHTML='<div class="center" style="padding:1.5rem"><span class="spin"></span></div>';
+    api('/dmc/get?id='+encodeURIComponent(idv)).then(function(r){
+      if(!r.ok){ $('group-body').innerHTML='<div class="dcard">'+esc(r.error||'Not found.')+'</div>'; return; }
+      var d=r.dmc; GROUP={dmc:d,members:r.members,parent:r.parent||null,children:r.children||[]};
+      var when=fmtWhen(d);
+      var lineage='';
+      if(r.parent) lineage+='<p class="dsub" style="margin-top:-.5rem">Sent out from <b>'+esc(r.parent.name)+'</b> &middot; generation '+(d.generation||1)+'</p>';
+      if(r.children&&r.children.length) lineage+='<div class="dcard" style="background:#eef7f0;border-color:#bfe0c8"><span class="eyebrow" style="color:var(--d-in)">&#9733; Multiplied</span><p style="margin:.2rem 0 0">This DMC has sent out '+r.children.length+' new '+(r.children.length===1?'group':'groups')+': '+r.children.map(function(c){return esc(c.name);}).join(', ')+'.</p></div>';
+      var membersHtml=r.members.map(function(m){
+        var av=m.photo_id?('<img src="'+API+'/media/'+encodeURIComponent(m.photo_id)+'" alt="">'):initials(m.display_name);
+        var inner='<span class="mav">'+av+'</span>'+esc(m.display_name)+roleBadge(m.role);
+        if(ME && m.id!==ME.id) return '<a class="mchip" href="/messages/?to='+encodeURIComponent(m.id)+'" title="'+esc(_L('Message ','Mensaje para ')+m.display_name)+'" style="text-decoration:none;color:inherit">'+inner+'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:2px;opacity:.55"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></a>';
+        return '<span class="mchip">'+inner+'</span>';
+      }).join('');
+      // "Your part" — roles are set by a pastor or the facilitator (read-only here).
+      var partCard='';
+      if(d.status!=='archived'){
+        if(d.is_facilitator){
+          partCard='<div class="dcard"><span class="eyebrow">Your part</span><p class="tiny muted" style="margin:.2rem 0 0">You lead this DMC &mdash; thank you. Every part here matters: the host, the shepherd, and the mission lead are all part of the group working alongside you. You can set each person’s part in <b>Manage</b>.</p></div>';
+        } else {
+          var myrole=d.role||'member'; var lbl=(myrole==='member'?'Member':(ROLE_LABEL[myrole]||'Member'));
+          partCard='<div class="dcard"><span class="eyebrow">Your part</span>'+
+            '<p style="margin:.2rem 0 0;font-size:.93rem">You’re serving as <b>'+esc(lbl)+'</b> here. Not everyone is called to facilitate &mdash; and that’s good; every part matters.</p>'+
+            '<p class="tiny muted" style="margin:.35rem 0 .1rem">Want to serve in a particular way? Share it with your leader and a pastor — you’ll talk it through, then they set your part.</p>'+
+            '<button class="btn btn--gold btn--sm btn--block" id="g-part" style="margin-top:.5rem">Choose your part &rarr;</button></div>';
+        }
+      }
+      var meetingsHtml = r.meetings.length ? r.meetings.map(function(m){
+        return '<div class="tiny" style="padding:.3rem 0;border-bottom:1px solid var(--d-line)"><b>'+esc(m.passage_ref)+'</b> &middot; '+esc(m.passage_title||'')+' <span class="muted">'+(m.status==='completed'?'✓ done':'in progress')+'</span></div>';
+      }).join('') : '<p class="tiny muted">No gatherings yet — start your first one below.</p>';
+      $('group-body').innerHTML=
+        '<span class="eyebrow">'+esc(d.track_label)+'</span>'+(d.is_facilitator?'<span class="pill fac">You lead</span>':'')+
+        '<h2 class="dh" style="margin-top:.2rem">'+esc(d.name)+'</h2>'+
+        (when?'<p class="dsub">'+esc(when)+(d.location_note?(' &middot; '+esc(d.location_note)):'')+'</p>':(d.location_note?'<p class="dsub">'+esc(d.location_note)+'</p>':''))+
+        lineage+
+        '<div class="dcard" style="background:var(--d-navy);color:#fff;border-color:var(--d-navy2)">'+
+          '<span class="eyebrow" style="color:var(--d-gold)">This week</span>'+
+          '<h3 style="color:#fff">'+esc(d.next_passage?d.next_passage.ref:'Track complete')+'</h3>'+
+          (d.next_passage?'<p style="color:#dbe6f4">'+esc(d.next_passage.title)+' &middot; '+d.next_passage.n+' of '+d.next_passage.total+'</p>':'<p style="color:#dbe6f4">You’ve walked the whole track together. Start it again, or pick a new one for your next season.</p>')+
+          '<button class="btn btn--gold btn--block" id="g-start" style="margin-top:.6rem">Start this week’s gathering &rarr;</button>'+
+        '</div>'+
+        '<div class="dcard"><span class="eyebrow">Invite someone</span><p class="tiny muted" style="margin:.2rem 0 .1rem">The quickest way to multiply is to bring one more. Share this code:</p>'+
+          '<div class="invite"><code>'+esc(d.invite_code)+'</code><button class="btn btn--navy btn--sm" id="g-copy">Copy</button></div>'+
+          '<div class="members">'+membersHtml+'</div></div>'+
+        partCard+
+        '<div class="dcard"><span class="eyebrow">Our gatherings</span>'+meetingsHtml+'</div>'+
+        (d.status==='archived'?'<div class="dcard center" style="background:#faf3e3;border-color:#ecd999"><p style="margin:.1rem 0 .5rem"><b>This DMC has ended.</b> It’s kept for your records.</p></div>':'')+
+        (d.can_manage?'<button class="btn btn--ghost btn--block" id="g-manage" style="margin-top:.2rem">⚙ Manage this DMC</button>':'');
+      $('g-start').onclick=function(){ startMeeting(d.id); };
+      if($('g-part')) $('g-part').onclick=function(){ openPart(d.id, d.name); };
+      $('g-copy').onclick=function(){ var txt=_L('Join our DMC on the Church 13:8 app with code ','Únete a nuestro DMC en la app de Church 13:8 con el código ')+d.invite_code; try{ navigator.clipboard.writeText(txt); $('g-copy').textContent='Copied!'; setTimeout(function(){$('g-copy').textContent='Copy';},1500);}catch(e){} };
+      if($('g-manage')) $('g-manage').onclick=function(){ openManage(); };
+    });
+  }
+  function fmtTime(t){ var p=String(t).split(':'); if(p.length<2)return t; var h=parseInt(p[0],10),ap=h>=12?'pm':'am',h12=h%12||12; return h12+':'+p[1]+ap; }
+
+  // ---------------- MANAGE (facilitator / pastor) ----------------
+  function openManage(){ if(!GROUP)return; show('manage'); $('manage-body').innerHTML='<div class="center" style="padding:1.5rem"><span class="spin"></span></div>';
+    if(!TRACKS.length){ api('/dmc/tracks').then(function(r){ if(r.ok)TRACKS=r.tracks; renderManage(); }); } else renderManage(); }
+  function reloadManage(){ api('/dmc/get?id='+encodeURIComponent(GROUP.dmc.id)).then(function(r){ if(r.ok){ GROUP={dmc:r.dmc,members:r.members,parent:r.parent||null,children:r.children||[]}; renderManage(); } }); }
+  function renderManage(){
+    var d=GROUP.dmc, members=GROUP.members, body=$('manage-body');
+    var trackOpts=TRACKS.map(function(t){return '<option value="'+t.id+'"'+(t.id===d.track?' selected':'')+'>'+esc(t.label)+'</option>';}).join('');
+    var dayOpts=['<option value="">—</option>'].concat(DAYS.map(function(n,i){return '<option value="'+i+'"'+(String(d.meet_day)==String(i)?' selected':'')+'>'+n+'</option>';})).join('');
+    var memRows=members.map(function(m){
+      var isFac=m.role==='facilitator'; var ms=m.milestones||{};
+      var chips='<div class="msrow"><span class="mslabel">Milestones:</span>'+
+        [['said_yes','Said yes'],['baptized','Baptized'],['spirit','Spirit'],['oriented','Oriented']].map(function(k){ return '<button class="mschip'+(ms[k[0]]?' on':'')+'" data-msuid="'+m.id+'" data-mskey="'+k[0]+'" data-mson="'+(ms[k[0]]?1:0)+'">'+k[1]+'</button>'; }).join('')+'</div>';
+      var roleRow = isFac
+        ? '<div class="msrow"><span class="mslabel">Part:</span><span class="mschip on" style="cursor:default">★ Facilitator</span></div>'
+        : '<div class="msrow"><span class="mslabel">Part:</span>'+[['member','Member'],['apprentice','Apprentice'],['host','Host'],['care','Shepherd'],['mission','Mission lead']].map(function(k){ var on=(m.role||'member')===k[0]; return '<button class="mschip'+(on?' on':'')+'" data-roleuid="'+m.id+'" data-role="'+k[0]+'">'+k[1]+'</button>'; }).join('')+'</div>';
+      return '<div class="memitem"><div class="leadrow" style="border:none;padding:.3rem 0"><div class="nm"><b>'+esc(m.display_name)+(isFac?' <span style="color:#8a6d12">★</span>':'')+'</b><span>@'+esc(m.handle)+(isFac?' &middot; facilitator':'')+'</span></div>'+
+        (isFac?'':'<button class="btn btn--ghost btn--sm" data-fac="'+m.id+'">Make leader</button>')+
+        '<button class="btn btn--ghost btn--sm" data-rm="'+m.id+'" style="border-color:#d9a79e;color:#b3261e;margin-left:.3rem">Remove</button></div>'+roleRow+chips+'</div>';
+    }).join('');
+    body.innerHTML=
+      '<h2 class="dh">Manage “'+esc(d.name)+'”</h2>'+
+      '<div class="dcard"><span class="eyebrow">Details</span>'+
+        '<label class="dl" for="e-name">Name</label><input class="di" id="e-name" maxlength="60" value="'+esc(d.name)+'">'+
+        '<label class="dl" for="e-track">'+_L('Study','Estudio')+'</label><select class="di" id="e-track">'+trackOpts+'</select>'+
+        '<p class="hint">'+_L('Switch to any study, any time. We remember where you were, so if you come back to a study later you pick up where you left off.','Cambia de estudio cuando quieras. Recordamos dónde ibas, así que si vuelves a un estudio más adelante, retomas donde lo dejaste.')+'</p>'+
+        '<div class="d-sched"><div class="d-sched__col"><label class="dl" for="e-cadence">How often</label><select class="di" id="e-cadence"><option value="weekly"'+(d.cadence==='weekly'?' selected':'')+'>Weekly</option><option value="biweekly"'+(d.cadence==='biweekly'?' selected':'')+'>Every other week</option></select></div>'+
+        '<div class="d-sched__col"><label class="dl" for="e-day">Day</label><select class="di" id="e-day">'+dayOpts+'</select></div>'+
+        '<div class="d-sched__time"><label class="dl" for="e-time">Time</label><input class="di" id="e-time" type="time" value="'+esc(d.meet_time||'')+'"></div></div>'+
+        '<label class="dl" for="e-loc">Where</label><input class="di" id="e-loc" maxlength="120" value="'+esc(d.location_note||'')+'">'+
+        '<div class="derr" id="e-err"></div>'+
+        '<button class="btn btn--gold btn--block" id="e-save" style="margin-top:.7rem">Save changes</button>'+
+      '</div>'+
+      '<div class="dcard"><span class="eyebrow">Add someone</span>'+
+        '<p class="qhelp" style="margin:.2rem 0 .5rem">Add a member by their handle — they’ll be in the group right away. (They need a Church 13:8 account, the same one they use for the Daily Mission.) People can also <b>ask to join</b>, and you approve them below in Requests.</p>'+
+        '<div style="display:flex;gap:.5rem;align-items:flex-start"><input class="di" id="add-handle" maxlength="24" placeholder="@handle" autocapitalize="none" style="flex:1 1 auto;margin:0"><button class="btn btn--gold btn--sm" id="add-go" style="flex:0 0 auto">Add</button></div>'+
+        '<div class="derr" id="add-err"></div>'+
+      '</div>'+
+      '<div class="dcard"><span class="eyebrow">People, parts &amp; milestones</span><p class="qhelp" style="margin:.2rem 0 .5rem">Give each person a <b>part</b> — Apprentice, Host, Shepherd, or Mission lead — so everyone has a place, not just the facilitator; any part lights &ldquo;Serving your part&rdquo; on their pathway. And tap a milestone to check it for someone (e.g. already said yes and baptized).</p>'+(memRows||'<p class="tiny muted">No active members.</p>')+'</div>'+
+      '<div class="dcard"><span class="eyebrow">Multiply &mdash; send someone out</span>'+
+        '<p class="qhelp" style="margin:.2rem 0 .4rem">When someone’s ready, send them out to start their own DMC. It stays linked to this one &mdash; your generations grow.</p>'+
+        (members.length<2?'<p class="tiny muted">You’ll be able to send someone out once another person has joined.</p>':'<div id="so-area"><button class="btn btn--navy btn--block" id="m-sendout">Send someone out &rarr;</button></div>')+
+      '</div>'+
+      '<div class="dcard"><span class="eyebrow">End this DMC</span>'+
+        (d.status==='archived'
+          ? '<p class="tiny muted" style="margin:.2rem 0 .5rem">This DMC has ended. Bring it back any time.</p><button class="btn btn--navy btn--block" id="e-react">Reactivate this DMC</button>'
+          : '<p class="tiny muted" style="margin:.2rem 0 .5rem">Ending archives it — hidden from active lists, but kept, so history and the multiplication map stay intact. Reversible.</p><button class="btn btn--ghost btn--block" id="e-archive">End (archive) this DMC</button>')+
+        (d.can_delete?'<button class="btn btn--block" id="e-delete" style="margin-top:.6rem;background:#b3261e;color:#fff">Delete permanently</button><p class="tiny muted" style="margin-top:.35rem">Pastor only. Wipes the group and all its gatherings for good — can’t be undone.</p>':'')+
+      '</div>';
+    $('e-save').onclick=function(){ $('e-save').innerHTML='<span class="spin"></span>';
+      api('/dmc/update',{method:'POST',body:{dmc_id:d.id,name:$('e-name').value,track:$('e-track').value,cadence:$('e-cadence').value,meet_day:$('e-day').value,meet_time:$('e-time').value,location_note:$('e-loc').value}}).then(function(r){
+        if(!r.ok){ $('e-err').textContent=r.error||'Could not save.'; $('e-save').textContent='Save changes'; return; }
+        reloadManage();
+      }); };
+    if($('add-go')) $('add-go').onclick=function(){
+      var h=$('add-handle').value.trim(); $('add-err').textContent='';
+      if(!h){ $('add-err').textContent='Enter a handle.'; return; }
+      $('add-go').innerHTML='<span class="spin"></span>';
+      api('/dmc/add',{method:'POST',body:{dmc_id:d.id,handle:h}}).then(function(r){
+        $('add-go').textContent='Add';
+        if(!r.ok){ $('add-err').textContent=r.error||'Could not add.'; return; }
+        $('add-handle').value=''; reloadManage();
+      });
+    };
+    Array.prototype.forEach.call(body.querySelectorAll('[data-fac]'),function(b){ b.onclick=function(){ api('/dmc/facilitator',{method:'POST',body:{dmc_id:d.id,user_id:b.getAttribute('data-fac')}}).then(function(r){ if(!r.ok){toast(r.error||'Could not update.','err');return;} reloadManage(); }); }; });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-rm]'),function(b){ b.onclick=function(){ if(!confirm(_L('Remove this person from the DMC?','¿Quitar a esta persona del DMC?')))return; api('/dmc/member/remove',{method:'POST',body:{dmc_id:d.id,user_id:b.getAttribute('data-rm')}}).then(function(r){ if(!r.ok){toast(r.error||'Could not remove.','err');return;} toast('Removed.','ok'); reloadManage(); }); }; });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-msuid]'),function(b){ b.onclick=function(){ var on=b.getAttribute('data-mson')==='1'; api('/journey/milestone',{method:'POST',body:{user_id:b.getAttribute('data-msuid'),key:b.getAttribute('data-mskey'),done:!on}}).then(function(r){ if(!r.ok){toast(r.error||'Could not update.','err');return;} reloadManage(); }); }; });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-roleuid]'),function(b){ b.onclick=function(){ api('/dmc/role',{method:'POST',body:{dmc_id:d.id,user_id:b.getAttribute('data-roleuid'),role:b.getAttribute('data-role')}}).then(function(r){ if(!r.ok){toast(r.error||'Could not update.','err');return;} reloadManage(); }); }; });
+    if($('e-archive')) $('e-archive').onclick=function(){ if(!confirm(_L('End this DMC? It will be archived — you can bring it back any time.','¿Finalizar este DMC? Se archivará — puedes recuperarlo cuando quieras.')))return; api('/dmc/archive',{method:'POST',body:{dmc_id:d.id,status:'archived'}}).then(function(){ stack=[]; loadHome(); }); };
+    if($('e-react')) $('e-react').onclick=function(){ api('/dmc/archive',{method:'POST',body:{dmc_id:d.id,status:'active'}}).then(function(){ openGroup(d.id); }); };
+    if($('e-delete')) $('e-delete').onclick=function(){ if(!confirm(_L('Permanently delete “'+d.name+'” and ALL its gatherings? This cannot be undone.','¿Eliminar permanentemente «'+d.name+'» y TODAS sus reuniones? Esto no se puede deshacer.')))return; api('/dmc/delete',{method:'POST',body:{dmc_id:d.id}}).then(function(r){ if(!r.ok){toast(r.error||'Could not delete.','err');return;} toast('DMC deleted.','ok'); stack=[]; loadHome(); }); };
+    if($('m-sendout')) $('m-sendout').onclick=renderSendout;
+  }
+
+  function renderSendout(){
+    var d=GROUP.dmc, members=GROUP.members, area=$('so-area'); if(!area) return;
+    var appOpts=members.map(function(m){ return '<option value="'+m.id+'">'+esc(m.display_name)+(m.role==='facilitator'?' (leads here)':'')+'</option>'; }).join('');
+    var trackOpts=TRACKS.map(function(t){ return '<option value="'+t.id+'"'+(t.id===d.track?' selected':'')+'>'+esc(t.label)+'</option>'; }).join('');
+    var bringRows=members.map(function(m){ return '<label class="trackopt" style="display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:.5rem .7rem"><input type="checkbox" value="'+m.id+'" style="width:18px;height:18px"> '+esc(m.display_name)+'</label>'; }).join('');
+    area.innerHTML=
+      '<label class="dl">Who are you sending out to lead it?</label><select class="di" id="so-app">'+appOpts+'</select>'+
+      '<label class="dl">Name their new DMC</label><input class="di" id="so-name" maxlength="60" placeholder="'+esc(d.name)+' — the next one">'+
+      '<label class="dl">Reading plan for the new group</label><select class="di" id="so-track">'+trackOpts+'</select>'+
+      '<label class="dl">Send anyone along with them? (optional)</label><div id="so-bring">'+bringRows+'</div>'+
+      '<p class="hint">Whoever you send — and anyone you send with them — moves into the new DMC.</p>'+
+      '<div class="derr" id="so-err"></div>'+
+      '<button class="btn btn--gold btn--block" id="so-go" style="margin-top:.6rem">Send out &amp; start their DMC</button>'+
+      '<button class="btn btn--ghost btn--block" id="so-cancel" style="margin-top:.4rem">Cancel</button>';
+    $('so-cancel').onclick=function(){ renderManage(); };
+    $('so-go').onclick=function(){
+      var app=$('so-app').value, name=$('so-name').value.trim();
+      if(!name){ $('so-err').textContent='Name the new DMC.'; return; }
+      var bring=Array.prototype.slice.call(document.querySelectorAll('#so-bring input:checked')).map(function(c){return c.value;}).filter(function(v){return v!==app;});
+      $('so-go').innerHTML='<span class="spin"></span>';
+      api('/dmc/multiply',{method:'POST',body:{dmc_id:d.id,apprentice:app,name:name,track:$('so-track').value,members:bring}}).then(function(r){
+        if(!r.ok){ $('so-err').textContent=r.error||'Could not send out.'; $('so-go').textContent='Send out & start their DMC'; return; }
+        sendoutCelebrate(r.dmc);
+      });
+    };
+  }
+  function sendoutCelebrate(child){
+    $('mv-prog').style.display='none';
+    $('manage-body').innerHTML='<div class="celebrate"><div style="font-size:2.2rem">✨</div><div class="big">You’ve multiplied!</div>'+
+      '<p>A new DMC is born &mdash; <b>generation '+(child.generation||2)+'</b>. This is the whole point: disciples who make disciples.</p>'+
+      '<p class="muted" style="margin-top:.6rem">Share this code so they can gather:</p>'+
+      '<div class="invite" style="max-width:260px;margin:.4rem auto"><code>'+esc(child.invite_code)+'</code><button class="btn btn--navy btn--sm" id="so-copy">Copy</button></div>'+
+      '<p class="tiny muted">They’ll find the new DMC in their own list. You’ll see it under this group’s lineage'+(GROUP.dmc.can_delete?' and in the Leader view map':'')+'.</p>'+
+      '<div class="brow" style="margin-top:1.1rem"><button class="btn btn--navy btn--block" id="so-back">Back to this DMC</button></div></div>';
+    $('so-copy').onclick=function(){ try{ navigator.clipboard.writeText(_L('Join our DMC on the Church 13:8 app with code ','Únete a nuestro DMC en la app de Church 13:8 con el código ')+child.invite_code); $('so-copy').textContent='Copied!'; }catch(e){} };
+    $('so-back').onclick=function(){ openGroup(GROUP.dmc.id); };
+  }
+
+  // ---------------- MEETING (the three-thirds) ----------------
+  var MT=null; // current meeting state
+  function startMeeting(dmcId){ show('meeting'); $('meeting-body').innerHTML='<div class="center" style="padding:2rem"><span class="spin"></span></div>';
+    var _ml=''; try{ _ml=localStorage.getItem('c138_lang')||'en'; }catch(e){}
+    api('/dmc/meeting/start',{method:'POST',body:{dmc_id:dmcId,lang:(_ml==='es'?'es':'en')}}).then(function(r){
+      if(!r.ok){ $('meeting-body').innerHTML='<div class="dcard">'+esc(r.error||'Could not start.')+'</div>'; return; }
+      MT={dmcId:dmcId,meeting:r.meeting,passage:r.passage,review:r.review||[],track:r.track,step:0,
+        is_facilitator:!!r.is_facilitator,myCommit:r.my_commitment||{i_will:'',i_will_tell:''},bellsWeek:null};
+      restoreDraftLocal();
+      api('/dmc/bells-week').then(function(bw){ MT.bellsWeek=(bw&&bw.habits)||{}; renderStep(); });
+    });
+  }
+  function bellsPanel(){ var h=MT.bellsWeek||{}; var defs=[['bless','B'],['eat','E'],['listen','L'],['learn','L'],['sent','S']];
+    var chips=defs.map(function(d){ var n=h[d[0]]||0; return '<div class="bchip'+(n>0?' lit':'')+'"><span class="bl">'+d[1]+'</span><span class="bn">'+(n>0?n:'–')+'</span></div>'; }).join('');
+    return '<div class="dcard"><span class="eyebrow">Your week of loving people &middot; B.E.L.L.S.</span>'+
+      '<p class="qhelp" style="margin:.2rem 0 .1rem">What you logged in your Daily Mission these 7 days. Share a story from one — and notice any you’d love to lean into.</p>'+
+      '<div class="bellsrow">'+chips+'</div>'+
+      '<a class="roomlink" href="/bells/" style="margin-top:.3rem">Open Daily Mission →</a></div>';
+  }
+  function prog(step){ var el=$('mv-prog'); el.style.display='flex'; var sp=el.children; for(var i=0;i<3;i++) sp[i].className=i<=step?'on':''; }
+  function saveDiscover(){ if(!MT)return Promise.resolve(); return api('/dmc/meeting/discover',{method:'POST',body:{meeting_id:MT.meeting.id,about_god:MT.meeting.about_god,about_jesus:MT.meeting.about_jesus,about_people:MT.meeting.about_people,spirit_notes:MT.meeting.spirit_notes}}); }
+  function saveCommit(){ if(!MT)return Promise.resolve({ok:true}); return api('/dmc/meeting/commit',{method:'POST',body:{meeting_id:MT.meeting.id,i_will:MT.myCommit.i_will,i_will_tell:MT.myCommit.i_will_tell}}); }
+
+  // ---- Autosave: keep answers safe the instant they're typed ----
+  // Layer 1: a synchronous on-device draft (survives app close / reload, works offline).
+  // Layer 2: a debounced push to the server, also flushed when a field loses focus.
+  function draftKey(){ return MT&&MT.meeting? 'c138_dmc_draft_'+MT.meeting.id : ''; }
+  function saveDraftLocal(){ if(!MT)return; try{ localStorage.setItem(draftKey(),JSON.stringify({
+    about_god:MT.meeting.about_god||'',about_jesus:MT.meeting.about_jesus||'',about_people:MT.meeting.about_people||'',spirit_notes:MT.meeting.spirit_notes||'',
+    i_will:MT.myCommit.i_will||'',i_will_tell:MT.myCommit.i_will_tell||'',t:Date.now()})); }catch(e){} }
+  function clearDraftLocal(){ if(!MT)return; try{ localStorage.removeItem(draftKey()); }catch(e){} }
+  function restoreDraftLocal(){ if(!MT)return; try{ var d=JSON.parse(localStorage.getItem(draftKey())||'null'); if(!d)return;
+    // Only fill fields the server doesn't already have, so a recovered draft never clobbers saved work.
+    if(d.about_god&&!MT.meeting.about_god) MT.meeting.about_god=d.about_god;
+    if(d.about_jesus&&!MT.meeting.about_jesus) MT.meeting.about_jesus=d.about_jesus;
+    if(d.about_people&&!MT.meeting.about_people) MT.meeting.about_people=d.about_people;
+    if(d.spirit_notes&&!MT.meeting.spirit_notes) MT.meeting.spirit_notes=d.spirit_notes;
+    if(d.i_will&&!MT.myCommit.i_will) MT.myCommit.i_will=d.i_will;
+    if(d.i_will_tell&&!MT.myCommit.i_will_tell) MT.myCommit.i_will_tell=d.i_will_tell;
+  }catch(e){} }
+  var _saveT=null,_savePend={d:false,c:false};
+  function queueSave(which){ saveDraftLocal(); if(which==='c')_savePend.c=true; else _savePend.d=true;
+    if(_saveT)clearTimeout(_saveT); _saveT=setTimeout(flushSave,900); }
+  function flushSave(){ if(_saveT){clearTimeout(_saveT);_saveT=null;} if(!MT)return Promise.resolve();
+    var jobs=[]; if(_savePend.d){_savePend.d=false; jobs.push(saveDiscover().catch(function(){})); }
+    if(_savePend.c){_savePend.c=false; jobs.push(saveCommit().catch(function(){})); }
+    return Promise.all(jobs); }
+
+  // Communion liturgy (shown when the facilitator toggle is on) + the sending forth.
+  // All strings are bilingual inline via _L so they translate offline, injected or not.
+  function liturgyHtml(comm){
+    var h='';
+    if(comm){
+      h+='<p class="mseq">'+_L('3 · The Lord’s Table','3 · La Mesa del Señor')+'</p>'+
+         '<div class="lttable"><div class="ltcap">🍞 '+_L('The Lord’s Table','La Mesa del Señor')+'</div><div class="ltinner">'+
+           '<p class="ltlit">'+_L(
+             'On the night he was betrayed, the Lord Jesus took bread, gave thanks, broke it, and said, “This is my body, which is for you; do this in remembrance of me.” In the same way he took the cup, saying, “This cup is the new covenant in my blood; do this, as often as you drink it, in remembrance of me.” For as often as you eat this bread and drink this cup, you proclaim the Lord’s death until he comes. <span class="ltref">— 1 Corinthians 11:23–26</span>',
+             'La noche que fue entregado, el Señor Jesús tomó pan; y habiendo dado gracias, lo partió, y dijo: «Esto es mi cuerpo que por vosotros es partido; haced esto en memoria de mí.» Asimismo tomó la copa, diciendo: «Esta copa es el nuevo pacto en mi sangre; haced esto todas las veces que la bebiereis, en memoria de mí.» Porque todas las veces que comiereis este pan, y bebiereis esta copa, la muerte del Señor anunciáis hasta que venga. <span class="ltref">— 1 Corintios 11:23–26</span>')+'</p>'+
+           '<p class="ltlit" style="margin-top:.55rem">'+_L('Examine your hearts, be at peace with one another, and come.','Examinen su corazón, estén en paz unos con otros, y vengan.')+'</p>'+
+           '<div class="ltels"><div class="ltel"><b>'+_L('The bread —','El pan —')+'</b> <span>'+_L('the body of Christ, given for you.','el cuerpo de Cristo, dado por ti.')+'</span></div>'+
+             '<div class="ltel"><b>'+_L('The cup —','La copa —')+'</b> <span>'+_L('the new covenant in his blood, poured out for you.','el nuevo pacto en su sangre, derramada por ti.')+'</span></div></div>'+
+           '<p class="ltseal">'+_L('Savior who died, King who is coming — we remember, and we wait, until he comes.','Salvador que murió, Rey que viene — recordamos, y esperamos, hasta que venga.')+'</p>'+
+           '<p class="ltpreside">'+_L('Anyone in the group may lead the Table — the facilitator chooses who presides.','Cualquiera en el grupo puede dirigir la Mesa — el facilitador decide quién la preside.')+'</p>'+
+         '</div></div>';
+    }
+    h+='<p class="mseq">'+(comm?'4':'3')+' · '+_L('Sending forth','El envío')+'</p>'+
+       '<div class="ltsend"><span class="ltsendcap">'+_L('The sending','El envío')+'</span>'+
+         '<h3>'+_L('Go now, sent by Jesus','Vayan ahora, enviados por Jesús')+'</h3>'+
+         '<p>'+_L('Go now, sent by Jesus — Follow, Become, Do. You are the body of Christ in the Wiregrass this week. Go in the power of the Spirit; the One who calls you goes with you.','Vayan ahora, enviados por Jesús — Sigue, Transfórmate, Haz. Ustedes son el cuerpo de Cristo en el Wiregrass esta semana. Vayan en el poder del Espíritu; Aquel que los llama va con ustedes.')+'</p>'+
+         '<p>'+_L('The grace of the Lord Jesus Christ, the love of God, and the fellowship of the Holy Spirit be with you all. Amen. <span class="ltref">— 2 Corinthians 13:14</span>','La gracia del Señor Jesucristo, y el amor de Dios, y la comunión del Espíritu Santo sea con todos vosotros. Amén. <span class="ltref">— 2 Corintios 13:14</span>')+'</p>'+
+       '</div>';
+    return h;
+  }
+  // Move between the three-thirds pages (back or forward) and always land at the top.
+  function gotoStep(n){ if(!MT||n<0||n>2) return; MT.step=n; renderStep();
+    try{ if(root&&root.scrollIntoView) root.scrollIntoView({block:'start'}); window.scrollTo(0,0); }catch(e){} }
+  function renderStep(){ prog(MT.step); var body=$('meeting-body');
+    var p=MT.passage, ref=p.ref||MT.meeting.passage_ref;
+    if(MT.step===0){
+      // LOOK BACK
+      var rev=MT.review.length ? MT.review.map(function(it){
+        return '<div class="reviewitem'+(it.status==='done'?' done':'')+'" data-rv="'+it.id+'"><div class="who">'+esc(it.display_name)+'</div>'+
+          (it.i_will?'<div class="iw"><b>I will:</b> '+esc(it.i_will)+'</div>':'')+
+          (it.i_will_tell?'<div class="iw"><b>I’ll tell:</b> '+esc(it.i_will_tell)+'</div>':'')+
+          (it.status==='done'?'<div class="tiny" style="color:var(--d-in);font-weight:700">✓ Done</div>':'<span class="chk" data-done="'+it.id+'">○ Mark it done</span>')+'</div>';
+      }).join('') : '<p class="tiny muted">Nothing to review yet — this looks like your first gathering. Welcome!</p>';
+      body.innerHTML=
+        '<span class="movelabel back">← Look Back</span><span class="pill">Become &middot; In</span>'+
+        '<h2 class="dh" style="margin-top:.4rem">How’s it really going with you?</h2>'+
+        '<div class="dcard"><p class="qprompt">Go around the circle:</p>'+
+          '<p class="qhelp">&bull; How are you, honestly? &nbsp;&bull; What are you thankful for? &nbsp;&bull; What’s weighing on you? (we’ll pray)</p></div>'+
+        '<div class="dcard"><span class="eyebrow">Last time, we said we would…</span><p class="qhelp">Grace, not guilt. Celebrate every step — and carry forward what’s unfinished.</p>'+rev+'</div>'+
+        bellsPanel()+
+        '<button class="btn btn--gold btn--block" id="m-next">Into the Word &rarr;</button>';
+      Array.prototype.forEach.call(body.querySelectorAll('[data-done]'),function(el){ el.onclick=function(){ var cid=el.getAttribute('data-done');
+        api('/dmc/commitment/done',{method:'POST',body:{id:cid}}).then(function(){ MT.review.forEach(function(x){ if(x.id===cid)x.status='done'; }); renderStep(); }); }; });
+      $('m-next').onclick=function(){ gotoStep(1); };
+    }
+    else if(MT.step===1){
+      // LOOK UP
+      var verses = p.verses&&p.verses.length ? p.verses.map(function(v){ return '<sup>'+v.v+'</sup>'+esc(v.t)+' '; }).join('') : '';
+      var _ulang=''; try{ _ulang=localStorage.getItem('c138_lang')||'en'; }catch(e){}
+      var _es=(_ulang==='es');
+      var _bkmap={'Genesis':'Génesis','Exodus':'Éxodo','Leviticus':'Levítico','Numbers':'Números','Deuteronomy':'Deuteronomio','Joshua':'Josué','Judges':'Jueces','Ruth':'Rut','1 Samuel':'1 Samuel','2 Samuel':'2 Samuel','1 Kings':'1 Reyes','2 Kings':'2 Reyes','1 Chronicles':'1 Crónicas','2 Chronicles':'2 Crónicas','Ezra':'Esdras','Nehemiah':'Nehemías','Esther':'Ester','Job':'Job','Psalm':'Salmos','Psalms':'Salmos','Proverbs':'Proverbios','Ecclesiastes':'Eclesiastés','Song of Solomon':'Cantares','Isaiah':'Isaías','Jeremiah':'Jeremías','Lamentations':'Lamentaciones','Ezekiel':'Ezequiel','Daniel':'Daniel','Hosea':'Oseas','Joel':'Joel','Amos':'Amós','Obadiah':'Abdías','Jonah':'Jonás','Micah':'Miqueas','Nahum':'Nahúm','Habakkuk':'Habacuc','Zephaniah':'Sofonías','Haggai':'Hageo','Zechariah':'Zacarías','Malachi':'Malaquías','Matthew':'Mateo','Mark':'Marcos','Luke':'Lucas','John':'Juan','Acts':'Hechos','Romans':'Romanos','1 Corinthians':'1 Corintios','2 Corinthians':'2 Corintios','Galatians':'Gálatas','Ephesians':'Efesios','Philippians':'Filipenses','Colossians':'Colosenses','1 Thessalonians':'1 Tesalonicenses','2 Thessalonians':'2 Tesalonicenses','1 Timothy':'1 Timoteo','2 Timothy':'2 Timoteo','Titus':'Tito','Philemon':'Filemón','Hebrews':'Hebreos','James':'Santiago','1 Peter':'1 Pedro','2 Peter':'2 Pedro','1 John':'1 Juan','2 John':'2 Juan','3 John':'3 Juan','Jude':'Judas','Revelation':'Apocalipsis'};
+      function _esRef(r){ if(!_es) return r; return r.replace(/^((?:[123]\s)?[A-Za-z][A-Za-z ]*?)(\s*\d)/,function(_,bk,rest){ bk=bk.trim(); return (_bkmap[bk]||bk)+rest; }); }
+      var nivHref = 'https://www.biblegateway.com/passage/?search='+encodeURIComponent(_esRef(ref))+'&version='+(_es?'NVI':'NIV');
+      var nivBtn = '<a class="btn btn--ghost btn--sm btn--block" href="'+nivHref+'" target="_blank" rel="noopener" style="margin-top:.45rem;text-decoration:none">'+(_es?'Léelo en la NVI &rarr;':'Read it in the NIV 2011 &rarr;')+'</a>';
+      var scripture = (verses
+        ? '<div class="scripture">'+verses+'</div><p class="srcnote">'+esc(p.translation||'Berean Standard Bible (public domain)')+'</p>'
+        : '<p class="qhelp">Open your Bibles to <b>'+esc(ref)+'</b> and read it aloud together.</p>')
+        + nivBtn;
+      body.innerHTML=
+        '<span class="movelabel up">↻ Look Up</span><span class="pill">Follow &middot; Up</span>'+
+        '<div class="passref">'+esc(ref)+'</div><div class="passtitle">'+esc(MT.meeting.passage_title||'')+'</div>'+
+        '<div class="dcard"><p class="qprompt">1&nbsp;&middot;&nbsp;Read it aloud.</p><p class="qhelp">Read it twice, by two people. Then have someone <b>retell it</b> in their own words — Bibles closed. (You don’t have to be an expert; the Word teaches us.)</p>'+scripture+'</div>'+
+        '<div class="dcard"><p class="qprompt">2&nbsp;&middot;&nbsp;Discover together.</p>'+
+          '<label class="dl">What does this show us about God?</label><textarea class="di" id="m-god" placeholder="His character, his heart, what he is like…">'+esc(MT.meeting.about_god)+'</textarea>'+
+          '<label class="dl">What does this show us about Jesus?</label><textarea class="di" id="m-jesus" placeholder="Where he’s promised, pictured, or at work — and what it stirs in me…">'+esc(MT.meeting.about_jesus)+'</textarea>'+
+          '<label class="dl">What does this show us about people — and about me?</label><textarea class="di" id="m-ppl" placeholder="About us, and what it means for how I live…">'+esc(MT.meeting.about_people)+'</textarea>'+
+        '</div>'+
+        (MT.meeting.focus?'<div class="dcard" style="background:#fff8e6;border-color:#ecd9a0"><p class="qprompt" style="color:#9a7b1f">'+_L('Going deeper','Para profundizar')+'</p><p class="qhelp" style="font-weight:600;color:var(--d-ink,#1c2430)">'+esc(MT.meeting.focus)+'</p></div>':'')+
+        '<div class="spiritbox"><div class="st">Listen to the Spirit</div><p class="qhelp" style="margin:.3rem 0">Quiet your hearts for a moment. Is the Spirit highlighting anything — a word, a picture, a nudge, someone to pray for? Welcome him; keep it gentle and orderly (1 Corinthians 14:40).</p>'+
+          '<textarea class="di" id="m-spirit" placeholder="Anything the Spirit seems to be saying…">'+esc(MT.meeting.spirit_notes)+'</textarea></div>'+
+        '<div class="brow">'+
+          '<button class="btn btn--ghost" id="m-back" type="button" style="flex:0 0 auto">&larr; '+_L('Look Back','Mira atrás')+'</button>'+
+          '<button class="btn btn--gold" id="m-next">How will we respond? &rarr;</button>'+
+        '</div>';
+      $('m-god').oninput=function(){MT.meeting.about_god=this.value; queueSave('d');};
+      $('m-jesus').oninput=function(){MT.meeting.about_jesus=this.value; queueSave('d');};
+      $('m-ppl').oninput=function(){MT.meeting.about_people=this.value; queueSave('d');};
+      $('m-spirit').oninput=function(){MT.meeting.spirit_notes=this.value; queueSave('d');};
+      $('m-god').onblur=$('m-jesus').onblur=$('m-ppl').onblur=$('m-spirit').onblur=flushSave;
+      $('m-back').onclick=function(){ saveDiscover(); gotoStep(0); };
+      $('m-next').onclick=function(){ $('m-next').innerHTML='<span class="spin"></span>'; saveDiscover().then(function(){ gotoStep(2); }); };
+    }
+    else if(MT.step===2){
+      // LOOK FORWARD
+      var comm=commOn(MT.dmcId);
+      body.innerHTML=
+        '<span class="movelabel fwd">→ Look Forward</span><span class="pill">Do &middot; Out</span>'+
+        '<h2 class="dh" style="margin-top:.4rem">So what will we do?</h2>'+
+        '<p class="mseq">'+_L('1 · Respond to the Word','1 · Responde a la Palabra')+'</p>'+
+        '<div class="dcard"><p class="qprompt">I will…</p><p class="qhelp">One specific thing you’ll obey this week because of what you read. Small and real beats big and vague.</p>'+
+          '<textarea class="di" id="m-iwill" placeholder="This week, I will…">'+esc(MT.myCommit.i_will)+'</textarea>'+
+          '<p class="qprompt" style="margin-top:.8rem">I will tell…</p><p class="qhelp">Name one person you’ll share this with — a story, a kindness, an invitation.</p>'+
+          '<input class="di" id="m-itell" maxlength="200" placeholder="A name" value="'+esc(MT.myCommit.i_will_tell)+'">'+
+          '<label style="display:flex;align-items:flex-start;gap:.55rem;cursor:pointer;font-size:.9rem;margin-top:.9rem"><input type="checkbox" id="m-tobells"'+(MT.toBells?' checked':'')+' style="margin-top:.2rem;width:18px;height:18px"><span>Also add this to my <b>Daily Mission</b> &mdash; so your week’s mission and your DMC stay one rhythm.</span></label>'+
+          '<label class="dl">Log it as</label><select class="di" id="m-bellshabit"><option value="sent">Sent &mdash; sent into my world</option><option value="bless">Bless someone</option><option value="eat">Eat with others</option><option value="listen">Listen to the Spirit</option><option value="learn">Learn from Jesus</option></select>'+
+          '<p class="hint">It’ll appear in your Daily Mission, shared with your DMC.</p></div>'+
+        '<p class="mseq">'+_L('2 · Pray for one another','2 · Oren unos por otros')+'</p>'+
+        '<div class="prayerbox"><b>Before you scatter, pray for one another.</b> Lift up what was shared, and lay hands on anyone who needs healing or a fresh filling of the Spirit. Jesus is our Savior, Baptizer with the Holy Spirit, Healer, and soon-coming King — expect him to move.</div>'+
+        '<div class="commtog"><div class="tt"><b>'+_L('We’re sharing communion today','Hoy compartimos la comunión')+'</b><span>'+_L('The facilitator’s call — turn it on when the group has bread and cup.','Es decisión del facilitador — actívalo cuando el grupo tenga pan y copa.')+'</span></div><div class="sw'+(comm?' on':'')+'" id="m-commsw" role="switch"></div></div>'+
+        '<div id="m-liturgy">'+liturgyHtml(comm)+'</div>'+
+        '<div class="derr" id="m-err"></div>'+
+        '<div class="brow">'+
+          '<button class="btn btn--ghost" id="m-back" type="button" style="flex:0 0 auto">&larr; '+_L('Look Up','Mira arriba')+'</button>'+
+          '<button class="btn btn--gold" id="m-finish">'+_L('Amen — save our gathering','Amén — guarda nuestro encuentro')+'</button>'+
+        '</div>'+
+        '<button class="btn btn--ghost btn--block" id="m-later" style="margin-top:.5rem">Save for now, finish later</button>';
+      $('m-back').onclick=function(){ saveCommit(); gotoStep(1); };
+      $('m-commsw').onclick=function(){ var on=!this.classList.contains('on'); this.classList.toggle('on',on); setComm(MT.dmcId,on); $('m-liturgy').innerHTML=liturgyHtml(on); };
+      $('m-iwill').oninput=function(){MT.myCommit.i_will=this.value; queueSave('c');};
+      $('m-itell').oninput=function(){MT.myCommit.i_will_tell=this.value; queueSave('c');};
+      $('m-iwill').onblur=$('m-itell').onblur=flushSave;
+      $('m-tobells').onchange=function(){MT.toBells=this.checked;};
+      $('m-later').onclick=function(){ saveCommit(); saveDiscover(); openGroup(MT.dmcId); };
+      $('m-finish').onclick=function(){
+        var toB=$('m-tobells')&&$('m-tobells').checked, hb=$('m-bellshabit')?$('m-bellshabit').value:'sent';
+        $('m-finish').innerHTML='<span class="spin"></span>';
+        saveCommit().then(function(r){
+          if(r&&r.ok===false){ $('m-err').textContent=r.error||'Please check your words.'; $('m-finish').textContent=_L('Amen — save our gathering','Amén — guarda nuestro encuentro'); return; }
+          var pre=(toB&&MT.myCommit.i_will)?api('/entry',{method:'POST',body:{habit:hb,body:MT.myCommit.i_will,happened_on:todayStr(),visibility:'dmc'}}):Promise.resolve();
+          return pre.then(saveDiscover).then(function(){ return api('/dmc/meeting/complete',{method:'POST',body:{meeting_id:MT.meeting.id}}); }).then(function(c){ clearDraftLocal(); celebrate(c); });
+        });
+      };
+    }
+  }
+  function celebrate(c){ $('mv-prog').style.display='none';
+    var next=(c&&c.next_passage)?('<p class="muted">Next time: <b>'+esc(c.next_passage.ref)+'</b> &middot; '+esc(c.next_passage.title)+'</p>'):(c&&c.finished_track?'<p class="muted">You’ve finished the whole track together. Well done, good and faithful friends.</p>':'');
+    var partBtn=(MT && !MT.is_facilitator) ? '<button class="btn btn--gold btn--block" id="cel-part" style="margin-top:.5rem">Choose your part &rarr;</button>' : '';
+    var partDmc=MT?MT.dmcId:null;
+    $('meeting-body').innerHTML='<div class="celebrate"><div style="font-size:2.2rem">✨</div><div class="big">Gathering saved.</div>'+
+      '<p>Now go and live it — in the power of his Spirit. He goes with you.</p>'+next+
+      '<div class="brow" style="margin-top:1.2rem"><button class="btn btn--navy btn--block" id="cel-home">Back to my DMCs</button>'+partBtn+'</div></div>';
+    $('cel-home').onclick=function(){ stack=[]; loadHome(); };
+    if($('cel-part')) $('cel-part').onclick=function(){ stack=['home']; openPart(partDmc); };
+  }
+
+  // ---------------- COMMITMENTS ----------------
+  function loadCommit(){ show('commit'); $('commit-list').innerHTML='<div class="center" style="padding:1.5rem"><span class="spin"></span></div>';
+    api('/dmc/commitments').then(function(r){
+      if(!r.ok||!r.commitments.length){ $('commit-list').innerHTML='<div class="dcard center"><p>Nothing open right now.</p><p class="tiny muted">When your DMC meets, what you commit to shows up here.</p></div>'; return; }
+      $('commit-list').innerHTML=r.commitments.map(function(c){
+        return '<div class="dcard" data-c="'+c.id+'"><span class="eyebrow">'+esc(c.dmc_name)+'</span>'+
+          (c.i_will?'<p><b>I will:</b> '+esc(c.i_will)+'</p>':'')+
+          (c.i_will_tell?'<p><b>I’ll tell:</b> '+esc(c.i_will_tell)+'</p>':'')+
+          '<div class="brow" style="margin-top:.4rem"><button class="btn btn--gold btn--sm" data-done="'+c.id+'">I did it</button><button class="btn btn--ghost btn--sm" data-carry="'+c.id+'">Still working on it</button></div></div>';
+      }).join('');
+      Array.prototype.forEach.call($('commit-list').querySelectorAll('[data-done]'),function(b){ b.onclick=function(){ doneCommit(b.getAttribute('data-done')); }; });
+      Array.prototype.forEach.call($('commit-list').querySelectorAll('[data-carry]'),function(b){ b.onclick=function(){ carryCommit(b.getAttribute('data-carry')); }; });
+    });
+  }
+  // "I did it" — mark done and clear the card
+  function doneCommit(cid){ api('/dmc/commitment/done',{method:'POST',body:{id:cid,status:'done'}}).then(function(){ var card=$('commit-list').querySelector('[data-c="'+cid+'"]'); if(card){ card.style.transition='opacity .3s'; card.style.opacity='0'; setTimeout(function(){ card.remove(); if(!$('commit-list').querySelector('[data-c]')) loadCommit(); },300);} }); }
+  // "Still working on it" — KEEP it open (do NOT clear); just confirm it's still on the list
+  function carryCommit(cid){ api('/dmc/commitment/done',{method:'POST',body:{id:cid,status:'carried'}}); var card=$('commit-list').querySelector('[data-c="'+cid+'"]'); if(card){ var row=card.querySelector('.brow'); if(row) row.innerHTML='<span class="tiny muted">Still on your list &mdash; we&rsquo;ll check back next time.</span>'; } }
+
+  // ---------------- LEADER ----------------
+  function loadLeader(){ show('leader'); $('leader-list').innerHTML='<div class="center" style="padding:1.5rem"><span class="spin"></span></div>';
+    api('/dmc/leader/overview').then(function(r){
+      if(!r.ok){ $('leader-list').innerHTML='<div class="dcard">'+esc(r.error||'Pastor access only.')+'</div>'; return; }
+      if(!r.dmcs.length){ $('leader-list').innerHTML='<div class="dcard center">No DMCs yet.</div>'; return; }
+      // index by id for child nesting
+      var byId={}, roots=[]; r.dmcs.forEach(function(d){ d._kids=[]; byId[d.id]=d; });
+      r.dmcs.forEach(function(d){ if(d.parent_dmc_id && byId[d.parent_dmc_id]) byId[d.parent_dmc_id]._kids.push(d); else roots.push(d); });
+      function leadRow(d,depth){
+        var rate=d.commit_total?Math.round(100*d.commit_done/d.commit_total):0;
+        var last=d.last_met?timeAgo(d.last_met):'not yet';
+        var arch=d.status==='archived'?' <span class="pill" style="background:#e9e2d2">ended</span>':'';
+        var conn=depth>0?'<span style="color:var(--d-muted);margin-right:.25rem">&#8627;</span>':'';
+        var html='<div class="leadrow" data-open="'+d.id+'" style="cursor:pointer;margin-left:'+(depth*16)+'px;'+(d.status==='archived'?'opacity:.6;':'')+'"><span class="gen">G'+d.generation+'</span><div class="nm"><b>'+conn+esc(d.name)+arch+'</b><span>'+esc(d.facilitator||'—')+' &middot; '+d.member_count+' people &middot; '+esc(d.track)+'</span></div>'+
+          '<div class="hp">'+d.meetings_done+' met<br>last: '+esc(last)+'<br>obeyed '+rate+'%</div></div>';
+        d._kids.forEach(function(k){ html+=leadRow(k,depth+1); });
+        return html;
+      }
+      var gens=Math.max.apply(null,r.dmcs.map(function(d){return d.generation;}).concat([1]));
+      $('leader-list').innerHTML='<p class="tiny muted center" style="margin:0 0 .5rem">'+r.dmcs.length+' '+(r.dmcs.length===1?'group':'groups')+' &middot; '+gens+' '+(gens===1?'generation':'generations')+' deep</p>'+
+        '<div class="dcard" style="padding:.4rem .8rem">'+roots.map(function(d){return leadRow(d,0);}).join('')+'</div>'+
+        '<p class="tiny muted center" style="margin-top:.8rem">Tap any group to open and manage it. Indented groups were <b>sent out</b> from the one above &mdash; disciples making disciples.</p>';
+      Array.prototype.forEach.call($('leader-list').querySelectorAll('[data-open]'),function(el){ el.onclick=function(){ openGroup(el.getAttribute('data-open')); }; });
+    });
+  }
+  function timeAgo(ms){ var s=Math.floor((Date.now()-ms)/1000); if(s<3600)return Math.max(1,Math.floor(s/60))+'m'; if(s<86400)return Math.floor(s/3600)+'h'; return Math.floor(s/86400)+'d'; }
+
+  // ---------------- BOOT ----------------
+  setMode('signin');
+  if(TOKEN){ show('home'); $('home-list').innerHTML='<div class="center" style="padding:1.5rem"><span class="spin"></span></div>';
+    api('/me').then(function(r){ if(r.ok&&r.profile){ ME=r.profile; loadHome(); updateMsgDot(); } else { setToken(''); show('auth'); } });
+  } else { show('auth'); }
+})();
+</script>

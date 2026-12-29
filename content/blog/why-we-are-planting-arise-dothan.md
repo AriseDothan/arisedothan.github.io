@@ -1,18 +1,18 @@
 ---
-title: "Why We Are Planting Arise Dothan"
+title: "Why We Are Planting Church 13:8"
 slug: why-we-are-planting-arise-dothan
 published_at: "2026-07-01"
 draft: false
 author: "Pastor Brian"
 category: "Vision"
-excerpt: "Isaiah 60:1 gave us our name and our reason. Here's the why behind Arise Dothan, who it's for, and where we are in the journey right now."
+excerpt: "Hebrews 13:8 gave us our name and our reason. Here's the why behind Church 13:8, who it's for, and where we are in the journey right now."
 ---
 
 There's a verse that won't let go of me. It's the reason this church is named what it's named, and it's the reason Jaclyn and I stayed in the Wiregrass instead of moving on to somewhere easier.
 
-> Arise, shine, for your light has come, and the glory of the LORD rises upon you.
+> Jesus Christ is the same yesterday and today and forever.
 
-That's Isaiah 60:1. It was spoken to a people who had every reason to believe the darkest chapter was the last one. And God's word to them wasn't "wait a little longer", it was *arise*. Get up. The light has already come. The glory is already rising. Stop waiting for dawn and start living like it's here.
+That's Hebrews 13:8. It was written to a people who were tired, unsettled, and tempted to drift back to what was familiar. Its steadying word to them was simple: the Jesus who met you yesterday has not changed. He is the same today, and he will be the same forever. In a world where everything keeps shifting, he doesn't, and you can build your whole life on him.
 
 I believe that's God's word for Dothan.
 
@@ -20,7 +20,7 @@ I believe that's God's word for Dothan.
 
 I didn't plant this church because Dothan lacks churches. It doesn't. I planted it because I believe God isn't finished here, and because so many people in this city have quietly set church aside. Some have never set foot in one. Some walked away and never found a reason to walk back. Some sat through a thousand services and are still hungry for something real.
 
-Arise Dothan exists for all three. There's a place at this table for you, wherever you're starting from. Come as you are, that isn't a slogan, it's the whole posture of this church.
+Church 13:8 exists for all three. There's a place at this table for you, wherever you're starting from. Come as you are, that isn't a slogan, it's the whole posture of this church.
 
 ## Follow. Become. Do.
 
@@ -34,11 +34,11 @@ I'm not going to pretend we're something we're not. We're young and we're small,
 
 We gather as a Disciple Making Community for coffee, prayer, open Scripture, and honest conversation. If you want to come, text Pastor Brian and I'll be expecting you. Once a month, on the second Saturday, we move out together to serve our city. That's the whole rhythm right now, and it's enough to build something real on.
 
-It's not flashy. There's no fog machine, no big stage. What there is: real people, an open Bible, and a growing conviction that God is doing something in this city that's bigger than any one room. Every dawn starts small. We're praying this is one of those mornings.
+It's not flashy. There's no fog machine, no big stage. What there is: real people, an open Bible, and a growing conviction that God is doing something in this city that's bigger than any one room. Every lasting work starts small. We're praying this is the beginning of one.
 
 ## An invitation, not a pitch
 
-If you're reading this because you're curious about Arise Dothan, here's my honest word to you: come see for yourself. Bring your questions, your doubts, your kids, your coffee order. There's no test to pass and no performance to sit through, just a group of ordinary people learning to follow Jesus together. And if you want to help build this from the ground up, I would love to talk with you.
+If you're reading this because you're curious about Church 13:8, here's my honest word to you: come see for yourself. Bring your questions, your doubts, your kids, your coffee order. There's no test to pass and no performance to sit through, just a group of ordinary people learning to follow Jesus together. And if you want to help build this from the ground up, I would love to talk with you.
 
 The glory of the Lord is rising over Dothan. I believe that with everything in me. I'd love for you to rise with us and see it for yourself.
 

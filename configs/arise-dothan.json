@@ -1,16 +1,19 @@
 {
-  "_comment": "Arise Dothan, primary site config. Content harvested from the live arisedothan.com; CONFIRM with the Arise leader before launch. Placeholders (PLACEHOLDER_*) still need real values.",
+  "_comment": "Church 13:8, primary site config. Content harvested from the live arisedothan.com; CONFIRM with the Church 13:8 leader before launch. Placeholders (PLACEHOLDER_*) still need real values.",
 
   "site_id": "arise-dothan",
-  "domain": "arisedothan.com",
+  "domain": "church138.com",
+  "favicons": true,
+  "pwa": true,
+  "chatbot": { "enabled": true, "endpoint": "https://church138-chat.church138-chat.workers.dev", "turnstile_sitekey": "0x4AAAAAAG4UIIOZOJ_Ukb9K" },
 
   "business": {
-    "name": "Arise Dothan",
+    "name": "Church 13:8",
     "tagline": "A Spirit-filled, Scripture-centered church.",
     "mission": "Follow. Become. Do.",
     "phone": "(334) 216-1587",
     "phone_raw": "3342161587",
-    "email": "info@arisedothan.com",
+    "email": "hello@church138.com",
     "address": {
       "street": "",
       "venue": "",
@@ -21,20 +24,33 @@
       "full": "Dothan, AL"
     },
     "geo": { "lat": "", "lng": "" },
-    "map_url": "https://www.google.com/maps/search/?api=1&query=Arise%20Dothan&query_place_id=ChIJNbDAPgGTkogR5frivFsokug",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Church 13:8%20Dothan&query_place_id=ChIJNbDAPgGTkogR5frivFsokug",
     "service_area": ["Dothan", "Wiregrass", "Houston County"],
     "metro_area": "the Wiregrass"
   },
 
-  "branding": {
+  "_branding_note": "Foursquare HERITAGE palette — the single, final Church 13:8 brand scheme (adopted 2026-11-11; goes live with the rebrand Jan 1, 2027). Flat tokens below override _base.json for this site only, aligning Church 13:8 to The Foursquare Church's official four-symbol logo colors (foursquare.org): blue #1B4C81 (Savior), gold #D7B448 (Healer), with burnt-orange #CD7F2F and cream #FAF8EC; deep field #0F2C4A. Crimson #9E283C (Baptizer) and purple #5A4178 (King) are the other two heritage colors, held in reserve for accents. Do NOT reintroduce any prior scheme.",
+    "branding": {
     "logo": "/images/logo.webp",
-    "logo_text": "Arise Dothan",
-    "colors": { "primary": "#1b4fc8", "accent": "#e0a64e", "dark": "#0a1a2e", "black": "#0e1726" }
+    "logo_text": "Church 13:8",
+    "colors": { "primary": "#1B4C81", "accent": "#D7B448", "dark": "#0F2C4A", "black": "#0A1E33" },
+    "accent": "#1B4C81",
+    "accent_dim": "#123858",
+    "accent_glow": "rgba(27, 76, 129, 0.20)",
+    "gold": "#D7B448",
+    "gold_deep": "#7A5C12",
+    "muted2": "#666D79",
+    "orange": "#CD7F2F",
+    "dark": "#0F2C4A",
+    "black": "#0A1E33",
+    "charcoal": "#13304D",
+    "border_hover": "#C9A94F",
+    "card2": "#FAF8EC"
   },
 
   "seo": {
-    "title_suffix": " | Arise Dothan",
-    "default_meta_description": "Arise Dothan is a Spirit-filled, Scripture-centered Foursquare church plant forming in Dothan, AL. We're praying and taking root to help people follow Jesus, become like him, and do what he did. All are welcome, text Pastor Brian to connect.",
+    "title_suffix": " | Church 13:8",
+    "default_meta_description": "Church 13:8 is a Spirit-filled, Scripture-centered Foursquare church plant forming in Dothan, AL. We're praying and taking root to help people follow Jesus, become like him, and do what he did. All are welcome, text Pastor Brian to connect.",
     "default_og_image": "images/hero-family.webp"
   },
 
@@ -44,15 +60,16 @@
     "x": "https://x.com/arisedothan"
   },
 
-  "_blog_label_note": "Display name for the blog across this site (nav, blog index <title>, back-links, llms.txt). URLs stay /blog/. nav_links is overridden here so 'The Rising' is scoped to Arise and doesn't affect other sites that share _base.json.",
-  "blog_label": "The Rising",
+  "_blog_label_note": "Display name for the blog across this site (nav, blog index <title>, back-links, llms.txt). URLs stay /blog/. nav_links is overridden here so 'Forever Jesus' is scoped to Church 13:8 and doesn't affect other sites that share _base.json.",
+  "blog_label": "Forever Jesus",
   "nav_links": [
     { "label": "Home", "href": "/" },
     { "label": "Gatherings", "href": "/gatherings/" },
     { "label": "Beliefs", "href": "/beliefs/" },
-    { "label": "The Rising", "href": "/blog/" },
-    { "label": "Arise TV", "href": "/watch/" },
-    { "label": "Give", "href": "/give/" }
+    { "label": "Forever Jesus", "href": "/blog/" },
+    { "label": "Church 13:8 TV", "href": "/watch/" },
+    { "label": "Give", "href": "/give/" },
+    { "label": "Get the App", "href": "/app/" }
   ],
 
   "integrations": {
@@ -62,6 +79,12 @@
     "stripe_publishable_key": "pk_live_PLACEHOLDER_CONFIRM_WITH_ARISE",
     "_contact_endpoint_note": "GoHighLevel inbound webhook for the website 'Contact / Say Hello' form (connect page), workflow 'Website — Contact / Say Hello form'. Form posts JSON: first_name/email/phone/recipient/message/source/source_page. Set live 2026-07-27. In the GHL workflow, map those fields on the Inbound Webhook trigger, add Create/Update Contact + a 'notify Brian' internal notification, and Publish before this can actually deliver.",
     "contact_endpoint": "https://services.leadconnectorhq.com/hooks/osffbIttYxRN16oAnv5P/webhook-trigger/4abb5236-836a-4f4b-8b20-7ff2d37e22ca",
+    "_gospel_endpoint_note": "DEDICATED GoHighLevel inbound webhook for the Gospel Story 'said yes to Jesus' decision form (/gospel/), workflow 'Website - Gospel Story Decision' (built + published 2026-11-25). Separate from contact_endpoint so salvation decisions don't blend with general contact messages. Workflow: Create/Update Contact (first_name/email/phone) -> Add tags 'gospel story decision' + 'new believer' -> Internal Notification email to both Brian Turner users with the composed decision message + email/phone. Form posts JSON: first_name/email/phone/note/source/recipient/decision_summary/message + d_* checkbox flags.",
+    "gospel_endpoint": "https://services.leadconnectorhq.com/hooks/osffbIttYxRN16oAnv5P/webhook-trigger/54162959-c978-4231-82fc-11f97f3f3ff3",
+    "_bells_endpoint_note": "Cloudflare Worker (workers/church138-bells) backing the B.E.L.L.S. 'Daily Mission' feature (/bells/). D1 db church138-bells + KV BELLS_MEDIA (photos/short videos). Pastor sees all via /admin/claim with ADMIN_TOKEN (7761).",
+    "bells_endpoint": "https://church138-bells.church138-chat.workers.dev",
+    "_dmc_endpoint_note": "Same church138-bells Worker (extended with /dmc/* routes) backing the DMC + Discovery Bible Study feature (/dmc/). SHARES identity (profiles+sessions) with B.E.L.L.S. so it's one account. New D1 tables (dmc, dmc_member, meeting, commitment, care_item, multiplication_event) applied via workers/church138-bells/dmc-schema.sql. Passage text = Berean Standard Bible (public domain) fetched from bible-api.com and cached in KV. Pastor overview reuses is_pastor (ADMIN_TOKEN 7761).",
+    "dmc_endpoint": "https://church138-bells.church138-chat.workers.dev",
     "_newsletter_endpoint_note": "GoHighLevel inbound webhook for the 'Website Email Signup' workflow (published). Maps email/first_name/source into a GHL contact.",
     "newsletter_endpoint": "https://services.leadconnectorhq.com/hooks/osffbIttYxRN16oAnv5P/webhook-trigger/c3b25672-6532-4de5-a774-3c788b3d17c7",
     "_pastor_sms_note": "CONFIRMED (Christian, 2026-07-02): this is Pastor Brian's personal cell, the plan-visit composer and all 'Text Pastor Brian' sms: links open Messages pre-filled to this number. E.164 format with +1.",
@@ -70,9 +93,9 @@
 
   "cro": {
     "home": {
-      "eyebrow": "Welcome to Arise Dothan",
-      "hero_title": "Rise with us in the heart of Dothan.",
-      "hero_sub": "A Spirit-filled, Scripture-centered church for anyone, whether you've never set foot in a church, walked away from one, or got worn out inside one. Come as you are, there's a place for you.",
+      "eyebrow": "Welcome to Church 13:8",
+      "hero_title": "Following Jesus into the heart of Dothan and the Wiregrass.",
+      "hero_sub": "A Spirit-filled, Scripture-centered church taking root in the Wiregrass — for folks worn out on religion but not done with Jesus, whether you grew up in church and walked away or never went at all. Come as you are; there's a place for you.",
       "cta1_text": "Text Pastor Brian",
       "cta2_text": "See our gatherings"
     },
@@ -92,8 +115,8 @@
       "hero_sub": "No pressure, just a quick hello. Text Pastor Brian, or write us a message right here, whichever feels easier. Either way you'll be talking to a real person, never a form or an inbox no one checks."
     },
     "watch": {
-      "eyebrow": "Arise TV",
-      "hero_sub": "Sermons, teaching, and worship from Arise Dothan, wherever you are. Follow Jesus, become like him, and do what he did, one message at a time."
+      "eyebrow": "Church 13:8 TV",
+      "hero_sub": "Sermons, teaching, and worship from Church 13:8, wherever you are. Follow Jesus, become like him, and do what he did, one message at a time."
     },
     "beliefs": {
       "eyebrow": "What We Believe",
@@ -128,14 +151,14 @@
     {
       "name": "Brian Turner",
       "role": "Lead Pastor",
-      "bio": "Brian holds a Master of Divinity from The King's University in Southlake, TX, and is a credentialed minister with the Foursquare Church. He leads Arise with a deep love for Jesus, the Spirit, Scripture, and the people of the Wiregrass.",
+      "bio": "Brian holds a Master of Divinity from The King's University in Southlake, TX, and is a credentialed minister with the Foursquare Church. He leads Church 13:8 with a deep love for Jesus, the Spirit, Scripture, and the people of the Wiregrass.",
       "image": "/images/pastor-brian.webp",
       "image_position": "center 22%"
     },
     {
       "name": "Jaclyn Turner",
       "role": "Co-Leader",
-      "bio": "Jaclyn holds a Master of Christian Life Coaching and Counseling from Liberty University and helps shepherd the Arise community with warmth, care, and discipleship.",
+      "bio": "Jaclyn holds a Master of Christian Life Coaching and Counseling from Liberty University and helps shepherd the Church 13:8 community with warmth, care, and discipleship.",
       "image": "/images/jaclyn.webp",
       "image_position": "center 35%"
     }
@@ -150,10 +173,10 @@
   "_blog_gatherings_note": "Shown on EVERY blog post page (blog-post.html) and in EVERY emailed post (renderEmailHtml in scripts/publish-post.js). This is how we make sure every future blog/email promotes the gatherings we're actually having. AUTO-EXPIRY: each item is { text, expires? }. A dated one-time event sets 'expires' to its date (YYYY-MM-DD); build.js AND the email renderer drop it automatically the day AFTER that date passes (same BUILD_DATE-aware UTC-day check as scheduled posts) — no manual cleanup. An evergreen item (e.g. the monthly Serve the City) omits 'expires'. NEVER put a street or home address in the text, say 'at Pastor Brian and Jaclyn's home' and route people to text for it. Do NOT reference meeting at Mural City Coffee. Use plain '&' and unicode dashes (no HTML entities); both renderers escape text themselves.",
   "blog_gatherings": {
     "heading": "Gather with us",
-    "intro": "A few ways to be part of Arise right now:",
+    "intro": "A few ways to be part of Church 13:8 right now:",
     "items": [
       { "text": "Advent Study — Tuesdays, December 1–22 at 6:00 PM, 'The Marvel and Miracle of Advent' by Christine Caine and Lisa Harper, at Pastor Brian and Jaclyn's home.", "expires": "2026-12-22" },
-      { "text": "21 Days of Prayer & Fasting — January 4–24, with Foursquare churches worldwide. Daily Scripture, devotionals, and prayer points you can pray from anywhere, families included. Sign up at arisedothan.com/21-days.", "expires": "2027-01-24" },
+      { "text": "21 Days of Prayer & Fasting — January 4–24, with Foursquare churches worldwide. Daily Scripture, devotionals, and prayer points you can pray from anywhere, families included. Sign up at church138.com/21-days.", "expires": "2027-01-24" },
       { "text": "Serve the City with Love in Action — once a month on the 2nd Saturday, loving our neighbors across Dothan." }
     ]
   },
@@ -171,9 +194,14 @@
   "_this_interest_note": "AUTO-DATED. Monthly Interest Night on-ramp for newcomers. The DATE now advances automatically each month at build time (4th Sunday of the month, rolling to next month once it passes) — no monthly edit needed. Only edit the stable details: label_prefix, location_name, time, note, confirm_note, map_url. To pin a one-off different date, add a 'date_override' with a full label (e.g. 'Interest Night · Sunday, September 27'); remove it to resume auto-dating.",
   "this_interest": {
     "label_prefix": "Interest Night",
+    "start": "2027-01-01",
+    "_start_note": "Interest Nights don't begin until January 2027. The card is hidden (show_interest=false in build.js) on any build before this date, so it never shows a December date. The first one auto-dates to the 4th Sunday of Jan 2027 (Jan 24).",
+    "date_override": "Interest Night · Sunday, March 21",
+    "date_override_month": "2027-03",
+    "_date_override_note": "March 2027 only: the 4th Sunday (Mar 28) is Easter, so Interest Night moves to Mar 21. date_override_month scopes this to the 2027-03 build month; it auto-reverts to 4th-Sunday auto-dating every other month. The public card is included again on Home + Gatherings (re-enabled 2026-11-29).",
     "location_name": "Mural City Coffee",
     "time": "4:00-5:30 PM",
-    "note": "Upstairs in the conference room and gathering space. A relaxed evening to meet the Arise family, hear our story, and ask anything. Come as you are.",
+    "note": "Upstairs in the gathering area with the couches. A relaxed afternoon to meet the Church 13:8 family, hear our story, and ask anything. Come as you are.",
     "confirm_note": "Confirming your attendance by texting Pastor Brian is optional. It helps us prepare, but it is never required. If you would rather just show up, please do, and we will be glad you came.",
     "map_url": "https://www.google.com/maps/search/?api=1&query=Mural+City+Coffee+Dothan+AL"
   },
@@ -181,12 +209,21 @@
   "_videos_note": "WATCH page (/watch/) FEATURED row — hand-picked videos. Add an entry to 'videos' with a YouTube link (bare URL string, or {url,title,description}); any youtube.com/watch, youtu.be, /live, or /shorts link works. These always show first, above the auto-feed. Order here is the order shown. An unrecognized URL is skipped, never breaks the build. Leave empty to show only the auto-feed (see 'youtube' below). If BOTH featured and feed are empty, the /watch/ page and its nav link are hidden automatically.",
   "videos": [
   ],
-  "_youtube_note": "WATCH page AUTO-FEED. When auto_feed is true, build.js pulls the channel's latest uploads from its public RSS feed at build time (the daily rebuild keeps it current) and lists them under 'Latest from YouTube'. channel_id is the Arise Dothan channel. feed_limit caps how many show. A video that's also in the featured list above is skipped from the feed so it never doubles up. Fetch is best-effort: if YouTube is unreachable the feed is just empty that build, never an error. channel_url powers the 'Subscribe on YouTube' button.",
+  "_youtube_note": "WATCH page AUTO-FEED. When auto_feed is true, build.js pulls the channel's latest uploads from its public RSS feed at build time (the daily rebuild keeps it current) and lists them under 'Latest from YouTube'. channel_id is the Church 13:8 channel. feed_limit caps how many show. A video that's also in the featured list above is skipped from the feed so it never doubles up. Fetch is best-effort: if YouTube is unreachable the feed is just empty that build, never an error. channel_url powers the 'Subscribe on YouTube' button.",
   "youtube": {
     "channel_id": "UCLjrke7bXqR1TL2_dk01rIQ",
     "channel_url": "https://www.youtube.com/@arisedothan",
     "auto_feed": true,
     "feed_limit": 12
+  },
+
+  "_livestream_note": "LIVE room (/live/). Shows a real LIVE / Offline badge: the page polls 'status_endpoint' (the keyless church138-live Worker, which reads the channel's /live page — no YouTube API key/quota) every 60s. When live it embeds the actual stream (auto video id) with a pulsing 'Live now'; when offline it shows a clean navy 'we go live {schedule_short}' panel (no broken player). 'schedule' = line under the title; 'schedule_short' = the badge/offline line. Set 'video_id' to force a specific stream (skips detection). If status_endpoint is blank the page falls back to the keyless channel auto-embed. Worker channel id lives in workers/church138-live/wrangler.toml — update + redeploy if the channel changes.",
+  "livestream": {
+    "enabled": true,
+    "schedule_short": "Wednesday nights at 7:00 PM",
+    "schedule": "Live on Wednesday nights at 7:00 PM — join the message as it happens. Not live right now? Catch past messages below.",
+    "video_id": "",
+    "status_endpoint": "https://church138-live.church138-chat.workers.dev"
   },
 
   "_announcement_note": "SPECIAL ONE-OFF SUNDAY ANNOUNCEMENT (e.g. an off-site or guest-preaching Sunday). Renders as a navy notice banner above the gold find-us card on the homepage and Gatherings page, ONLY while today <= expires. Auto-expires: the daily 13:05 UTC site rebuild drops it the day after 'expires' passes (same BUILD_DATE-aware UTC-day check used for scheduled blog posts), no manual cleanup needed. Delete this block once it's expired, or just leave it, it'll stay hidden.",
@@ -200,7 +237,7 @@
   "giving": {
     "pushpay_url": "https://pushpay.com/g/restorationmadison?r=No&lang=en&src=pcgl",
     "fund_label": "Tithes - Dothan Church Plant",
-    "mail_payee": "Arise Dothan",
+    "mail_payee": "Church 13:8",
     "mail_org": "Restoration Church",
     "mail_address": "5810 Wall Triana Hwy, Madison, AL 35758"
   },
@@ -209,27 +246,48 @@
   "agent_native": {
     "enabled": false,
     "id": "arise-dothan",
-    "name": "Arise Dothan",
-    "short_name": "Arise",
+    "name": "Church 13:8",
+    "short_name": "Church 13:8",
     "version": "1.0.0",
     "timezone": "America/Chicago",
     "description": "A Spirit-filled, Scripture-centered church plant in Dothan, AL.",
-    "mcp_endpoint": "https://arisedothan.com/mcp",
+    "mcp_endpoint": "https://church138.com/mcp",
     "services": [
-      { "id": "gatherings", "category": "gathering", "name": "Gatherings", "description": "Arise Dothan is a church still forming; where and when we gather is announced as the church takes root. Text Pastor Brian to find out what's happening.", "url": "https://arisedothan.com/gatherings/" },
-      { "id": "serve-the-city", "category": "outreach", "name": "Serve the City", "description": "Monthly community service serving Dothan and the Wiregrass.", "url": "https://arisedothan.com/gatherings/" }
+      { "id": "gatherings", "category": "gathering", "name": "Gatherings", "description": "Church 13:8 is a church still forming; where and when we gather is announced as the church takes root. Text Pastor Brian to find out what's happening.", "url": "https://church138.com/gatherings/" },
+      { "id": "serve-the-city", "category": "outreach", "name": "Serve the City", "description": "Monthly community service serving Dothan and the Wiregrass.", "url": "https://church138.com/gatherings/" }
     ],
     "service_areas": [ { "area": "Dothan", "state": "AL", "pages": [] } ]
   },
 
   "pages": [
-    { "template": "pages/index.html",      "output": "index.html",             "path": "/",            "title": "Arise Dothan | A Spirit-filled, Scripture-centered church in Dothan, AL", "meta_description": "Arise Dothan is a Spirit-filled Foursquare church plant forming in Dothan, AL. We Move Up, Move In, and Move Out: follow Jesus, become like him, do what he did. Text Pastor Brian to connect.", "priority": "1.0", "changefreq": "weekly" },
-    { "template": "pages/beliefs.html",    "output": "beliefs/index.html",     "path": "/beliefs/",    "title": "What We Believe", "meta_description": "What Arise Dothan believes, centered in Jesus, rooted in Scripture, alive by the Spirit, and lived out as we Move Up, Move In, and Move Out, plus the Foursquare Church's official Declaration of Faith.", "priority": "0.7", "changefreq": "monthly" },
-    { "template": "pages/gatherings.html", "output": "gatherings/index.html",  "path": "/gatherings/", "title": "Gatherings & What to Expect", "meta_description": "Arise Dothan is a church still forming. We don't have a weekly public service yet, where and when we gather is shared here and by text. We serve our city together once a month, and children are always welcome. Text Pastor Brian to connect.", "priority": "0.9", "changefreq": "weekly" },
-    { "template": "pages/advent.html",     "output": "advent/index.html",      "path": "/advent/",     "title": "Advent Study | Arise Dothan", "meta_description": "Journey through Advent with Arise Dothan: a four-week, video-driven study of 'The Marvel and Miracle of Advent' by Christine Caine and Lisa Harper. Tuesdays, December 1–22 at 6:00 PM, at Pastor Brian and Jaclyn's home. A free participant guide, and children are welcome. Text Pastor Brian to come.", "og_image": "images/advent-study.jpg", "expires": "2026-12-22", "priority": "0.8", "changefreq": "weekly" },
-    { "template": "pages/21-days.html",    "output": "21-days/index.html",     "path": "/21-days/",    "title": "21 Days of Prayer & Fasting | Arise Dothan", "meta_description": "Join Arise Dothan and Foursquare churches worldwide for 21 Days of Prayer & Fasting, January 4–24, 2027 — 'Learning to pray like Jesus.' Daily Scripture, devotionals, and prayer points, plus a fasting guide. Sign up to pray with us.", "og_image": "images/21-days.jpg", "expires": "2027-01-24", "priority": "0.8", "changefreq": "weekly" },
-    { "template": "pages/watch.html",      "output": "watch/index.html",       "path": "/watch/",      "title": "Arise TV", "meta_description": "Watch sermons, teaching, and worship from Arise Dothan, a Spirit-filled, Scripture-centered Foursquare church in Dothan, AL. Follow Jesus, become like him, and do what he did.", "priority": "0.7", "changefreq": "weekly" },
-    { "template": "pages/give.html",       "output": "give/index.html",        "path": "/give/",       "title": "Give", "meta_description": "Give to Arise Dothan online through our partner church, just choose 'Tithes - Dothan Church Plant' from the dropdown, or give in person or by mail. Every gift helps us make disciples who make disciples and multiply Disciple Making Communities across Dothan.", "priority": "0.6", "changefreq": "monthly" },
-    { "template": "pages/connect.html",    "output": "connect/index.html",     "path": "/connect/",    "title": "Say Hello | Arise Dothan", "meta_description": "Reach Arise Dothan the way that's easiest for you: send a message straight to Pastor Brian right from the page, or text him directly. A real person reads every one and replies personally, no pressure, no walk-in required.", "priority": "0.9", "changefreq": "monthly" }
+    { "template": "pages/index.html",      "output": "index.html",             "path": "/",            "title": "Church 13:8 | A Spirit-filled, Scripture-centered church in Dothan, AL", "meta_description": "Church 13:8 is a Spirit-filled Foursquare church plant forming in Dothan, AL. We Move Up, Move In, and Move Out: follow Jesus, become like him, do what he did. Text Pastor Brian to connect.", "priority": "1.0", "changefreq": "weekly" },
+    { "template": "pages/beliefs.html",    "output": "beliefs/index.html",     "path": "/beliefs/",    "title": "What We Believe", "meta_description": "What Church 13:8 believes, centered in Jesus, rooted in Scripture, alive by the Spirit, and lived out as we Move Up, Move In, and Move Out, plus the Foursquare Church's official Declaration of Faith.", "priority": "0.7", "changefreq": "monthly" },
+    { "template": "pages/gatherings.html", "output": "gatherings/index.html",  "path": "/gatherings/", "title": "Gatherings & What to Expect", "meta_description": "Church 13:8 is a church still forming. We don't have a weekly public service yet, where and when we gather is shared here and by text. We serve our city together once a month, and children are always welcome. Text Pastor Brian to connect.", "priority": "0.9", "changefreq": "weekly" },
+    { "template": "pages/advent.html",     "output": "advent/index.html",      "path": "/advent/",     "title": "Advent Study | Church 13:8", "meta_description": "Journey through Advent with Church 13:8: a four-week, video-driven study of 'The Marvel and Miracle of Advent' by Christine Caine and Lisa Harper. Tuesdays, December 1–22 at 6:00 PM, at Pastor Brian and Jaclyn's home. A free participant guide, and children are welcome. Text Pastor Brian to come.", "og_image": "images/advent-study.jpg", "expires": "2026-12-22", "priority": "0.8", "changefreq": "weekly" },
+    { "template": "pages/21-days.html",    "output": "21-days/index.html",     "path": "/21-days/",    "title": "21 Days of Prayer & Fasting | Church 13:8", "meta_description": "Join Church 13:8 and Foursquare churches worldwide for 21 Days of Prayer & Fasting, January 4–24, 2027 — 'Learning to pray like Jesus.' Daily Scripture, devotionals, and prayer points, plus a fasting guide. Sign up to pray with us.", "og_image": "images/21-days.jpg", "expires": "2027-01-24", "priority": "0.8", "changefreq": "weekly" },
+    { "template": "pages/watch.html",      "output": "watch/index.html",       "path": "/watch/",      "title": "Church 13:8 TV", "meta_description": "Watch sermons, teaching, and worship from Church 13:8, a Spirit-filled, Scripture-centered Foursquare church in Dothan, AL. Follow Jesus, become like him, and do what he did.", "priority": "0.7", "changefreq": "weekly" },
+    { "template": "pages/app-live.html",    "output": "live/index.html",        "path": "/live/",       "title": "Live | Church 13:8", "meta_description": "Watch Church 13:8 live — join the message as it happens, right here.", "noindex": true, "priority": "0.3", "changefreq": "always", "_comment": "LIVE room: embeds the YouTube channel's current live broadcast (keyless channel live embed; reuses youtube.channel_id). Honest offline fallback + 'Watch on YouTube' + link to the /watch/ archive. Config in 'livestream'. noindex, not in nav; featured in-app (app-home 'Watch Live' card), cross-linked from /watch/, and in the app quick-search. Set livestream.video_id to force a specific stream; phase 2: a tiny YouTube Data API worker for a real LIVE/offline badge + auto video id." },
+    { "template": "pages/give.html",       "output": "give/index.html",        "path": "/give/",       "title": "Give", "meta_description": "Give to Church 13:8 online through our partner church, just choose 'Tithes - Dothan Church Plant' from the dropdown, or give in person or by mail. Every gift helps us make disciples who make disciples and multiply Disciple Making Communities across Dothan.", "priority": "0.6", "changefreq": "monthly" },
+    { "template": "pages/connect.html",    "output": "connect/index.html",     "path": "/connect/",    "title": "Say Hello | Church 13:8", "meta_description": "Reach Church 13:8 the way that's easiest for you: send a message straight to Pastor Brian right from the page, or text him directly. A real person reads every one and replies personally, no pressure, no walk-in required.", "priority": "0.9", "changefreq": "monthly" },
+    { "template": "pages/app.html",        "output": "app/index.html",         "path": "/app/",        "title": "Get the Church 13:8 App", "meta_description": "Install the Church 13:8 app on your phone, right from our website, no app store needed. Add it to your home screen on iPhone or Android to follow Jesus with us wherever you are.", "priority": "0.5", "changefreq": "monthly" },
+    { "template": "pages/app-home.html",   "output": "app-home/index.html",    "path": "/app-home/",   "title": "App Home | Church 13:8", "meta_description": "The Church 13:8 app home.", "noindex": true, "priority": "0.1", "changefreq": "daily", "_comment": "APP FRONT DOOR: renders the full app home in the installed PWA AND in any browser — opening /app-home/ enters the app view (app chrome + bottom tab bar), identical to installed. noindex + not in nav_links + excluded from sitemap/llms/chatbot (not a public web page). Manifest start_url points here, and the website's 'Open the app' links (nav + home app-band + /app/ page) open it in a separate window." },
+    { "template": "pages/app-admin.html",  "output": "app-admin/index.html",   "path": "/app-admin/",  "title": "Admin tools | Church 13:8", "meta_description": "Church 13:8 admin tools.", "noindex": true, "priority": "0.1", "changefreq": "daily", "_comment": "HIDDEN admin tools, reached from the Plan Keeper (/keeper/) tool cards: (1) Send a notification — pastor-authenticated broadcast via the push worker /send; (2) prayer-wall moderation — review/remove via the prayer worker /prayer/delete. BOTH unlocked by the pastor's app sign-in (BELLS is_pastor, re-verified server-side) — same gate as /keeper/ + /members/, no passcode. noindex + not in nav_links + excluded from sitemap." },
+    { "template": "pages/app-keeper.html", "output": "keeper/index.html",       "path": "/keeper/",     "title": "Plan Keeper | Church 13:8", "meta_description": "Private.", "noindex": true, "sitemap": false, "priority": "0.1", "changefreq": "daily", "_comment": "PASTOR-ONLY private planting dashboard ('Plan Keeper', items 1–5): Today (rule-of-life), the 100 names + stages, one-tap conversation logging (offline-capable), daily prayer rotation, Sunday review. Gated on EVERY /keeper/* worker route by is_pastor + owner_id scoping, and client-side in app-keeper.html. Holds people's names + spiritual stage — noindex + sitemap:false + not in nav_links + excluded from llms.txt (build filters noindex) + absent from chatbot/agent-native. NEVER render publicly." },
+    { "template": "pages/app-members.html", "output": "members/index.html", "path": "/members/", "title": "Manage Members | Church 13:8", "meta_description": "Private.", "noindex": true, "sitemap": false, "priority": "0.1", "changefreq": "daily", "_comment": "PASTOR-ONLY account admin (part of the Plan Keeper area, linked from Today). Lists every app member with contact details (email/phone/address from the church138-bells profiles table), and lets the pastor: add a member (POST /admin/user/create -> hands back a temp password), reset a stuck member's login (POST /admin/reset-user -> temp password), and remove or restore an account (POST /admin/user/deactivate -> reversible soft-delete; the login is disabled and they leave the roster, but their entries/prayers/DMC history are kept). Members can also remove their OWN account from the Daily Mission profile (POST /account/delete). Every /admin/* route is is_pastor-gated server-side; the page is gated client-side too. New signups + pastor-created accounts + contact-detail edits sync to GoHighLevel (worker GHL_CONTACT_WEBHOOK = the site contact_endpoint). noindex + sitemap:false + not in nav_links + excluded from llms/chatbot. NEVER render publicly." },
+    { "template": "pages/app-office.html", "output": "rule/index.html", "path": "/rule/", "title": "Rule of Life | Church 13:8", "meta_description": "Private.", "noindex": true, "sitemap": false, "priority": "0.1", "changefreq": "daily", "_comment": "PASTOR-ONLY contemplative space (part of the Plan Keeper): the Daily Office (Morning/Midday/Evening, prayed one movement at a time), a year-long Lectio Divina journey through the whole canon Genesis->Revelation (5 readings/week + a reflection day + the Sabbath), and the Sabbath (solitude + a Friday-6PM-to-Saturday-6PM planner). Offices + plan are static data in /keeper-offices.js + /keeper-lectio.js (generated by scripts/generate-lectio-plan.js), precached in sw.js for full offline prayer; progress saved on-device (localStorage); written reflections optionally save to the Keeper journal (church138-bells /keeper/journal). Scripture shown in-app is public-domain BSB (bible-api.com); the 2011 NIV is deep-linked to BibleGateway (whole NIV never embedded). Gated client-side by is_pastor. noindex + sitemap:false + not in nav_links + excluded from llms/chatbot. NEVER render publicly." },
+    { "template": "pages/app-rhythms.html", "output": "rhythms/index.html", "path": "/rhythms/", "title": "Abide — Daily Rhythms with Jesus | Church 13:8", "meta_description": "Abide: a few unhurried minutes with Jesus — short daily prayers (morning, midday, evening), a passage to pray by Lectio Divina, and a weekly Sabbath rhythm. Made for a real, busy life.", "noindex": true, "priority": "0.3", "changefreq": "weekly", "_comment": "DISCIPLE-facing 'Abide' — the everyday counterpart to the pastor-only Rule of Life (/rule/). Self-contained SPA (app-rhythms.html), NOT account-gated: anyone can use it in-app or by link, fully offline, progress on-device (localStorage keys c138_rhythm_*). Three tabs: Daily Prayer (SHORT Morning/Midday/Evening offices, ~1-3 min, with a 'My One' prayer tie-in to living sent), The Word (an accessible Lectio library of ~43 short formational passages across 6 themes, daily rotation + browse, Read/Think/Pray/Live), and Sabbath (choose-your-day weekly rhythm: Stop/Rest/Delight/Worship + a guided entry + planner). Carries Church 13:8 vision (Heb 13:8, Follow/Become/Do, Move Up/In/Out) + Foursquare heart. Office Scripture is embedded public-domain WEB text (fully offline); longer Lectio passages fetch public-domain BSB from bible-api.com with the 2011 NIV deep-linked to BibleGateway (whole NIV never embedded). noindex, not in nav; linked from app-home + explore grid. Precached in sw.js." },
+    { "template": "pages/healers.html", "output": "healers/index.html", "path": "/healers/", "title": "We're praying for you | Church 13:8", "meta_description": "Share a prayer request with Church 13:8 — text or email it straight to Pastor Brian.", "noindex": true, "sitemap": false, "priority": "0.1", "changefreq": "yearly", "_comment": "DEDICATED landing for the Dothan's healers prayer QR card (/print/healers/). A healer scans the card -> lands here -> fills name/email/phone(optional)/request -> chooses Text or Email to send to Pastor Brian. On submit: captured to the Plan Keeper (church138-bells /healers/intake, keeper_person source 'healers_qr' + keeper_prayer) AND to GoHighLevel (contact_endpoint, source 'Healers Prayer QR'), then the Messages/Mail app opens pre-filled. noindex + sitemap:false + not in nav." },
+    { "template": "pages/print-healers.html", "output": "print/healers/index.html", "path": "/print/healers/", "title": "Praying for Dothan's Healers — Printable Card", "meta_description": "Printable.", "noindex": true, "sitemap": false, "priority": "0.1", "changefreq": "yearly", "_comment": "PRINTABLE one-off card for Pastor Brian to leave with Dothan's healers (ER, Fire Station 6, nurses). 'Church 13:8 is praying for Dothan's healers' + a QR to /healers/ (dedicated prayer-request landing -> text/email Pastor Brian + capture to Plan Keeper + GHL). Print-optimized (@media print; opens the print dialog on a button). noindex + sitemap:false + not in nav. QR encodes https://{domain}/healers/ so it follows the live domain at build time." },
+    { "template": "pages/app-orientation.html", "output": "app-orientation/index.html", "path": "/app-orientation/", "title": "Welcome to Church 13:8", "meta_description": "A self-paced orientation to Church 13:8 — our name, heart, rhythms, and beliefs, with short teaching audio and a quiz after each lesson.", "noindex": true, "priority": "0.3", "changefreq": "weekly", "_comment": "Orientation pathway (content in assets/js/orientation.js): teaching video + written lessons + quiz per lesson, progress saved in localStorage. noindex + not in nav_links for now; app-adjacent, linked from app-home. Add lessons over time." },
+    { "template": "pages/app-gospel.html", "output": "gospel/index.html", "path": "/gospel/", "title": "The Gospel Story | Church 13:8", "meta_description": "An interactive walk through the Good News of Jesus — Designed for Good, Damaged by Evil, Restored for Better, Sent Together to Heal — with a way to say yes to Jesus at the end.", "noindex": true, "priority": "0.3", "changefreq": "monthly", "_comment": "Interactive Gospel presentation (self-contained template app-gospel.html). Based on James Choung's 'Big Story' (True Story), aligned with Follow/Become/Do + Foursquare. Works in-app AND via shared link (not app-only gated). Closing decision form posts to the live GHL contact webhook. noindex + not in nav_links; linked from app-home as its own card, separate from the orientation." },
+    { "template": "pages/app-disciple.html", "output": "disciple/index.html", "path": "/disciple/", "title": "What Is a Disciple? | Church 13:8", "meta_description": "Our working definition of a disciple, fully unpacked: a believer in Christ who, together with others and by the power of the Holy Spirit, intentionally pursues Jesus, is being changed by Jesus, and is actively engaged in the mission of Jesus — Follow, Become, Do.", "priority": "0.6", "changefreq": "monthly", "_comment": "Teaching tract (app-disciple.html) that fully explains Church 13:8's definition of a disciple. Static teaching, NOT account-gated (shareable in-app and via link), INDEXABLE (cornerstone content — intentionally not noindex, unlike the other tracts). Unpacks the definition phrase-by-phrase and maps it to Follow/Become/Do · Move Up/In/Out, ending with next-step links to /gospel/, /dmc/, /bells/, /spirit/. Linked from Mission hub, beliefs, DMC, orientation, and taught to the chatbot." },
+    { "template": "pages/app-mission.html", "output": "mission/index.html", "path": "/mission/", "title": "Mission & Discipleship | Church 13:8", "meta_description": "Two rooms, one house: your Daily Mission (B.E.L.L.S.) is the everyday practice of living sent, and your DMC is the weekly rhythm of becoming like Jesus together.", "noindex": true, "priority": "0.3", "changefreq": "weekly", "_comment": "Mission & Discipleship hub (app-mission.html). 'Two rooms, one house' landing that unifies the Daily Mission (B.E.L.L.S., /bells/) and DMC + Discovery Bible Study (/dmc/) into one rhythm. Static links into both; they share one account. Replaces the two separate app-home cards with one hub card. noindex, not in nav; linked from app-home." },
+    { "template": "pages/app-dmc.html", "output": "dmc/index.html", "path": "/dmc/", "title": "Disciple Making Communities | Church 13:8", "meta_description": "Disciple Making Communities — a few people becoming like Jesus together through Discovery Bible Study: read his Word, obey it, and live sent, in the power of his Spirit.", "noindex": true, "priority": "0.3", "changefreq": "weekly", "_comment": "DMC + Discovery Bible Study engine (Phase 1 MVP). Self-contained SPA (app-dmc.html) talking to the church138-bells Worker's /dmc/* routes (shared account with B.E.L.L.S.). Three-thirds meeting (Look Back/Up/Forward = Become/Follow/Do = In/Up/Out), I-will + I-will-tell accountability loop, reproducible reading tracks (Creation-to-Christ default, Gospel of Mark, Spirit-filled Foundations), WEB passage text (public domain, cached), pastor overview + generational map. Unashamedly Foursquare + Spirit-filled, yet orderly. noindex, not in nav; linked from app-home. Works in-app and via shared link." },
+    { "template": "pages/app-bells.html", "output": "bells/index.html", "path": "/bells/", "title": "Daily Mission (B.E.L.L.S.) | Church 13:8", "meta_description": "A daily missional journal + gentle social feed built on Michael Frost's B.E.L.L.S. habits (Bless, Eat, Listen, Learn, Sent) — log your everyday mission, share with photos and video, and encourage one another.", "noindex": true, "priority": "0.3", "changefreq": "weekly", "_comment": "B.E.L.L.S. 'Daily Mission' feature (Frost, Surprise the World). Self-contained SPA (app-bells.html) talking to the church138-bells Worker (D1 + KV media). Profiles+photo, BELLS logging w/ journal + photo/video, community/following/mine feeds, follow, encourage/pray/amen reactions, comments, selective sharing (pastor sees all via /admin/claim). Now also carries 'story'/testimony posts (title + 'may the church share publicly' flag). noindex, not in nav; linked from app-home. Works in-app and via shared link." },
+    { "template": "pages/app-baptism.html", "output": "baptism/index.html", "path": "/baptism/", "title": "Baptism | Church 13:8", "meta_description": "Ready to be baptized? A short walk through what baptism is and why it matters, with a way to take the step — a joyful first act of obedience for a follower of Jesus.", "noindex": true, "priority": "0.3", "changefreq": "monthly", "_comment": "Baptism pathway (app-baptism.html). Teaching + a request form that posts to the church138-bells Worker /baptism/request (leader queue in the Mission hub). Signed-in requests tie to the account so a completed baptism flips the pathway's m_baptized milestone. Works in-app and via shared link; linked from the Mission hub 'Baptized' next-step. noindex, not in nav." },
+    { "template": "pages/app-spirit.html", "output": "spirit/index.html", "path": "/spirit/", "title": "The Baptism in the Holy Spirit | Church 13:8", "meta_description": "A warm, Spirit-filled walk through the baptism in the Holy Spirit — Jesus the Baptizer, power for every believer, the gifts for today, and the fruit of the Spirit as the surest sign — with a prayer to be filled.", "noindex": true, "priority": "0.3", "changefreq": "monthly", "_comment": "Spirit-baptism tract (app-spirit.html) inside the Mission hub. Teaching aligned with the Foursquare position + orientation's 'Living in the Spirit' lesson (fruit is THE sign, gifts are A sign, tongues = prayer language for all, encouraged). Self-mark flips the pathway's m_spirit milestone (/journey/milestone key 'spirit'); 'ask us to pray' = sms to Pastor Brian. No new backend table. noindex, not in nav; linked from the Mission hub + pathway next-step." },
+    { "template": "pages/app-equip.html", "output": "equip/index.html", "path": "/equip/", "title": "Equip | Church 13:8", "meta_description": "Short, phone-sized trainings to help you live sent: share your story, walk someone through the Gospel Story, lead a Discovery Bible Study, help someone follow Jesus in baptism, and help someone be filled with the Spirit.", "noindex": true, "priority": "0.3", "changefreq": "monthly", "_comment": "Equip micro-trainings (app-equip.html): 5 self-paced 3–5 min trainings (share your story, walk the Gospel Story, lead a DBS, baptize someone, help someone be filled with the Spirit). Content inline; progress saved in localStorage (c138_equip). Ephesians-4 equipping in the pocket. noindex, not in nav; linked from app-home + Mission hub. Works in-app and via shared link." },
+    { "template": "pages/app-messages.html", "output": "messages/index.html", "path": "/messages/", "title": "Messages | Church 13:8", "meta_description": "In-app messages for the Church 13:8 family — message the people in your DMC, the friends you follow in your Daily Mission, and your pastor.", "noindex": true, "priority": "0.2", "changefreq": "daily", "_comment": "Direct-message SPA (app-messages.html) on the church138-bells Worker /dm/* routes. Permissions: same active DMC, a follow edge (either direction) in B.E.L.L.S., or a pastor (↔ anyone). Inbox + thread, text only, polls while a thread is open; opens a thread via ?to=<user id>. Hides the global tab bar; its own back button. noindex, not in nav; reached from the ✉ in /bells/ + /dmc/ and the Message buttons on members/people." },
+    { "template": "pages/app-family.html", "output": "family/index.html", "path": "/family/", "title": "Family Discipleship | Church 13:8", "meta_description": "Disciple your home: two simple rhythms for your family — the Family Table (a mini Discovery Bible Study for the home) and Kids' B.E.L.L.S. (the five missional habits for the whole family) — with a built-in library of kid-friendly devotions.", "noindex": true, "priority": "0.3", "changefreq": "monthly", "_comment": "Family discipleship + Kids' B.E.L.L.S. (app-family.html) — parent-led, home-based, NO child accounts. Two rhythms mirroring the app: the FAMILY TABLE (mini three-thirds / Discovery rhythm for the home with an 8-session kid-friendly library) and KIDS' B.E.L.L.S. (the five habits for the family + a weekly tracker). Self-contained; progress in localStorage (c138_family). noindex, not in nav; linked from the Mission hub. Works in-app and via shared link. Phase-2 option: per-child accounts / logging to a feed (deferred — child-safety/COPPA)." }
   ]
 }

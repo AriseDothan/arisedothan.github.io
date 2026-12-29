@@ -1,22 +1,12 @@
 <section class="hero" id="main">
   <img class="hero__bg" data-parallax src="/images/wide-1.webp" alt="" aria-hidden="true" fetchpriority="high">
   <div class="hero__overlay"></div>
-  <div class="hero__sun"></div>
-  <svg class="hero__rays" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-    <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-      <line x1="50" y1="50" x2="50" y2="6"/><line x1="50" y1="50" x2="72" y2="12"/><line x1="50" y1="50" x2="88" y2="28"/>
-      <line x1="50" y1="50" x2="94" y2="50"/><line x1="50" y1="50" x2="88" y2="72"/><line x1="50" y1="50" x2="72" y2="88"/>
-      <line x1="50" y1="50" x2="50" y2="94"/><line x1="50" y1="50" x2="28" y2="88"/><line x1="50" y1="50" x2="12" y2="72"/>
-      <line x1="50" y1="50" x2="6" y2="50"/><line x1="50" y1="50" x2="12" y2="28"/><line x1="50" y1="50" x2="28" y2="12"/>
-    </g>
-  </svg>
-  <div class="ember-field" aria-hidden="true"></div>
   <div class="container">
     <div class="hero__inner">
       <span class="eyebrow">{{cro.home.eyebrow}}</span>
       <h1>
-        <span class="hero__line">Rise with us in the</span>
-        <span class="hero__line">heart of <span class="tg">Dothan</span>.</span>
+        <span class="hero__line">Following <span class="tg">Jesus</span> into the heart</span>
+        <span class="hero__line">of Dothan and the Wiregrass.</span>
       </h1>
       <p class="hero__sub">{{cro.home.hero_sub}}</p>
       <div class="btn-row hero__actions">
@@ -38,13 +28,14 @@
   <div class="container">
     <div class="split">
       <div class="split__media reveal-left">
-        <img src="/images/family.webp" alt="Pastor Brian and his family at Arise Dothan" loading="lazy">
+        <img src="/images/family.webp" alt="Pastor Brian and his family at Church 13:8" loading="lazy">
       </div>
       <div class="split__body stack reveal-right">
         <span class="eyebrow">Our heart</span>
         <h2>A church with room for <span class="ti">everyone</span>.</h2>
         <p class="lede">We're a young church plant in Dothan, praying, opening the Scriptures, and learning to follow Jesus together. Wherever you are on the journey, there's room for you.</p>
         <p>Our mission is simple, <strong>Follow. Become. Do.</strong> We want to participate in God's kingdom by multiplying disciples across our city, helping people follow Jesus, become like him, and do what he did in the Wiregrass.</p>
+        <p style="font-size:.95rem"><a href="/disciple/" style="color:var(--navy,#1B4C81);font-weight:700;text-decoration:underline;text-underline-offset:3px">What do we mean by “disciple”? &rarr;</a></p>
         <div class="btn-row"><a class="btn btn--primary" href="/connect/">Text Pastor Brian</a></div>
       </div>
     </div>
@@ -65,6 +56,9 @@
     <div style="margin-top:1.2rem;max-width:680px;margin-inline:auto">
       {{> this-saturday}}
     </div>
+    {{#if show_interest}}<div style="margin-top:1.2rem;max-width:680px;margin-inline:auto">
+      {{> this-interest}}
+    </div>{{/if}}
     <div class="times" style="margin-top:2.6rem">
       {{#each gatherings}}
       <div class="time-card reveal rd{{@index}}">
@@ -88,12 +82,46 @@
 {{#if show_advent}}{{> advent-invite}}{{/if}}
 {{#if show_21days}}{{> prayer-21-invite}}{{/if}}
 
+{{#if pwa}}
+<section class="section">
+  <div class="container">
+    <div class="app-band reveal">
+      <div class="app-band__mark" aria-hidden="true">13:8</div>
+      <div class="app-band__body">
+        <span class="eyebrow">Now available</span>
+        <h2>Keep Church 13:8 on your <span class="tg oscillate">home screen</span></h2>
+        <p>Install our free app, iPhone or Android, right from this site. No app store and no cost, it opens full-screen and even works offline.</p>
+      </div>
+      <div class="app-band__cta" style="display:flex;flex-direction:column;gap:.55rem">
+        <a class="btn btn--gold btn--lg" href="/app-home/" target="church138-app" rel="noopener">Open the app &#8599;</a>
+        <a class="btn btn--on-dark btn--lg" href="/app/">Get the app</a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .app-band{display:grid;grid-template-columns:auto 1fr auto;gap:1.6rem;align-items:center;background:var(--navy,#1B4C81);color:var(--cream,#FAF8EC);border-radius:20px;padding:1.8rem 2rem;box-shadow:0 20px 50px rgba(15,44,74,.22);max-width:980px;margin-inline:auto}
+  .app-band__mark{width:68px;height:68px;border-radius:50%;border:2px solid var(--gold,#D7B448);display:flex;align-items:center;justify-content:center;font-family:var(--font-display,Georgia,serif);font-weight:700;font-size:1.3rem;flex:0 0 auto;color:var(--cream,#FAF8EC)}
+  .app-band__body h2{margin:.1rem 0 .4rem;color:var(--cream,#FAF8EC)}
+  .app-band__body p{margin:0;color:rgba(250,248,236,.82);max-width:62ch}
+  .app-band__body .eyebrow{color:var(--gold,#D7B448)}
+  .app-band__cta{flex:0 0 auto}
+  /* "home screen" — readable gold↔cream shimmer on the blue card (the .tg gradient
+     alone ended in --accent, which blended into the card and killed the animation) */
+  .app-band .tg.oscillate{background:linear-gradient(100deg,var(--gold) 0%,var(--cream) 50%,var(--gold) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:homeShimmer 3s linear infinite}
+  @keyframes homeShimmer{0%{background-position:0% center}100%{background-position:200% center}}
+  @media (prefers-reduced-motion:reduce){.app-band .tg.oscillate{animation:none;background-position:50% center}}
+  @media (prefers-reduced-motion: reduce){.app-band .oscillate{animation:none}}
+  @media (max-width:760px){.app-band{grid-template-columns:1fr;text-align:center;justify-items:center}.app-band__body p{margin-inline:auto}}
+</style>
+{{/if}}
+
 <section class="section">
   <div class="container">
     <div class="text-center maxw-680 mx-auto stack reveal">
       <span class="eyebrow mx-auto">Our season</span>
       <h2>Where we are <span class="ti">right now</span></h2>
-      <p class="lede">Arise Dothan is a church being planted, and a plant grows in stages. Right now we're in a quiet, forming season. We're praying, building relationships, and seeking the Lord for how and where he wants us to gather. We're listening before we launch.</p>
+      <p class="lede">Church 13:8 is a church being planted, and a plant grows in stages. Right now we're in a quiet, forming season. We're praying, building relationships, and seeking the Lord for how and where he wants us to gather. We're listening before we launch.</p>
       <p>We're building toward Gathered Worship, when we come together as one to worship, open the Scriptures, and share the Lord's Table. We're not rushing it. We'd rather grow a healthy church slowly than launch a big gathering quickly.</p>
       <p>If you want to be part of something real from the beginning, this is a good time to come.</p>
     </div>
@@ -127,24 +155,55 @@
     <div class="text-center maxw-680 mx-auto stack reveal">
       <span class="eyebrow mx-auto">Kingdom Rhythms · How we move</span>
       <h2>Move <span class="ti">up</span>, move in, move out</h2>
-      <p class="lede">Three simple rhythms shape life at Arise, three ways we join what God is already doing in Dothan: we gather to worship him (up), we grow together into his likeness (in), and we're sent out to love our city (out).</p>
+      <p class="lede">Three rhythms carry one vision &mdash; to follow Jesus, become like him, and do what he did. We <b>Move Up to follow</b> him in worship, <b>Move In to become</b> like him together, and <b>Move Out to do</b> what he did across Dothan.</p>
     </div>
     <div class="grid grid--3" style="margin-top:2.6rem;max-width:980px;margin-left:auto;margin-right:auto">
       <div class="card reveal rd1">
-        <span class="eyebrow">Move Up · Gather</span>
+        <span class="eyebrow">Move Up · Follow</span>
         <h3>Worship Jesus</h3>
-        <p>Move Up is worship. This is the church gathered, when our communities come together as one to praise Jesus, sit under the preaching of the Word, share the Lord's Table, and give attention to the Holy Spirit among us. We're building toward this rhythm now. We'll announce the first gathering on social media, our website, and by email, so follow along and you'll know when it's here.</p>
+        <p>Move Up is worship &mdash; the church gathered to praise Jesus, sit under the Word, share the Lord's Table, and give attention to the Holy Spirit among us. This is the rhythm we're building toward right now: in this forming season we gather for worship every so often, until we can do it regularly. We'll announce each one here, on social media, and by email, so follow along.</p>
       </div>
       <div class="card reveal rd2">
-        <span class="eyebrow">Move In · Form</span>
+        <span class="eyebrow">Move In · Become</span>
         <h3>Become like Jesus</h3>
-        <p>A Disciple Making Community is really just a small group of people learning to follow Jesus together, where we're formed into his likeness, practice his way, and help one another become people who help others follow him too. This is the heart of the church we're becoming, and as Arise takes root it's the rhythm our life together will be built around.</p>
+        <p>A Disciple Making Community is really just a small group of people learning to follow Jesus together, where we're formed into his likeness, practice his way, and help one another become people who help others follow him too. This is the heart of the church we're becoming, and as Church 13:8 takes root it's the rhythm our life together will be built around.</p>
       </div>
       <div class="card reveal rd3">
-        <span class="eyebrow">Move Out · Send</span>
-        <h3>Join the mission of Jesus</h3>
-        <p>Everyday witness, service, and compassion across Dothan, and serving the city together on the 2nd Saturday of each month. A people who are gathered, then sent.</p>
+        <span class="eyebrow">Move Out · Do</span>
+        <h3>Do what Jesus did</h3>
+        <p>Everyday witness, service, and compassion across Dothan and the Wiregrass, and serving the city together on the 2nd Saturday of each month. A people who are gathered, then sent.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dawn">
+  <div class="container">
+    <div class="text-center maxw-680 mx-auto stack reveal">
+      <span class="eyebrow mx-auto">Grow with us · In the app</span>
+      <h2>Follow, <span class="ti">become</span>, do &mdash; every day</h2>
+      <p class="lede">Those rhythms aren&rsquo;t only for Sundays. The free Church 13:8 app carries them into your week: a daily way to live sent, a few people to become like Jesus with, and a clear picture of your walk with him.</p>
+    </div>
+    <div class="grid grid--3" style="margin-top:2.6rem;max-width:980px;margin-left:auto;margin-right:auto">
+      <div class="card reveal rd1">
+        <span class="eyebrow">Daily Mission</span>
+        <h3>Live sent</h3>
+        <p>A simple daily practice &mdash; Bless, Eat, Listen, Learn, Sent &mdash; with a gentle journal and your people cheering you on.</p>
+      </div>
+      <div class="card reveal rd2">
+        <span class="eyebrow">Disciple Making Community</span>
+        <h3>Become like Jesus together</h3>
+        <p>A few friends reading his Word, obeying it, and helping each other follow him &mdash; the heart of our life together.</p>
+      </div>
+      <div class="card reveal rd3">
+        <span class="eyebrow">Your walk with Jesus</span>
+        <h3>See your next step</h3>
+        <p>A clear, un-ranked picture of the journey &mdash; explore, belong to a group, say yes, be baptized, be filled with the Spirit, and help others follow too.</p>
+      </div>
+    </div>
+    <div class="btn-row reveal" style="justify-content:center;margin-top:2rem">
+      <a class="btn btn--primary btn--lg" href="/mission/">Open Mission &amp; Discipleship</a>
+      <a class="btn btn--ghost btn--lg" href="/app/">Get the app</a>
     </div>
   </div>
 </section>
@@ -155,7 +214,6 @@
       <span class="eyebrow mx-auto">Core Values · Who are we becoming?</span>
       <h2>Six things that <span class="ti">shape</span> us</h2>
     </div>
-    <div class="sun-divider reveal"><span></span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="7" y2="7"/><line x1="17" y1="17" x2="19" y2="19"/><line x1="19" y1="5" x2="17" y2="7"/><line x1="7" y1="17" x2="5" y2="19"/></g></svg><span></span></div>
     <div class="values-grid" style="margin-top:2.2rem">
       {{#each values}}
       <div class="value reveal rd{{@index}}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7-4.35-9.5-8.5C.9 9.6 2.3 6 5.5 6 7.4 6 8.8 7 12 9.8 15.2 7 16.6 6 18.5 6 21.7 6 23.1 9.6 21.5 12.5 19 16.65 12 21 12 21z"/></svg><span>{{this.title}}</span></div>
@@ -167,8 +225,8 @@
 <section class="section">
   <div class="container">
     <div class="quote reveal">
-      <blockquote>Arise, shine, for your light has come, and the glory of the Lord rises upon you.</blockquote>
-      <cite>Isaiah 60:1</cite>
+      <blockquote>Jesus Christ is the same yesterday and today and forever.</blockquote>
+      <cite>Hebrews 13:8</cite>
     </div>
   </div>
 </section>
@@ -183,6 +241,6 @@
       <a class="btn btn--gold btn--lg" href="/connect/">Text Pastor Brian</a>
       <a class="btn btn--on-dark btn--lg" href="/gatherings/">See our gatherings</a>
     </div>
-    <p class="reveal" style="margin-top:1.3rem;color:rgba(255,255,255,.72);font-size:.98rem;max-width:560px;margin-left:auto;margin-right:auto">Not ready to reach out yet? That's okay, no pressure. <a href="/blog/" style="color:var(--gold);text-decoration:underline">Read along at The Rising</a> and get to know us first, no hello required.</p>
+    <p class="reveal" style="margin-top:1.3rem;color:rgba(255,255,255,.72);font-size:.98rem;max-width:560px;margin-left:auto;margin-right:auto">Not ready to reach out yet? That's okay, no pressure. <a href="/blog/" style="color:var(--gold);text-decoration:underline">Read along at Forever Jesus</a> and get to know us first, no hello required.</p>
   </div>
 </section>

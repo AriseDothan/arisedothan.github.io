@@ -1,0 +1,758 @@
+<!-- Plan Keeper — PRIVATE pastor-only planting dashboard (items 1–5).
+     Gated client-side by is_pastor and server-side on every /keeper/* route.
+     noindex, not in nav, absent from sitemap/llms/chatbot. Phone-first; logging
+     works offline (queued) and syncs when back online. -->
+<style>
+  :root{ --k-navy:#1B4C81; --k-navy2:#17406e; --k-gold:#D7B448; --k-ink:#0F2C4A;
+    --k-cream:#fffdf8; --k-soft:#f3f1ea; --k-line:#e6ddcb; --k-muted:#6b6256; --k-yes:#3C9A5F; --k-warn:#b3261e; }
+  .kp{max-width:680px;margin:0 auto;padding:0 0 5rem;color:var(--k-ink);font-family:var(--font-body,-apple-system,sans-serif)}
+  .kp *{box-sizing:border-box}
+  .ktop{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.5rem;background:var(--k-navy);color:#fff;padding:.5rem .8rem}
+  .ktop__btn{background:rgba(255,255,255,.15);border:none;color:#fff;min-width:34px;height:34px;border-radius:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+  .ktop__btn svg{width:17px;height:17px}
+  .ktop__t{flex:1 1 auto;text-align:center;font-family:var(--font-heading,Georgia,serif);font-weight:600;font-size:1.06rem}
+  .ktabs{display:flex;gap:.3rem;background:var(--k-navy2);padding:.35rem .5rem;position:sticky;top:50px;z-index:29}
+  .ktab{flex:1 1 0;background:none;border:none;color:rgba(255,255,255,.72);font-weight:800;font-size:.76rem;padding:.45rem .1rem;border-radius:8px;cursor:pointer}
+  .ktab.on{background:rgba(255,255,255,.16);color:#fff}
+  .kwrap{padding:.8rem .9rem}
+  .kcard{background:var(--k-cream);border:1px solid var(--k-line);border-radius:14px;padding:.85rem .9rem;margin:0 0 .75rem;box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .kcard h3{font-family:var(--font-heading,Georgia,serif);font-size:1.05rem;margin:0 0 .35rem}
+  .keyebrow{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--k-navy)}
+  .kmuted{color:var(--k-muted)} .ktiny{font-size:.8rem} .kcenter{text-align:center}
+  .krow{display:flex;align-items:center;gap:.5rem;padding:.4rem 0;border-top:1px solid var(--k-line)}
+  .krow:first-child{border-top:none}
+  .kdot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--k-gold)}
+  .kbig{font-size:2rem;font-weight:800;line-height:1;font-family:var(--font-heading,Georgia,serif)}
+  .kbtn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;border:none;border-radius:999px;font-weight:800;font-size:.9rem;padding:.6rem 1rem;cursor:pointer;text-decoration:none;font-family:inherit}
+  .kbtn--gold{background:var(--k-gold);color:#3a2d00} .kbtn--navy{background:var(--k-navy);color:#fff}
+  .kbtn--ghost{background:#fff;color:var(--k-navy);border:1.5px solid var(--k-navy)}
+  .kbtn--sm{padding:.4rem .7rem;font-size:.82rem} .kbtn--block{display:flex;width:100%}
+  .ki,.ks,.kt{width:100%;border:1.5px solid var(--k-line);border-radius:10px;padding:.6rem .7rem;font-size:1rem;font-family:inherit;background:#fff;color:var(--k-ink);margin:.15rem 0 .5rem}
+  .kt{min-height:70px;resize:vertical}
+  .klabel{display:block;font-weight:700;font-size:.8rem;margin:.5rem 0 .1rem}
+  .kpill{display:inline-block;font-size:.6rem;letter-spacing:.04em;text-transform:uppercase;font-weight:800;color:var(--k-navy);background:#eef2f8;border-radius:999px;padding:.12rem .5rem;vertical-align:middle}
+  .kpill.pop{background:var(--k-gold);color:#3a2d00}
+  .kperson{display:flex;align-items:center;gap:.6rem;padding:.55rem .2rem;border-bottom:1px solid var(--k-line);cursor:pointer}
+  .kperson .kn{flex:1 1 auto;min-width:0}
+  .kperson .kn b{font-size:.98rem}
+  .kperson .kn .ks2{font-size:.76rem;color:var(--k-muted)}
+  .kchip{background:#fff;border:1.5px solid var(--k-line);border-radius:999px;font-weight:700;font-size:.8rem;padding:.35rem .6rem;cursor:pointer;color:var(--k-ink)}
+  .kchip.on{background:var(--k-navy);color:#fff;border-color:var(--k-navy)}
+  .kgrid{display:flex;flex-wrap:wrap;gap:.4rem}
+  .kwarn{background:#fbeceb;border:1px solid #e7b7b1;color:var(--k-warn);border-radius:12px;padding:.7rem .8rem;font-size:.9rem;line-height:1.45;margin:0 0 .75rem}
+  .ksab{background:linear-gradient(135deg,var(--k-navy2),var(--k-navy));color:#eaf1fa;border-radius:16px;padding:1.3rem 1rem;text-align:center}
+  .ksab h3{color:#fff} .ksab p{color:#cfe0f2;margin:.2rem 0 0}
+  /* Leadership & admin — collapsible disclosure so Today leads with the daily rhythm */
+  .kadmin{border:1px solid var(--k-line);border-radius:14px;background:var(--k-cream);box-shadow:0 2px 10px rgba(15,44,74,.05);margin:0 0 .75rem;overflow:hidden}
+  .kadmin>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.6rem;padding:.8rem .9rem;user-select:none}
+  .kadmin>summary::-webkit-details-marker{display:none}
+  .kadmin-lead{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.12rem}
+  .kadmin-hint{font-size:.74rem;color:var(--k-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kadmin-chev{flex:0 0 auto;color:var(--k-navy);font-weight:800;font-size:.9rem;transition:transform .18s ease}
+  .kadmin[open]>summary .kadmin-chev{transform:rotate(90deg)}
+  .kadmin-body{padding:.1rem .9rem .35rem}
+  .kadmin-body .kcard{box-shadow:none}
+  .kadmin-body .kcard:last-child{margin-bottom:.4rem}
+  .ksheet{position:fixed;inset:0;z-index:1000;background:rgba(10,20,35,.5);display:none;align-items:flex-end}
+  .ksheet.open{display:flex}
+  .ksheet__inner{background:var(--k-cream);width:100%;max-width:680px;margin:0 auto;border-radius:18px 18px 0 0;padding:1rem 1rem calc(1.4rem + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+  /* This is a focused, private pastor tool — hide the global app chrome so the
+     bottom tab bar / sticky CTA / chat launcher never cover its buttons. Its own
+     navy top bar (home + hub) is the navigation. */
+  .app-tabbar{display:none !important}
+  #sticky-cta{display:none !important}
+  .c138chat-launch{display:none !important}
+  .site-header,.site-footer{display:none !important}
+  html.in-app body{padding-bottom:0 !important}
+  .spin{display:inline-block;width:18px;height:18px;border:2px solid var(--k-line);border-top-color:var(--k-navy);border-radius:50%;animation:ksp .8s linear infinite;vertical-align:middle}
+  @keyframes ksp{to{transform:rotate(360deg)}}
+  .koff{display:none;background:var(--k-gold);color:#3a2d00;font-size:.76rem;font-weight:800;text-align:center;padding:.25rem}
+  html.kp-offline .koff{display:block}
+  .derr{color:var(--k-warn);font-size:.85rem;margin:.3rem 0 0;min-height:1em}
+  /* journal */
+  .jkind{display:flex;flex-wrap:wrap;gap:.35rem}
+  .jkb{display:inline-flex;align-items:center;gap:.3rem;background:#fff;border:1.5px solid var(--k-line);border-radius:999px;font-weight:700;font-size:.82rem;padding:.35rem .6rem;cursor:pointer;color:var(--k-ink)}
+  .jkb .em{font-size:1rem;line-height:1}
+  .jkb.on{color:#fff;border-color:transparent}
+  .jmood{display:flex;gap:.35rem}
+  .jmb{flex:1 1 0;background:#fff;border:1.5px solid var(--k-line);border-radius:10px;font-size:1.25rem;line-height:1;padding:.4rem 0;cursor:pointer;text-align:center}
+  .jmb.on{border-color:var(--k-navy);background:#eef2f8}
+  .jadd{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+  .jprev{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 0}
+  .jmi{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:#e9e3d6;flex:0 0 auto}
+  .jmi img,.jmi video{width:100%;height:100%;object-fit:cover;display:block}
+  .jmi button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--k-warn);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+  .jentry{background:var(--k-cream);border:1px solid var(--k-line);border-radius:14px;padding:.75rem .85rem;margin:0 0 .7rem;box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .jhead{display:flex;align-items:center;gap:.5rem;margin:0 0 .35rem}
+  .jbadge{display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:#fff;border-radius:999px;padding:.18rem .5rem}
+  .jbadge .em{font-size:.9rem}
+  .jwhen{margin-left:auto;font-size:.74rem;color:var(--k-muted);font-weight:700;white-space:nowrap}
+  .jbody{font-size:.95rem;line-height:1.5;white-space:pre-wrap;margin:.1rem 0 0}
+  .jmeta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.45rem 0 0}
+  .jmedia{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.4rem;margin:.55rem 0 0}
+  .jmedia .mm{position:relative;border-radius:10px;overflow:hidden;background:#e9e3d6;aspect-ratio:1/1;cursor:pointer}
+  .jmedia .mm img,.jmedia .mm video{width:100%;height:100%;object-fit:cover;display:block}
+  .jmedia .mm .pv{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1.6rem;text-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}
+  .jedit{background:none;border:none;color:var(--k-navy);font-weight:700;font-size:.8rem;cursor:pointer;padding:.2rem .3rem;margin-left:.2rem}
+  .jlb{position:fixed;inset:0;z-index:1100;background:rgba(8,16,28,.92);display:none;align-items:center;justify-content:center;padding:1rem}
+  .jlb.open{display:flex}
+  .jlb img,.jlb video{max-width:100%;max-height:92vh;border-radius:10px}
+  .jlb__x{position:absolute;top:calc(.6rem + env(safe-area-inset-top));right:.8rem;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:1.4rem;cursor:pointer}
+  /* pathway funnel */
+  .fnrow{display:flex;align-items:center;gap:.55rem;margin:.32rem 0}
+  .fnlab{flex:0 0 42%;font-size:.82rem;font-weight:700;color:var(--k-ink);line-height:1.2}
+  .fnbar{flex:1 1 auto;height:18px;background:#efe9db;border-radius:7px;overflow:hidden}
+  .fnfill{height:100%;border-radius:7px;transition:width .35s}
+  .fnn{flex:0 0 auto;min-width:22px;text-align:right;font-weight:800;font-size:.85rem;color:var(--k-ink)}
+  /* plan timeline */
+  .plrow{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem 0;border-top:1px solid var(--k-line)}
+  .plrow:first-of-type{border-top:none}
+  .plrow.today{background:#fff7e0;border-radius:10px;padding:.55rem .55rem;border-top:none;box-shadow:0 1px 0 var(--k-line)}
+  .plrow.past{opacity:.48}
+  .pldate{flex:0 0 30px;text-align:center;line-height:1}
+  .pldate b{display:block;font-size:1.15rem;font-family:var(--font-heading,Georgia,serif);color:var(--k-navy)}
+  .pldate span{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;color:var(--k-muted);font-weight:800}
+  .plico{flex:0 0 34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:1.05rem}
+  .plbody{flex:1 1 auto;min-width:0}
+  .pltitle{font-weight:700;font-size:.92rem;line-height:1.32}
+  .plnote{font-size:.8rem;color:var(--k-muted);margin-top:.12rem;line-height:1.4}
+  .plrow--tap{cursor:pointer}
+  .plrow--tap:hover{background:#fbfaf5;border-radius:10px}
+  .pledit{flex:0 0 auto;align-self:center;color:var(--k-muted);opacity:.55;font-size:.95rem;padding-left:.2rem}
+  .plrow--tap:hover .pledit{opacity:1;color:var(--k-navy)}
+</style>
+
+<h1 class="vh">Plan Keeper</h1>
+<div class="kp" id="kp" data-api="{{integrations.dmc_endpoint}}"
+  data-card-name="Pastor Brian Turner"
+  data-card-org="{{business.name}}"
+  data-card-phone="{{business.phone}}"
+  data-card-phoneraw="{{business.phone_raw}}"
+  data-card-email="{{business.email}}"
+  data-card-web="church138.com"
+  data-card-photo="/images/pastor-brian-contact.webp">
+  <div class="ktop">
+    <a class="ktop__btn" href="/app-home/" aria-label="App home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
+    <span class="ktop__t">Plan Keeper</span>
+    <button class="ktop__btn" id="k-card-btn" type="button" aria-label="My contact card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.2 16c.5-1.4 1.9-2.2 3.3-2.2s2.8.8 3.3 2.2"/><path d="M14.5 10h4M14.5 13.2h4"/></svg></button>
+    <a class="ktop__btn" href="/rule/" aria-label="Rule of Life — daily office, the Word, Sabbath"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v12H6a2 2 0 0 0-2 2z"/><path d="M8 8h7M8 11.4h7"/></svg></a>
+    <a class="ktop__btn" href="/mission/" aria-label="Mission hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg></a>
+  </div>
+  <div class="koff">Offline — your logs are saved and will sync.</div>
+  <div class="ktabs" id="ktabs" style="display:none">
+    <button class="ktab on" data-tab="today">Today</button>
+    <button class="ktab" data-tab="people">People</button>
+    <button class="ktab" data-tab="journal">Journal</button>
+    <button class="ktab" data-tab="pray">Pray</button>
+    <button class="ktab" data-tab="review">Review</button>
+    <button class="ktab" data-tab="plan">Plan</button>
+  </div>
+  <div class="kwrap" id="kdyn"><div class="kcenter" style="padding:2rem"><span class="spin"></span></div></div>
+</div>
+
+<div class="ksheet" id="ksheet"><div class="ksheet__inner" id="ksheet-inner"></div></div>
+<div class="jlb" id="jlb"><button class="jlb__x" id="jlb-x" aria-label="Close">×</button><div id="jlb-inner"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  var root=document.getElementById('kp'); if(!root) return;
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  var QKEY='c138_keeper_q', SKEY='c138_keeper_settings';
+  var ME=null, PEOPLE=[], EVENTS=[], PRAYERS=[], REVIEW=null, TAB='today', SETTINGS={cycle:7};
+  var JOURNAL=[], JMORE=false, JLOADED=false, JQKEY='c138_keeper_jq';
+  // journal categories — a planter's quick "what just happened" selections
+  var JKINDS=[
+    ['gospel','Gospel talk','💬','#1B4C81'],
+    ['prayer','Prayer','🙏','#5b4b8a'],
+    ['win','Win','🎉','#3C9A5F'],
+    ['hard','Hard day','🌧️','#6b6256'],
+    ['serve','Served','🤝','#b9771e'],
+    ['meeting','Met up','☕','#8a5a2b'],
+    ['study','Study','📖','#2c6b7a'],
+    ['idea','Idea','💡','#b3961e'],
+    ['thanks','Thankful','✨','#c08a2b'],
+    ['family','Family','🏡','#9a3b6b'],
+    ['note','Note','📝','#4a5568']
+  ];
+  var JKMAP={}; JKINDS.forEach(function(k){ JKMAP[k[0]]={label:k[1],em:k[2],color:k[3]}; });
+  var JMOODS=[['low','😔'],['ok','😐'],['good','🙂'],['great','😄'],['fire','🔥']];
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function api(path,opts){ opts=opts||{}; var h=opts.headers||{}; if(TOKEN) h['X-Bells-Token']=TOKEN; if(opts.body&&typeof opts.body!=='string'){ h['Content-Type']='application/json'; opts.body=JSON.stringify(opts.body); } opts.headers=h;
+    return fetch(API+path,opts).then(function(r){return r.json();}).catch(function(){return {ok:false,network:true,error:'Offline.'};}); }
+
+  // ---------- dates / rule of life (client-local = Central for Brian) ----------
+  function pad(n){ return (n<10?'0':'')+n; }
+  function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function parseYmd(s){ var p=(s||'').split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+  var DAYNM=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHNM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function nthWeekday(year,month,weekday,n){ var d=new Date(year,month,1); var add=(weekday-d.getDay()+7)%7; d.setDate(1+add+(n-1)*7); return d; }
+  function firstFriday(y,m){ return nthWeekday(y,m,5,1); }
+  function isRetreat(d){ var m=d.getMonth(); if([2,5,8,11].indexOf(m)<0) return false; var ff=firstFriday(d.getFullYear(),m); var dd=new Date(ff); for(var i=0;i<3;i++){ if(d.getFullYear()===dd.getFullYear()&&d.getMonth()===dd.getMonth()&&d.getDate()===dd.getDate()) return true; dd.setDate(dd.getDate()+1); } return false; }
+  function isSolitude(d){ return d.getDay()===6 && d.getDate()<=7; } // first Saturday
+  function isSecondSaturday(d){ return d.getDay()===6 && d.getDate()>=8 && d.getDate()<=14; }
+  function isFasting(d){ return d.getDay()===3 || d.getDay()===5; } // Wed / Fri
+  // which phase of the Jan–Jun 2027 planting plan today falls in — the daily focus
+  function planPhase(d){
+    var y=d.getFullYear(), m=d.getMonth();
+    if(y<2027) return {t:'Getting ready',p:'The six-month plan begins January 1. For now: pray, and start naming the people God is putting on your heart.'};
+    if(y===2027){
+      if(m===0) return {t:'January · Abide & sow',p:'21 Days of Prayer & Fasting, build your 100 names, and start B.E.L.L.S. The habit it all rests on: 2–3 gospel conversations a week.'};
+      if(m===1||m===2) return {t:(m===1?'February':'March')+' · Sow widely',p:'Keep sowing, and look for persons of peace — the ones who welcome you and open a door to their world.'};
+      if(m===3||m===4) return {t:(m===3?'April':'May')+' · Gather the harvest',p:'Alpha, Holy Spirit Day, and the Pentecost Worship Night. Invite the people you’ve been sowing into.'};
+      if(m===5) return {t:'June · Form & multiply',p:'Start the summer table in Mark — the seed of your first DMC — and raise up your first apprentice.'};
+    }
+    return {t:'Keep sowing',p:'Follow · Become · Do. Keep having gospel conversations and making disciples who make disciples.'};
+  }
+  function isSabbathNow(now){ var day=now.getDay(), h=now.getHours();
+    if(day===5 && h>=18) return true;   // Fri 6pm+
+    if(day===6 && h<18) return true;     // until Sat 6pm
+    return false; }
+  function daysSinceEpoch(d){ return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); }
+
+  // ---------- offline log queue ----------
+  function queueLoad(){ try{ return JSON.parse(localStorage.getItem(QKEY)||'[]')||[]; }catch(e){ return []; } }
+  function queueSave(q){ try{ localStorage.setItem(QKEY,JSON.stringify(q)); }catch(e){} setOffline(q.length>0 && !navigator.onLine); }
+  function setOffline(on){ document.documentElement.classList.toggle('kp-offline', !!on); }
+  function flushQueue(){ var q=queueLoad(); if(!q.length) return Promise.resolve();
+    var next=q[0];
+    return fetch(API+'/keeper/log',{method:'POST',headers:{'Content-Type':'application/json','X-Bells-Token':TOKEN},body:JSON.stringify(next)}).then(function(r){return r.json();}).then(function(r){
+      if(r&&r.ok){ q.shift(); queueSave(q); if(q.length) return flushQueue(); }
+    }).catch(function(){});
+  }
+  function logConversation(entry){
+    // optimistic local stage bump
+    var p=PEOPLE.filter(function(x){return x.id===entry.person_id;})[0];
+    return api('/keeper/log',{method:'POST',body:entry}).then(function(r){
+      if(r&&r.ok) return r;
+      if(r&&r.network){ var q=queueLoad(); q.push(entry); queueSave(q); return {ok:true,queued:true}; }
+      return r;
+    });
+  }
+
+  // ---------- media (same R2 flow as B.E.L.L.S.) ----------
+  function downscale(file,max,cb){
+    if(!/^image\//.test(file.type)){ cb(file); return; }
+    var img=new Image(), u=URL.createObjectURL(file);
+    img.onload=function(){ var w=img.width,h=img.height,sc=Math.min(1,max/Math.max(w,h));
+      var c=document.createElement('canvas'); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u);
+      c.toBlob(function(b){ cb(b||file); },'image/jpeg',0.82); };
+    img.onerror=function(){ URL.revokeObjectURL(u); cb(file); }; img.src=u;
+  }
+  function uploadMedia(blob,kind,name){ var fd=new FormData(); fd.append('kind',kind); fd.append('file',blob,name||'upload'); var h={}; if(TOKEN) h['X-Bells-Token']=TOKEN;
+    return fetch(API+'/media',{method:'POST',headers:h,body:fd}).then(function(r){return r.json();}); }
+
+  // ---------- journal offline queue (text-only entries; media needs a connection) ----------
+  function jqLoad(){ try{ return JSON.parse(localStorage.getItem(JQKEY)||'[]')||[]; }catch(e){ return []; } }
+  function jqSave(q){ try{ localStorage.setItem(JQKEY,JSON.stringify(q)); }catch(e){} }
+  function flushJournalQueue(){ var q=jqLoad(); if(!q.length) return Promise.resolve();
+    var next=q[0];
+    return fetch(API+'/keeper/journal',{method:'POST',headers:{'Content-Type':'application/json','X-Bells-Token':TOKEN},body:JSON.stringify(next)}).then(function(r){return r.json();}).then(function(r){
+      if(r&&r.ok){ q.shift(); jqSave(q); if(q.length) return flushJournalQueue(); }
+    }).catch(function(){});
+  }
+
+  // ---------- boot ----------
+  function gate(msg){ $('kdyn').innerHTML='<div class="kcard kcenter" style="margin-top:1.4rem"><h3>Private area</h3><p class="kmuted">'+esc(msg||'This part of the app is just for the pastor.')+'</p><div style="margin-top:.8rem"><a class="kbtn kbtn--navy" href="/mission/">Back to Mission &amp; Discipleship</a></div></div>'; }
+  function boot(){
+    if(!TOKEN){ gate('Sign in first — then ask a pastor to open this for you.'); return; }
+    try{ SETTINGS=Object.assign({cycle:7},JSON.parse(localStorage.getItem(SKEY)||'{}')); }catch(e){}
+    api('/me').then(function(r){
+      ME=r&&r.profile||null;
+      if(!ME){ gate('Please sign in again.'); return; }
+      if(!ME.is_pastor){ gate(); return; }
+      $('ktabs').style.display='flex';
+      Promise.all([api('/keeper/people'),api('/keeper/events'),api('/keeper/prayers'),api('/keeper/review?today='+ymd(new Date()))]).then(function(res){
+        PEOPLE=(res[0]&&res[0].people)||[]; EVENTS=(res[1]&&res[1].events)||[]; PRAYERS=(res[2]&&res[2].prayers)||[]; REVIEW=res[3]&&res[3].ok?res[3]:null;
+        render();
+      });
+    });
+    flushQueue(); flushJournalQueue();
+    window.addEventListener('online', function(){ setOffline(false); flushQueue().then(flushJournalQueue).then(function(){ JLOADED=false; reload(); if(TAB==='journal') loadJournal(true); }); });
+    window.addEventListener('offline', function(){ setOffline(queueLoad().length>0 || jqLoad().length>0); });
+  }
+  function reload(){ return Promise.all([api('/keeper/people'),api('/keeper/prayers'),api('/keeper/review?today='+ymd(new Date()))]).then(function(res){
+    PEOPLE=(res[0]&&res[0].people)||PEOPLE; PRAYERS=(res[1]&&res[1].prayers)||PRAYERS; REVIEW=res[2]&&res[2].ok?res[2]:REVIEW; render(); }); }
+
+  function render(){
+    [].forEach.call(document.querySelectorAll('.ktab'),function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===TAB); });
+    if(TAB==='today') renderToday();
+    else if(TAB==='people') renderPeople();
+    else if(TAB==='journal') renderJournal();
+    else if(TAB==='pray') renderPray();
+    else if(TAB==='plan') renderPlan();
+    else renderReview();
+  }
+
+  // ---------- pathway funnel (shown on Today) ----------
+  var FN_ORDER=['named','conversation','open','seeker','alpha_guest','said_yes','baptized','in_dmc','apprentice'];
+  function fnIdx(s){ var i=FN_ORDER.indexOf(s); return i<0?0:i; }
+  function renderFunnel(){
+    if(!PEOPLE.length) return '<div class="kcard"><span class="keyebrow">Your pathway</span><p class="ktiny kmuted" style="margin:.2rem 0 0">Add your first names and your discipleship pathway will fill in here — from a first conversation all the way to multiplying.</p></div>';
+    var total=PEOPLE.length;
+    function reached(min){ return PEOPLE.filter(function(p){ return fnIdx(p.stage)>=min; }).length; }
+    var steps=[['Named',0,'#9aa5b1'],['Had a conversation',1,'#5f8bbf'],['Open / seeking',2,'#4f79b8'],['Said yes to Jesus',5,'#3C9A5F'],['Baptized',6,'#2f8f8f'],['In a DMC',7,'#b9771e']];
+    if(reached(8)>0) steps.push(['Apprentice / leading',8,'#c9a21f']);
+    var h='<div class="kcard" id="k-funnel"><span class="keyebrow">Your pathway</span>';
+    steps.forEach(function(s){ var n=reached(s[1]); var w=total?Math.round((n/total)*100):0;
+      h+='<div class="fnrow"><div class="fnlab">'+s[0]+'</div><div class="fnbar"><div class="fnfill" style="width:'+(n?Math.max(5,w):0)+'%;background:'+s[2]+'"></div></div><div class="fnn">'+n+'</div></div>'; });
+    h+='<a href="javascript:void(0)" class="ktiny" id="fn-all" style="color:var(--k-navy);font-weight:700;display:inline-block;margin-top:.35rem">See all people &rarr;</a></div>';
+    return h;
+  }
+
+  // ---------- PLAN (the whole Jan–Jun 2027 plan as a timeline) ----------
+  var PLANKIND={serve:['🤝','#b9771e'],interest:['👋','#4f79b8'],alpha:['✝️','#3C9A5F'],worship:['🎵','#9a3b6b'],worship_home:['🏠','#8a5a2b'],call:['📣','#2c6b7a'],milestone:['⭐','#c9a21f'],fast:['🍃','#5b8f6f'],other:['📌','#6b6256']};
+  var PLANKIND_LBL={serve:'Serve',interest:'Interest Night',alpha:'Alpha',worship:'Worship',worship_home:'Home worship',call:'Call / outreach',milestone:'Milestone',fast:'Fast / prayer',other:'Other'};
+  function renderPlan(){
+    var today=ymd(new Date()), ph=planPhase(new Date());
+    var h='<div class="kcard" style="background:linear-gradient(135deg,var(--k-navy2),var(--k-navy));color:#eaf1fa;border-color:var(--k-navy2)"><span class="keyebrow" style="color:var(--k-gold)">Your six-month plan</span><h3 style="color:#fff;margin:.1rem 0 .12rem">January&ndash;June 2027</h3><p style="margin:0;color:#cfe0f2;font-size:.9rem;line-height:1.4">Right now: '+esc(ph.t)+'</p></div>';
+    h+='<button class="kbtn kbtn--gold kbtn--block" id="pl-add" style="margin:.6rem 0 .2rem">＋ Add to plan</button>';
+    h+='<p class="ktiny kmuted" style="margin:0 0 .4rem;text-align:center">Tap any item to edit, move its date, or remove it.</p>';
+    if(!EVENTS.length){
+      h+='<div class="kcard kcenter"><span class="keyebrow">The plan</span><p class="kmuted ktiny" style="margin-top:.3rem">Nothing on your plan yet. Tap <b>Add to plan</b> to build your six-month calendar — milestones, serve days, worship nights, calls, fasts, anything.</p></div>';
+      $('kdyn').innerHTML=h;
+      $('pl-add').onclick=function(){ openEvent(); };
+      return;
+    }
+    var curMonth='', firstUpcoming=true;
+    EVENTS.slice().sort(function(a,b){ return a.on_date<b.on_date?-1:(a.on_date>b.on_date?1:0); }).forEach(function(e){
+      var d=parseYmd(e.on_date), mk=d.getFullYear()+'-'+d.getMonth();
+      if(mk!==curMonth){ curMonth=mk; h+='<p class="keyebrow" style="margin:1rem 0 .35rem;color:var(--k-navy)">'+MONTHNM[d.getMonth()]+' '+d.getFullYear()+'</p>'; }
+      var past=e.on_date<today, isToday=e.on_date===today, anchor='';
+      if(!past && !isToday && firstUpcoming){ firstUpcoming=false; anchor=' id="pl-next"'; }
+      var k=PLANKIND[e.kind]||PLANKIND.other;
+      h+='<div class="plrow plrow--tap'+(past?' past':'')+(isToday?' today':'')+'" data-ev="'+esc(e.id)+'"'+anchor+'>'+
+        '<div class="pldate"><b>'+d.getDate()+'</b><span>'+DAYNM[d.getDay()].slice(0,3)+'</span></div>'+
+        '<div class="plico" style="background:'+k[1]+'22;color:'+k[1]+'">'+k[0]+'</div>'+
+        '<div class="plbody"><div class="pltitle">'+esc(e.title)+(isToday?' <span class="kpill pop">Today</span>':'')+(e.evening?' <span class="kpill" style="background:#eef3fb;color:var(--k-navy)">eve</span>':'')+'</div>'+(e.note?'<div class="plnote">'+esc(e.note)+'</div>':'')+'</div>'+
+        '<span class="pledit" aria-hidden="true">✎</span></div>';
+    });
+    $('kdyn').innerHTML=h;
+    $('pl-add').onclick=function(){ openEvent(); };
+    [].forEach.call(document.querySelectorAll('.plrow--tap'),function(row){ row.onclick=function(){ var id=row.getAttribute('data-ev'); var ev=EVENTS.filter(function(x){return x.id===id;})[0]; if(ev) openEvent(ev); }; });
+    // once the plan is underway, land on what's next (harmless before launch)
+    var nx=$('pl-next'); if(nx && EVENTS.some(function(e){ return e.on_date<today; })){ try{ nx.scrollIntoView({block:'center'}); }catch(_){} }
+  }
+
+  // reload just the plan calendar, then re-render whatever tab is showing
+  function reloadEvents(){ return api('/keeper/events').then(function(r){ if(r&&r.events) EVENTS=r.events; render(); }); }
+
+  // the plan editor — add a new event, or edit/move/delete any existing one
+  function openEvent(e){ e=e||{};
+    var curKind=e.kind||'other';
+    var kchips=Object.keys(PLANKIND).map(function(kk){ var on=kk===curKind, k=PLANKIND[kk]; return '<button type="button" class="jkb'+(on?' on':'')+'" data-k="'+kk+'"'+(on?' style="background:'+k[1]+'"':'')+'><span class="em">'+k[0]+'</span>'+esc(PLANKIND_LBL[kk])+'</button>'; }).join('');
+    sheet('<h3 style="font-family:var(--font-heading,Georgia,serif);margin:.1rem 0 .5rem">'+(e.id?'Edit plan item':'Add to plan')+'</h3>'+
+      '<label class="klabel">Date</label><input class="ki" id="ev-date" type="date" value="'+esc(e.on_date||ymd(new Date()))+'">'+
+      '<label class="klabel">What is it?</label><input class="ki" id="ev-title" maxlength="300" value="'+esc(e.title||'')+'" placeholder="e.g. Serve the City, 9:00 AM">'+
+      '<label class="klabel">Type</label><div class="jkind" id="ev-kind">'+kchips+'</div>'+
+      '<label class="klabel" style="display:flex;align-items:center;gap:.5rem;font-weight:700;margin-top:.7rem"><input type="checkbox" id="ev-eve" '+(e.evening?'checked':'')+' style="width:20px;height:20px"> Evening event <span class="kmuted ktiny">(skips the 8 PM prayer hour that night)</span></label>'+
+      '<label class="klabel">Note <span class="kmuted ktiny">(optional)</span></label><textarea class="kt" id="ev-note" maxlength="1000" placeholder="Anything to remember…">'+esc(e.note||'')+'</textarea>'+
+      '<div class="derr" id="ev-err"></div>'+
+      '<button class="kbtn kbtn--gold kbtn--block" id="ev-save" style="margin-top:.4rem">'+(e.id?'Save changes':'Add to plan')+'</button>'+
+      (e.id?'<button class="kbtn kbtn--ghost kbtn--block kbtn--sm" id="ev-del" style="margin-top:.5rem;border-color:#d9a79e;color:#b3261e">Remove from plan</button>':''));
+    var KIND=curKind;
+    [].forEach.call(document.querySelectorAll('#ev-kind .jkb'),function(b){ b.onclick=function(){ KIND=b.getAttribute('data-k'); [].forEach.call(document.querySelectorAll('#ev-kind .jkb'),function(x){ var on=x===b; x.classList.toggle('on',on); x.style.background=on?(PLANKIND[x.getAttribute('data-k')][1]):'#fff'; }); }; });
+    $('ev-save').onclick=function(){ var title=$('ev-title').value.trim(), on=$('ev-date').value;
+      if(!on){ $('ev-err').textContent='Pick a date.'; return; }
+      if(!title){ $('ev-err').textContent='Give it a short title.'; return; }
+      var body={id:e.id||'',on_date:on,title:title,kind:KIND,evening:$('ev-eve').checked,note:$('ev-note').value};
+      $('ev-save').innerHTML='<span class="spin"></span>';
+      api('/keeper/event',{method:'POST',body:body}).then(function(r){ if(!r||!r.ok){ $('ev-err').textContent=(r&&r.error)||'Could not save.'; $('ev-save').textContent=e.id?'Save changes':'Add to plan'; return; } closeSheet(); reloadEvents(); }); };
+    if($('ev-del')) $('ev-del').onclick=function(){ if(!confirm('Remove "'+(e.title||'this item')+'" from the plan?'))return; api('/keeper/event/delete',{method:'POST',body:{id:e.id}}).then(function(){ closeSheet(); reloadEvents(); }); };
+  }
+
+  // ---------- TODAY ----------
+  var STAGE_LBL={named:'Named',conversation:'Conversation',open:'Open',seeker:'Seeker',alpha_guest:'Alpha guest',said_yes:'Said yes',baptized:'Baptized',in_dmc:'In a DMC',apprentice:'Apprentice'};
+  function todaysEvents(d){ var s=ymd(d); return EVENTS.filter(function(e){ return e.on_date===s; }); }
+  function prayerPortion(d){ // split people across the cycle; today's slice, morning/evening
+    var active=PEOPLE.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
+    var cyc=Math.max(1,SETTINGS.cycle||7); var dayi=((daysSinceEpoch(d)%cyc)+cyc)%cyc;
+    var todays=active.filter(function(p,i){ return (i%cyc)===dayi; });
+    var half=Math.ceil(todays.length/2);
+    return { morning: todays.slice(0,half), evening: todays.slice(half) };
+  }
+  function renderToday(){
+    var now=new Date(); var d=now; var h='';
+    h+='<p class="keyebrow" style="margin:.2rem 0 .1rem">'+DAYNM[d.getDay()]+'</p><h2 style="font-family:var(--font-heading,Georgia,serif);margin:0 0 .7rem">'+MONTHNM[d.getMonth()]+' '+d.getDate()+'</h2>';
+
+    if(isRetreat(d)){
+      h+='<div class="ksab"><span class="keyebrow" style="color:var(--k-gold)">Quarterly retreat</span><h3>Rest with Jesus.</h3><p>No plan work this weekend. Tasks and reminders are paused.</p></div>';
+      $('kdyn').innerHTML=h; wireToday(); return;
+    }
+    if(isSabbathNow(now)){
+      h+='<div class="ksab"><span class="keyebrow" style="color:var(--k-gold)">Sabbath</span><h3>Rest &mdash; you&rsquo;re not the Savior.</h3><p>Friday 6 PM to Saturday 6 PM. No plant work; notifications are muted.'+(isSolitude(d)?' Today is your monthly solitude day.':'')+'</p></div>';
+      if(isSecondSaturday(d) && now.getHours()<14){
+        h+='<div class="kcard"><span class="keyebrow">Sabbath mercy</span><h3>Serve the City &mdash; 9:00 AM</h3><p class="ktiny kmuted">Love in Action. The one Saturday exception.</p></div>';
+      }
+      $('kdyn').innerHTML=h; wireToday(); return;
+    }
+
+    // this season (where you are in the six-month plan — the daily focus)
+    var ph=planPhase(d);
+    h+='<div class="kcard" style="background:linear-gradient(135deg,var(--k-navy2),var(--k-navy));color:#eaf1fa;border-color:var(--k-navy2)"><span class="keyebrow" style="color:var(--k-gold)">This season</span><h3 style="color:#fff;margin:.1rem 0 .2rem">'+esc(ph.t)+'</h3><p style="margin:0;color:#cfe0f2;font-size:.92rem;line-height:1.45">'+esc(ph.p)+'</p></div>';
+
+    // Rule of Life — the pastor's own formation (daily office, the Word, Sabbath)
+    h+='<a class="kcard" href="/rule/" style="display:block;text-decoration:none;color:inherit;border-color:var(--k-gold);background:linear-gradient(135deg,#fffdf7,#fbf3dd)"><span class="keyebrow" style="color:var(--k-gold)">Rule of Life</span><h3 style="margin:.1rem 0 .15rem">The Daily Office &amp; the Word</h3><p class="ktiny kmuted" style="margin:0;line-height:1.45">Morning · midday · evening prayer &middot; your year through Scripture, Genesis to Revelation &middot; Sabbath rest. <span style="color:var(--k-navy);font-weight:800">Enter &rarr;</span></p></a>';
+
+    // Leadership & admin — governance/app tools, collapsed by default so Today leads
+    // with the daily rhythm (This season, Rule of Life) and the day's plant work.
+    h+='<details class="kadmin"><summary><span class="kadmin-lead"><span class="keyebrow">Leadership &amp; admin</span><span class="kadmin-hint">Board Room · members · notifications · prayer wall</span></span><span class="kadmin-chev" aria-hidden="true">&#9654;</span></summary><div class="kadmin-body">';
+
+    // Board Room — your board workspace in Claude (private artifact; opens in a new tab)
+    h+='<a class="kcard" href="https://claude.ai/artifact/NdxXtDBiitKd6uimfxdY7U" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit;border-color:var(--k-navy2);background:linear-gradient(135deg,#fbfdff,#eef3fa)"><span class="keyebrow">Board Room</span><h3 style="margin:.1rem 0 .15rem">The 13:8 Board Room</h3><p class="ktiny kmuted" style="margin:0;line-height:1.45">Your board workspace in Claude &mdash; agendas, members &amp; governance. <span style="color:var(--k-navy);font-weight:800">Open &rarr;</span> <span style="font-weight:600">(opens in Claude, new tab)</span></p></a>';
+    h+='<div class="kcenter" style="margin:-.35rem 0 .1rem"><a href="https://claude.ai/artifact/RRhEnHrdigePJiFoyhV323" target="_blank" rel="noopener" class="ktiny kmuted" style="font-weight:700;text-decoration:none">Board member profiles &#8599;</a></div>';
+
+    // Manage members — app account admin (add / reset / remove members)
+    h+='<a class="kcard" href="/members/" style="display:block;text-decoration:none;color:inherit"><span class="keyebrow">App accounts</span><h3 style="margin:.1rem 0 .15rem">Manage members</h3><p class="ktiny kmuted" style="margin:0;line-height:1.45">Add a member, reset a login, or remove an account. <span style="color:var(--k-navy);font-weight:800">Open &rarr;</span></p></a>';
+
+    // Send a notification — ad-hoc push to everyone with notifications on (opens the admin tools)
+    h+='<a class="kcard" href="/app-admin/#notify" style="display:block;text-decoration:none;color:inherit"><span class="keyebrow">Notifications</span><h3 style="margin:.1rem 0 .15rem">Send a notification</h3><p class="ktiny kmuted" style="margin:0;line-height:1.45">A push to everyone with the app &mdash; a schedule change, an urgent prayer need, a last-minute invite. <span style="color:var(--k-navy);font-weight:800">Open &rarr;</span></p></a>';
+
+    // Prayer wall moderation — review / remove wall posts (opens the admin tools)
+    h+='<a class="kcard" href="/app-admin/#prayer-mod" style="display:block;text-decoration:none;color:inherit"><span class="keyebrow">Prayer wall</span><h3 style="margin:.1rem 0 .15rem">Moderate the wall</h3><p class="ktiny kmuted" style="margin:0;line-height:1.45">Read every shared prayer request and remove anything that shouldn&rsquo;t stay. <span style="color:var(--k-navy);font-weight:800">Open &rarr;</span></p></a>';
+
+    h+='</div></details>';
+
+    // pathway funnel — a glance at how the 100 names are moving toward Jesus
+    h+=renderFunnel();
+
+    // prayer
+    var evEvt=todaysEvents(d).filter(function(e){ return e.evening; })[0];
+    h+='<div class="kcard"><span class="keyebrow">Prayer</span>'+
+       '<div class="krow"><span class="kdot"></span><div><b>4:30 AM</b> &middot; morning hour</div></div>'+
+       '<div class="krow"><span class="kdot" style="background:'+(evEvt?'var(--k-line)':'var(--k-gold)')+'"></span><div><b>8:00 PM</b> &middot; '+(evEvt?('<span class="kmuted">skipped for '+esc(evEvt.title.split(';')[0].split('(')[0].trim())+'</span>'):'evening hour')+'</div></div></div>';
+
+    if(isFasting(d)){
+      h+='<div class="kcard"><span class="keyebrow">Fasting</span><div class="krow"><span class="kdot"></span><div><b>Fast until 3:30 PM</b> &middot; fruit, nuts &amp; water</div></div></div>';
+    }
+
+    // today's plan tasks (events + people next steps due)
+    var evs=todaysEvents(d), nextPeople=PEOPLE.filter(function(p){ return p.next_step_date===ymd(d); });
+    if(evs.length||nextPeople.length){
+      h+='<div class="kcard"><span class="keyebrow">Today</span>';
+      evs.forEach(function(e){ h+='<div class="krow"><span class="kdot"></span><div>'+esc(e.title)+'</div></div>'; });
+      nextPeople.forEach(function(p){ h+='<div class="krow"><span class="kdot"></span><div><b>'+esc(p.name)+'</b> &middot; '+esc(p.next_step||'next step')+'</div></div>'; });
+      h+='</div>';
+    }
+
+    // prayer portion
+    var pp=prayerPortion(d);
+    if(PEOPLE.length){
+      h+='<div class="kcard"><span class="keyebrow">Pray for today</span>'+
+        '<p class="ktiny kmuted" style="margin:.1rem 0 .3rem">Morning</p>'+(pp.morning.length?pp.morning.map(function(p){return '<span class="kpill" style="margin:.1rem">'+esc(p.name)+'</span>';}).join(''):'<span class="ktiny kmuted">—</span>')+
+        '<p class="ktiny kmuted" style="margin:.5rem 0 .3rem">Evening</p>'+(pp.evening.length?pp.evening.map(function(p){return '<span class="kpill" style="margin:.1rem">'+esc(p.name)+'</span>';}).join(''):'<span class="ktiny kmuted">—</span>')+'</div>';
+    }
+
+    // weekly pulse
+    if(REVIEW){ var warn=REVIEW.warn;
+      h+='<div class="kcard"><span class="keyebrow">This week</span><div style="display:flex;align-items:center;gap:.8rem"><span class="kbig" style="color:'+(REVIEW.count>=2?'var(--k-yes)':(warn?'var(--k-warn)':'var(--k-navy)'))+'">'+REVIEW.count+'</span><div><b>gospel conversations</b><div class="ktiny kmuted">target 2&ndash;3 a week</div></div></div>'+(warn?'<p class="ktiny" style="color:var(--k-warn);margin:.5rem 0 0">Two weeks at zero. Find out why before adding anything else.</p>':'')+'</div>';
+    }
+
+    h+='<button class="kbtn kbtn--gold kbtn--block" id="k-log" style="margin-top:.3rem">＋ Log a conversation</button>';
+    h+='<button class="kbtn kbtn--navy kbtn--block" id="k-jnl" style="margin-top:.5rem">✎ Journal this moment</button>';
+    h+='<div class="kcenter" style="margin-top:1rem"><a href="/print/healers/" target="_blank" rel="noopener" class="ktiny" style="color:var(--k-navy);font-weight:700;text-decoration:none">🖨 Printable prayer card for Dothan’s healers →</a></div>';
+    $('kdyn').innerHTML=h; wireToday();
+  }
+  function wireToday(){ var b=$('k-log'); if(b) b.onclick=function(){ openLog(); }; var j=$('k-jnl'); if(j) j.onclick=function(){ openJournal(null); }; var fa=$('fn-all'); if(fa) fa.onclick=function(){ TAB='people'; render(); }; }
+
+  // ---------- PEOPLE ----------
+  var FILTER={stage:'',source:'',sort:'stale',q:''};
+  function renderPeople(){
+    var stages=['','named','conversation','open','seeker','alpha_guest','said_yes','baptized','in_dmc','apprentice'];
+    var chips=stages.map(function(s){ return '<button class="kchip'+(FILTER.stage===s?' on':'')+'" data-stage="'+s+'">'+(s?STAGE_LBL[s]:'All')+'</button>'; }).join('');
+    $('kdyn').innerHTML='<input class="ki" id="k-ppl-q" type="search" autocomplete="off" placeholder="Search name, phone, email, or stage…" value="'+esc(FILTER.q)+'" style="margin:0 0 .5rem">'+
+      '<div class="kgrid" style="margin-bottom:.6rem" id="k-ppl-chips">'+chips+'</div>'+
+      '<button class="kbtn kbtn--navy kbtn--block kbtn--sm" id="k-add" style="margin-bottom:.6rem">＋ Quick add</button>'+
+      '<div class="kcard" style="padding:.3rem .9rem" id="k-ppl-rows"></div>';
+    $('k-add').onclick=function(){ openPerson(null); };
+    var q=$('k-ppl-q');
+    q.oninput=function(){ FILTER.q=q.value; fillPeopleRows(); };
+    [].forEach.call(document.querySelectorAll('#k-ppl-chips [data-stage]'),function(b){ b.onclick=function(){ FILTER.stage=b.getAttribute('data-stage');
+      [].forEach.call(document.querySelectorAll('#k-ppl-chips [data-stage]'),function(x){ x.classList.toggle('on', x.getAttribute('data-stage')===FILTER.stage); }); fillPeopleRows(); }; });
+    fillPeopleRows();
+  }
+  function fillPeopleRows(){
+    var box=$('k-ppl-rows'); if(!box) return;
+    var term=(FILTER.q||'').trim().toLowerCase();
+    var list=PEOPLE.slice();
+    if(FILTER.stage) list=list.filter(function(p){return p.stage===FILTER.stage;});
+    if(term) list=list.filter(function(p){
+      var hay=[p.name,p.phone,p.email,STAGE_LBL[p.stage]||p.stage,p.source?(SRC_LABEL[p.source]||p.source):''].join(' ').toLowerCase();
+      return hay.indexOf(term)>-1; });
+    if(FILTER.sort==='stale') list.sort(function(a,b){ return (a.last_contact_at||0)-(b.last_contact_at||0); });
+    else list.sort(function(a,b){ return a.name.localeCompare(b.name); });
+    box.innerHTML=list.map(function(p){
+      var days=p.last_contact_at?Math.floor((Date.now()-p.last_contact_at)/86400000):null;
+      var ago=p.last_contact_at?(days===0?'today':days+'d ago'):'not yet';
+      return '<div class="kperson" data-person="'+esc(p.id)+'"><div class="kn"><b>'+esc(p.name)+'</b>'+(p.pop?' <span class="kpill pop">Peace</span>':'')+'<div class="ks2">'+esc(STAGE_LBL[p.stage]||p.stage)+' &middot; '+esc(p.source?(SRC_LABEL[p.source]||p.source):'—')+' &middot; '+ago+'</div></div><span class="kchip" style="pointer-events:none">›</span></div>';
+    }).join('')||'<p class="kmuted ktiny" style="padding:.6rem">'+(term||FILTER.stage?'No one matches.':'No one yet. Add your first name.')+'</p>';
+    [].forEach.call(box.querySelectorAll('[data-person]'),function(b){ b.onclick=function(){ openPerson(PEOPLE.filter(function(x){return x.id===b.getAttribute('data-person');})[0]); }; });
+  }
+
+  // ---------- JOURNAL ----------
+  function fmtWhen(s){ if(!s) return ''; var d=parseYmd(s), t=new Date(), td=ymd(t);
+    if(s===td) return 'Today';
+    var yd=new Date(t); yd.setDate(yd.getDate()-1); if(s===ymd(yd)) return 'Yesterday';
+    return DAYNM[d.getDay()].slice(0,3)+' · '+MONTHNM[d.getMonth()].slice(0,3)+' '+d.getDate()+(d.getFullYear()!==t.getFullYear()?' '+d.getFullYear():''); }
+  function loadJournal(reset){ if(reset){ JOURNAL=[]; JMORE=false; }
+    var before=reset?'' : (JOURNAL.length?('?before='+JOURNAL[JOURNAL.length-1].created_at):'');
+    var q=reset?'':before;
+    return api('/keeper/journal'+(q||'')).then(function(r){
+      if(r&&r.ok){ JOURNAL=reset?r.items:JOURNAL.concat(r.items); JMORE=!!r.more; JLOADED=true; }
+      if(TAB==='journal') renderJournal();
+    });
+  }
+  function mediaThumb(m){
+    if(m.kind==='video') return '<div class="mm" data-full="'+esc(m.url)+'" data-vid="1"><video src="'+esc(API+m.url)+'#t=0.1" preload="metadata"></video><span class="pv">▶</span></div>';
+    return '<div class="mm" data-full="'+esc(m.url)+'"><img src="'+esc(API+m.url)+'" alt="" loading="lazy"></div>';
+  }
+  function entryCard(j,queued){
+    var k=JKMAP[j.kind]||JKMAP.note;
+    var mood=''; if(j.mood){ var mm=JMOODS.filter(function(x){return x[0]===j.mood;})[0]; if(mm) mood='<span style="font-size:1.1rem;margin-left:.1rem">'+mm[1]+'</span>'; }
+    var h='<div class="jentry"'+(queued?'':' data-jid="'+esc(j.id)+'"')+'>';
+    h+='<div class="jhead"><span class="jbadge" style="background:'+k.color+'"><span class="em">'+k.em+'</span>'+esc(k.label)+'</span>'+mood+
+       '<span class="jwhen">'+(queued?'Saved offline':esc(fmtWhen(j.happened_on)))+'</span></div>';
+    if(j.body) h+='<div class="jbody">'+esc(j.body)+'</div>';
+    if(j.media&&j.media.length) h+='<div class="jmedia">'+j.media.map(mediaThumb).join('')+'</div>';
+    var meta=[];
+    if(j.source==='bells') meta.push('<span class="kpill" style="background:#eaf1fa;color:var(--k-navy)">✦ Daily Mission</span>');
+    if(j.person_name) meta.push('<span class="kpill">'+esc(j.person_name)+'</span>');
+    if(!queued) meta.push('<button class="jedit" data-edit="'+esc(j.id)+'">Edit</button>');
+    if(meta.length) h+='<div class="jmeta">'+meta.join('')+'</div>';
+    h+='</div>';
+    return h;
+  }
+  function renderJournal(){
+    if(!JLOADED){ $('kdyn').innerHTML='<div class="kcenter" style="padding:2rem"><span class="spin"></span></div>'; loadJournal(true); return; }
+    var queued=jqLoad();
+    var h='<button class="kbtn kbtn--gold kbtn--block" id="j-new" style="margin-bottom:.7rem">＋ New journal entry</button>';
+    if(!queued.length && !JOURNAL.length){
+      h+='<div class="kcard kcenter"><span class="keyebrow">Your journal</span><h3>Capture it while it&rsquo;s fresh.</h3><p class="kmuted ktiny">A gospel talk, a prayer, a win, a hard day — jot it down, add a photo or a short video, and look back on what God is doing.</p></div>';
+    }
+    if(queued.length){ h+=queued.map(function(q){ return entryCard({kind:q.kind,mood:q.mood,body:q.body,person_name:(PEOPLE.filter(function(p){return p.id===q.person_id;})[0]||{}).name||'',media:[]},true); }).join(''); }
+    h+=JOURNAL.map(function(j){ return entryCard(j,false); }).join('');
+    if(JMORE) h+='<button class="kbtn kbtn--ghost kbtn--block kbtn--sm" id="j-more" style="margin-top:.2rem">Show older</button>';
+    $('kdyn').innerHTML=h;
+    $('j-new').onclick=function(){ openJournal(null); };
+    if($('j-more')) $('j-more').onclick=function(){ $('j-more').innerHTML='<span class="spin"></span>'; loadJournal(false); };
+    [].forEach.call(document.querySelectorAll('[data-edit]'),function(b){ b.onclick=function(e){ e.stopPropagation(); var j=JOURNAL.filter(function(x){return x.id===b.getAttribute('data-edit');})[0]; if(j) openJournal(j); }; });
+    [].forEach.call(document.querySelectorAll('.jmedia .mm'),function(b){ b.onclick=function(){ openLightbox(b.getAttribute('data-full'), b.getAttribute('data-vid')==='1'); }; });
+  }
+
+  // lightbox for a tapped photo / video
+  function openLightbox(url,isVid){ if(!url) return;
+    $('jlb-inner').innerHTML=isVid?'<video src="'+esc(API+url)+'" controls autoplay playsinline></video>':'<img src="'+esc(API+url)+'" alt="">';
+    $('jlb').classList.add('open'); }
+  function closeLightbox(){ $('jlb').classList.remove('open'); $('jlb-inner').innerHTML=''; }
+  $('jlb-x').onclick=closeLightbox;
+  $('jlb').addEventListener('click',function(e){ if(e.target===$('jlb')) closeLightbox(); });
+
+  // compose / edit a journal entry
+  var jMedia=[];
+  function openJournal(j){ j=j||{}; jMedia=(j.media||[]).map(function(m){ return {id:m.id,kind:m.kind,content_type:m.content_type,preview:API+m.url}; });
+    var curKind=j.kind||'note', curMood=j.mood||'';
+    var kchips=JKINDS.map(function(k){ var on=k[0]===curKind; return '<button class="jkb'+(on?' on':'')+'" data-k="'+k[0]+'"'+(on?' style="background:'+k[3]+'"':'')+'><span class="em">'+k[2]+'</span>'+esc(k[1])+'</button>'; }).join('');
+    var mchips=JMOODS.map(function(m){ return '<button class="jmb'+(m[0]===curMood?' on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>'; }).join('');
+    var popts='<option value="">— no one —</option>'+PEOPLE.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(p){ return '<option value="'+esc(p.id)+'"'+(j.person_id===p.id?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('');
+    sheet('<h3 style="font-family:var(--font-heading,Georgia,serif);margin:.1rem 0 .5rem">'+(j.id?'Edit entry':'New journal entry')+'</h3>'+
+      '<label class="klabel">What is it?</label><div class="jkind" id="j-kind">'+kchips+'</div>'+
+      '<label class="klabel" style="margin-top:.7rem">What happened?</label><textarea class="kt" id="j-body" maxlength="4000" placeholder="Write freely…" style="min-height:120px">'+esc(j.body||'')+'</textarea>'+
+      '<div class="jadd"><button class="kbtn kbtn--ghost kbtn--sm" id="j-media-btn" type="button">📷 Add photo / video</button><span class="ktiny kmuted" id="j-media-note"></span></div>'+
+      '<input type="file" id="j-media-input" accept="image/*,video/*" multiple hidden>'+
+      '<div class="jprev" id="j-prev"></div>'+
+      '<label class="klabel" style="margin-top:.7rem">Feeling <span class="kmuted ktiny">(optional)</span></label><div class="jmood" id="j-mood">'+mchips+'</div>'+
+      '<label class="klabel" style="margin-top:.7rem">About someone? <span class="kmuted ktiny">(optional)</span></label><select class="ks" id="j-person">'+popts+'</select>'+
+      '<label class="klabel">Date</label><input class="ki" id="j-date" type="date" value="'+esc(j.happened_on||ymd(new Date()))+'">'+
+      '<div class="derr" id="j-err"></div>'+
+      '<button class="kbtn kbtn--gold kbtn--block" id="j-save" style="margin-top:.4rem">Save entry</button>'+
+      (j.id?'<button class="kbtn kbtn--ghost kbtn--block kbtn--sm" id="j-del" style="margin-top:.5rem;border-color:#d9a79e;color:#b3261e">Delete entry</button>':''));
+    var KIND=curKind, MOOD=curMood;
+    [].forEach.call(document.querySelectorAll('#j-kind .jkb'),function(b){ b.onclick=function(){ KIND=b.getAttribute('data-k'); [].forEach.call(document.querySelectorAll('#j-kind .jkb'),function(x){ var on=x===b; x.classList.toggle('on',on); x.style.background=on?(JKMAP[x.getAttribute('data-k')].color):'#fff'; }); }; });
+    [].forEach.call(document.querySelectorAll('#j-mood .jmb'),function(b){ b.onclick=function(){ var k=b.getAttribute('data-m'); MOOD=(MOOD===k?'':k); [].forEach.call(document.querySelectorAll('#j-mood .jmb'),function(x){ x.classList.toggle('on',x.getAttribute('data-m')===MOOD); }); }; });
+    $('j-media-btn').onclick=function(){ $('j-media-input').click(); };
+    $('j-media-input').addEventListener('change',function(e){ var files=Array.prototype.slice.call(e.target.files); e.target.value='';
+      files.forEach(function(f){ if(jMedia.length>=8){ $('j-media-note').textContent='Up to 8.'; return; } var isVid=/^video\//.test(f.type);
+        if(isVid && f.size>92*1024*1024){ $('j-err').textContent='That video is large (keep under ~90MB). Trim it, or add a shorter clip.'; return; }
+        var ph={pending:true,kind:isVid?'video':'image'}; jMedia.push(ph); renderJPrev();
+        downscale(f,1600,function(b){ uploadMedia(b,ph.kind,f.name).then(function(r){ if(r&&r.id){ ph.id=r.id; ph.content_type=r.content_type; ph.pending=false; ph.preview=URL.createObjectURL(b); } else { jMedia=jMedia.filter(function(x){return x!==ph;}); $('j-err').textContent=(r&&r.error)||'That upload failed — try again.'; } renderJPrev(); }); });
+      }); });
+    renderJPrev();
+    $('j-save').onclick=function(){ var body=$('j-body').value.trim(); var ready=jMedia.filter(function(m){return m.id;});
+      if(!body && !ready.length){ $('j-err').textContent='Write something, or add a photo.'; return; }
+      if(jMedia.some(function(m){return m.pending;})){ $('j-err').textContent='A photo is still uploading…'; return; }
+      var entry={id:j.id||'',kind:KIND,mood:MOOD,body:body,person_id:$('j-person').value,happened_on:$('j-date').value,
+        media:ready.map(function(m){return {id:m.id,kind:m.kind,content_type:m.content_type};})};
+      $('j-save').innerHTML='<span class="spin"></span>';
+      api('/keeper/journal',{method:'POST',body:entry}).then(function(r){
+        if(r&&r.ok){ closeSheet(); TAB='journal'; JLOADED=false; render(); return; }
+        if(r&&r.network){
+          if(entry.media.length){ $('j-err').textContent='You&rsquo;re offline — a photo can&rsquo;t upload right now. Save the words now and add the photo later?'; $('j-save').textContent='Save text only'; $('j-save').onclick=function(){ entry.media=[]; var q=jqLoad(); q.unshift(entry); jqSave(q); setOffline(true); closeSheet(); TAB='journal'; render(); }; return; }
+          var q=jqLoad(); q.unshift(entry); jqSave(q); setOffline(true); closeSheet(); TAB='journal'; render(); return;
+        }
+        $('j-err').textContent=(r&&r.error)||'Could not save.'; $('j-save').textContent='Save entry';
+      });
+    };
+    if($('j-del')) $('j-del').onclick=function(){ if(!confirm('Delete this journal entry? This cannot be undone.')) return; api('/keeper/journal/delete',{method:'POST',body:{id:j.id}}).then(function(){ closeSheet(); loadJournal(true); }); };
+  }
+  function renderJPrev(){ var p=$('j-prev'); if(!p) return; p.innerHTML=jMedia.map(function(m,i){
+    var inner=m.pending?'<div style="color:#fff;font-size:10px;display:grid;place-items:center;height:100%">…</div>':(m.kind==='video'?'<video src="'+esc(m.preview||(API+'/media/'+m.id))+'"></video>':'<img src="'+esc(m.preview||(API+'/media/'+m.id))+'" alt="">');
+    return '<div class="jmi">'+inner+'<button type="button" data-i="'+i+'">×</button></div>'; }).join('');
+    [].forEach.call(p.querySelectorAll('button'),function(b){ b.onclick=function(){ jMedia.splice(+b.getAttribute('data-i'),1); renderJPrev(); }; });
+  }
+
+  // ---------- PRAY ----------
+  function renderPray(){
+    var d=new Date(), pp=prayerPortion(d);
+    var openP=PRAYERS.filter(function(x){return !x.answered;}), ansP=PRAYERS.filter(function(x){return x.answered;});
+    var h='<div class="kcard"><span class="keyebrow">Today&rsquo;s rotation</span><p class="ktiny kmuted" style="margin:.1rem 0 .4rem">Every name across ~'+SETTINGS.cycle+' days. '+
+      '<a href="javascript:void(0)" id="k-cyc" style="color:var(--k-navy);font-weight:700">change</a></p>'+
+      '<p class="ktiny kmuted">Morning</p>'+(pp.morning.map(function(p){return '<span class="kpill" style="margin:.1rem">'+esc(p.name)+'</span>';}).join('')||'—')+
+      '<p class="ktiny kmuted" style="margin-top:.4rem">Evening</p>'+(pp.evening.map(function(p){return '<span class="kpill" style="margin:.1rem">'+esc(p.name)+'</span>';}).join('')||'—')+'</div>';
+    h+='<div class="kcard"><span class="keyebrow">Prayer requests</span>'+
+      '<div style="display:flex;gap:.4rem;margin:.3rem 0 .5rem"><input class="ki" id="k-pray-new" placeholder="A request to carry…" style="margin:0"><button class="kbtn kbtn--navy kbtn--sm" id="k-pray-add">Add</button></div>'+
+      (openP.map(function(x){ return '<div class="krow" data-prow="'+esc(x.id)+'" style="flex-wrap:wrap"><span class="kdot"></span><div class="prtext" style="flex:1 1 auto;min-width:130px">'+esc(x.text)+(x.person_name?' <span class="ktiny kmuted">· '+esc(x.person_name)+'</span>':'')+'</div><div style="display:flex;gap:.25rem"><button class="kchip" data-pedit="'+esc(x.id)+'" title="Edit">✎</button><button class="kchip" data-ans="'+esc(x.id)+'" title="Mark answered">✓</button><button class="kchip" data-pdel="'+esc(x.id)+'" title="Delete" style="color:var(--k-warn)">🗑</button></div></div>'; }).join('')||'<p class="ktiny kmuted">None open.</p>')+'</div>';
+    if(ansP.length){ h+='<div class="kcard"><span class="keyebrow" style="color:var(--k-yes)">Answered</span>'+ansP.slice(0,20).map(function(x){ return '<div class="krow" data-prow="'+esc(x.id)+'"><span class="kdot" style="background:var(--k-yes)"></span><div style="flex:1 1 auto">'+esc(x.text)+'<span class="ktiny kmuted"> · '+esc(x.answered_on||'')+'</span></div><button class="kchip" data-pdel="'+esc(x.id)+'" title="Delete" style="color:var(--k-warn)">🗑</button></div>'; }).join('')+'</div>'; }
+    $('kdyn').innerHTML=h;
+    $('k-pray-add').onclick=function(){ var t=$('k-pray-new').value.trim(); if(!t)return; api('/keeper/prayer',{method:'POST',body:{text:t}}).then(function(){ $('k-pray-new').value=''; reloadPrayers(); }); };
+    [].forEach.call(document.querySelectorAll('[data-ans]'),function(b){ b.onclick=function(){ api('/keeper/prayer',{method:'POST',body:{id:b.getAttribute('data-ans'),answered:true,answered_on:ymd(new Date())}}).then(reloadPrayers); }; });
+    [].forEach.call(document.querySelectorAll('[data-pdel]'),function(b){ b.onclick=function(){ var pid=b.getAttribute('data-pdel'); if(!confirm('Delete this prayer request? This cannot be undone.')) return; api('/keeper/prayer',{method:'POST',body:{id:pid,delete:true}}).then(reloadPrayers); }; });
+    [].forEach.call(document.querySelectorAll('[data-pedit]'),function(b){ b.onclick=function(){ var pid=b.getAttribute('data-pedit'); var pr=PRAYERS.filter(function(x){return x.id===pid;})[0]; if(!pr) return;
+      var row=b.closest('[data-prow]'); if(!row) return;
+      row.innerHTML='<input class="ki" id="pr-edit" maxlength="500" style="margin:0;flex:1 1 auto;min-width:130px"><div style="display:flex;gap:.25rem"><button class="kchip" id="pr-save">Save</button><button class="kchip" id="pr-cancel">Cancel</button></div>';
+      var inp=$('pr-edit'); inp.value=pr.text; inp.focus();
+      $('pr-save').onclick=function(){ var t=inp.value.trim(); if(!t){ inp.focus(); return; } api('/keeper/prayer',{method:'POST',body:{id:pid,text:t}}).then(reloadPrayers); };
+      $('pr-cancel').onclick=function(){ renderPray(); };
+      inp.onkeydown=function(e){ if(e.key==='Enter'){ $('pr-save').onclick(); } else if(e.key==='Escape'){ renderPray(); } }; }; });
+    $('k-cyc').onclick=function(){ var v=prompt('Pray through every name across how many days?', SETTINGS.cycle); v=parseInt(v,10); if(v>=1&&v<=30){ SETTINGS.cycle=v; try{localStorage.setItem(SKEY,JSON.stringify(SETTINGS));}catch(e){} renderPray(); } };
+  }
+  function reloadPrayers(){ api('/keeper/prayers').then(function(r){ PRAYERS=(r&&r.prayers)||PRAYERS; renderPray(); }); }
+
+  // ---------- REVIEW ----------
+  function renderReview(){
+    if(!REVIEW){ $('kdyn').innerHTML='<div class="kcard kcenter"><span class="spin"></span></div>'; return; }
+    var r=REVIEW, maxc=Math.max(3,Math.max.apply(null,r.weeks.map(function(w){return w.count;})));
+    var bars=r.weeks.slice().reverse().map(function(w){ var hgt=Math.round(10+(w.count/maxc)*54); return '<div style="flex:1 1 0;text-align:center"><div style="height:64px;display:flex;align-items:flex-end;justify-content:center"><div style="width:60%;height:'+hgt+'px;border-radius:5px 5px 0 0;background:'+(w.count>=2?'var(--k-yes)':(w.count===0?'#e3ddcf':'var(--k-gold)'))+'"></div></div><div class="ktiny kmuted" style="margin-top:.2rem">'+w.count+'</div></div>'; }).join('');
+    var pursue=PEOPLE.slice().sort(function(a,b){return (a.last_contact_at||0)-(b.last_contact_at||0);}).slice(0,6);
+    var saved=r.saved||{};
+    var h='<div class="kcard"><span class="keyebrow">Sunday review &middot; week of '+esc(r.week_start)+'</span>'+
+      '<div style="display:flex;align-items:center;gap:.8rem;margin:.3rem 0 .2rem"><span class="kbig" style="color:'+(r.count>=2?'var(--k-yes)':(r.warn?'var(--k-warn)':'var(--k-navy)'))+'">'+r.count+'</span><div><b>gospel conversations</b><div class="ktiny kmuted">target 2&ndash;3 a week</div></div></div>'+
+      '<div style="display:flex;gap:.3rem;align-items:flex-end;margin-top:.5rem">'+bars+'</div></div>';
+    if(r.warn) h+='<div class="kwarn"><b>Two weeks at zero.</b> This is the warning light. Find out why before adding anything else.</div>';
+    h+='<div class="kcard"><span class="keyebrow">Wins to celebrate</span><textarea class="kt" id="k-wins" placeholder="Where did you see God this week?">'+esc(saved.wins||'')+'</textarea>'+
+      '<label class="klabel" style="display:flex;align-items:center;gap:.5rem;font-weight:700"><input type="checkbox" id="k-dn" '+(saved.date_night?'checked':'')+' style="width:20px;height:20px"> Date night is on the calendar</label>'+
+      '<button class="kbtn kbtn--gold kbtn--block" id="k-savrev" style="margin-top:.6rem">Save this week&rsquo;s review</button><div class="derr" id="k-rev-err"></div></div>';
+    h+='<div class="kcard"><span class="keyebrow">Three to pursue this week</span><p class="ktiny kmuted" style="margin:.1rem 0 .4rem">Longest since contact first — set a next step.</p>'+
+      pursue.map(function(p){ return '<div class="krow"><div style="flex:1 1 auto"><b>'+esc(p.name)+'</b> <span class="ktiny kmuted">· '+esc(STAGE_LBL[p.stage]||'')+'</span>'+(p.next_step?'<div class="ktiny">→ '+esc(p.next_step)+'</div>':'')+'</div><button class="kchip" data-pursue="'+esc(p.id)+'">Set step</button></div>'; }).join('')+'</div>';
+    $('kdyn').innerHTML=h;
+    $('k-savrev').onclick=function(){ var btn=$('k-savrev'); btn.innerHTML='<span class="spin"></span>';
+      api('/keeper/review',{method:'POST',body:{week_start:r.week_start,wins:$('k-wins').value,date_night:$('k-dn').checked}}).then(function(res){ btn.textContent='Saved ✓'; setTimeout(function(){btn.textContent='Save this week’s review';},1500); }); };
+    [].forEach.call(document.querySelectorAll('[data-pursue]'),function(b){ b.onclick=function(){ openPerson(PEOPLE.filter(function(x){return x.id===b.getAttribute('data-pursue');})[0]); }; });
+  }
+
+  // ---------- sheets: person + log ----------
+  function sheet(html){ $('ksheet-inner').innerHTML=html; $('ksheet').classList.add('open'); }
+  function closeSheet(){ $('ksheet').classList.remove('open'); }
+  $('ksheet').addEventListener('click',function(e){ if(e.target===$('ksheet')) closeSheet(); });
+
+  var SOURCES=[['nma','NMA colleague'],['school','School staff'],['station6','Station 6'],['er','ER'],['love_in_action','Love in Action'],['mural','Mural City'],['neighbor','Neighbor'],['family','Family'],['healers_qr','Healers QR'],['other','Other']];
+  var SRC_LABEL={}; SOURCES.forEach(function(s){ SRC_LABEL[s[0]]=s[1]; });
+  function openPerson(p){ p=p||{};
+    var srcOpts=SOURCES.map(function(s){return '<option value="'+s[0]+'"'+(p.source===s[0]?' selected':'')+'>'+s[1]+'</option>';}).join('');
+    var stOpts=Object.keys(STAGE_LBL).map(function(s){return '<option value="'+s+'"'+(p.stage===s?' selected':'')+'>'+STAGE_LBL[s]+'</option>';}).join('');
+    sheet('<h3 style="font-family:var(--font-heading,Georgia,serif);margin:.1rem 0 .5rem">'+(p.id?'Edit person':'Quick add')+'</h3>'+
+      '<label class="klabel">Name</label><input class="ki" id="p-name" maxlength="120" value="'+esc(p.name||'')+'" placeholder="Name">'+
+      '<label class="klabel">How you know them</label><select class="ks" id="p-src">'+srcOpts+'</select>'+
+      '<input class="ki" id="p-srcd" maxlength="80" value="'+esc(p.source_detail||'')+'" placeholder="Which school / shift A·B·C (optional)">'+
+      '<label class="klabel">Phone</label><input class="ki" id="p-phone" maxlength="40" inputmode="tel" value="'+esc(p.phone||'')+'" placeholder="(optional)">'+
+      '<label class="klabel">Email</label><input class="ki" id="p-email" maxlength="120" inputmode="email" autocapitalize="none" value="'+esc(p.email||'')+'" placeholder="(optional)">'+
+      ((p.id&&(p.phone||p.email))?('<div style="margin:0 0 .3rem">'+(p.phone?'<a class="kbtn kbtn--ghost kbtn--sm" href="sms:'+esc(p.phone)+'" style="margin-right:.4rem">Text</a><a class="kbtn kbtn--ghost kbtn--sm" href="tel:'+esc(p.phone)+'" style="margin-right:.4rem">Call</a>':'')+(p.email?'<a class="kbtn kbtn--ghost kbtn--sm" href="mailto:'+esc(p.email)+'">Email</a>':'')+'</div>'):'')+
+      (p.id?('<label class="klabel">Stage</label><select class="ks" id="p-stage">'+stOpts+'</select>'+
+      '<label class="klabel" style="display:flex;align-items:center;gap:.5rem;font-weight:700"><input type="checkbox" id="p-pop" '+(p.pop?'checked':'')+' style="width:20px;height:20px"> Person of peace</label>'+
+      '<label class="klabel">Next step</label><input class="ki" id="p-next" maxlength="300" value="'+esc(p.next_step||'')+'" placeholder="e.g. invite to coffee">'+
+      '<input class="ki" id="p-nextd" type="date" value="'+esc(p.next_step_date||'')+'">'+
+      '<label class="klabel">Notes</label><textarea class="kt" id="p-notes" maxlength="2000">'+esc(p.notes||'')+'</textarea>'):'')+
+      '<div class="derr" id="p-err"></div>'+
+      '<div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="kbtn kbtn--gold" id="p-save" style="flex:1 1 auto">Save</button>'+(p.id?'<button class="kbtn kbtn--navy" id="p-log">Log a talk</button>':'')+'</div>'+
+      (p.id?'<button class="kbtn kbtn--ghost kbtn--block kbtn--sm" id="p-arch" style="margin-top:.5rem;border-color:#d9a79e;color:#b3261e">Archive</button>':''));
+    $('p-save').onclick=function(){ var name=$('p-name').value.trim(); if(!name){ $('p-err').textContent='A name is needed.'; return; }
+      var body={id:p.id||'',name:name,source:$('p-src').value,source_detail:$('p-srcd').value,phone:$('p-phone').value,email:$('p-email').value};
+      if(p.id){ body.stage=$('p-stage').value; body.pop=$('p-pop').checked; body.next_step=$('p-next').value; body.next_step_date=$('p-nextd').value; body.notes=$('p-notes').value; }
+      $('p-save').innerHTML='<span class="spin"></span>';
+      api('/keeper/person',{method:'POST',body:body}).then(function(r){ if(!r.ok){ $('p-err').textContent=r.error||'Could not save.'; $('p-save').textContent='Save'; return; } closeSheet(); reload(); }); };
+    if($('p-log')) $('p-log').onclick=function(){ closeSheet(); openLog(p); };
+    if($('p-arch')) $('p-arch').onclick=function(){ if(!confirm('Archive '+p.name+'?'))return; api('/keeper/person/archive',{method:'POST',body:{id:p.id}}).then(function(){ closeSheet(); reload(); }); };
+  }
+
+  function openLog(preP){
+    var recents=PEOPLE.slice().sort(function(a,b){return (b.last_contact_at||0)-(a.last_contact_at||0);});
+    var opts=PEOPLE.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(p){return '<option value="'+esc(p.id)+'"'+(preP&&preP.id===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');
+    sheet('<h3 style="font-family:var(--font-heading,Georgia,serif);margin:.1rem 0 .5rem">Log a conversation</h3>'+
+      '<label class="klabel">Who</label><select class="ks" id="l-who">'+opts+'</select>'+
+      '<a href="javascript:void(0)" id="l-new" class="ktiny" style="color:var(--k-navy);font-weight:700">＋ new person</a>'+
+      '<label class="klabel" style="display:flex;align-items:center;gap:.5rem;font-weight:700;margin-top:.6rem"><input type="checkbox" id="l-gospel" style="width:20px;height:20px"> I shared the Gospel Story</label>'+
+      '<label class="klabel">Their response</label><div class="kgrid" id="l-resp">'+
+        [['open','Open'],['curious','Curious'],['not_now','Not now'],['said_yes','Said yes!']].map(function(x){return '<button class="kchip" data-resp="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
+      '<label class="klabel">Note (optional)</label><input class="ki" id="l-note" maxlength="1000" placeholder="One line…">'+
+      '<label class="klabel">Date</label><input class="ki" id="l-date" type="date" value="'+ymd(new Date())+'">'+
+      '<div class="derr" id="l-err"></div>'+
+      '<button class="kbtn kbtn--gold kbtn--block" id="l-save" style="margin-top:.5rem">Save</button>');
+    var RESP='';
+    [].forEach.call(document.querySelectorAll('[data-resp]'),function(b){ b.onclick=function(){ RESP=b.getAttribute('data-resp'); [].forEach.call(document.querySelectorAll('[data-resp]'),function(x){x.classList.toggle('on',x===b);}); submit(); }; });
+    $('l-new').onclick=function(){ closeSheet(); openPerson(null); };
+    $('l-save').onclick=submit;
+    function submit(){ var who=$('l-who').value; if(!who){ $('l-err').textContent='Pick a person.'; return; }
+      $('l-save').innerHTML='<span class="spin"></span>';
+      logConversation({person_id:who,shared_gospel:$('l-gospel').checked,response:RESP,note:$('l-note').value,happened_on:$('l-date').value}).then(function(r){
+        if(!r.ok){ $('l-err').textContent=r.error||'Could not save.'; $('l-save').textContent='Save'; return; }
+        JLOADED=false; closeSheet(); reload();
+      });
+    }
+  }
+
+  // ---------- my contact card (a scannable vCard to share with anyone) ----------
+  function openContactCard(){
+    var el=root;
+    var name=el.getAttribute('data-card-name')||'';
+    var org=el.getAttribute('data-card-org')||'';
+    var phone=el.getAttribute('data-card-phone')||'';
+    var phoneRaw=(el.getAttribute('data-card-phoneraw')||'').replace(/\D/g,'');
+    var email=el.getAttribute('data-card-email')||'';
+    var web=el.getAttribute('data-card-web')||'';
+    var photo=el.getAttribute('data-card-photo')||'';
+    var tel=phoneRaw.length===10?('+1'+phoneRaw):(phoneRaw?('+'+phoneRaw):'');
+    var v=['BEGIN:VCARD','VERSION:3.0','N:Turner;Brian;;;','FN:'+name,'ORG:'+org,'TITLE:Pastor'];
+    if(tel) v.push('TEL;TYPE=CELL:'+tel);
+    if(email) v.push('EMAIL;TYPE=INTERNET:'+email);
+    if(web) v.push('URL:https://'+web);
+    v.push('END:VCARD');
+    var vc=v.join('\r\n');
+    sheet('<div style="text-align:center">'+
+      (photo?'<img src="'+esc(photo)+'" alt="'+esc(name)+'" style="width:94px;height:94px;border-radius:50%;object-fit:cover;border:3px solid var(--k-gold);box-shadow:0 4px 14px rgba(15,44,74,.18)">':'')+
+      '<h3 style="font-family:var(--font-heading,Georgia,serif);margin:.5rem 0 .05rem;font-size:1.35rem">'+esc(name)+'</h3>'+
+      '<p class="kmuted" style="margin:0;font-weight:700">Pastor &middot; '+esc(org)+'</p>'+
+      '<div id="cardqr" style="width:234px;height:234px;margin:.9rem auto .45rem;padding:12px;background:#fff;border:1px solid var(--k-line);border-radius:14px;display:flex;align-items:center;justify-content:center"></div>'+
+      '<p class="keyebrow" style="color:var(--k-navy)">Scan to save my contact</p>'+
+      '<div style="text-align:left;max-width:280px;margin:.8rem auto 0;font-size:.95rem;line-height:1.75">'+
+        (phone?'<div>📱 <a href="tel:'+esc(tel)+'" style="color:var(--k-ink);text-decoration:none">'+esc(phone)+'</a></div>':'')+
+        (email?'<div>✉️ <a href="mailto:'+esc(email)+'" style="color:var(--k-ink);text-decoration:none">'+esc(email)+'</a></div>':'')+
+        (web?'<div>🌐 '+esc(web)+'</div>':'')+
+      '</div>'+
+      (navigator.share?'<button class="kbtn kbtn--ghost kbtn--block kbtn--sm" id="card-share" style="margin-top:.9rem">Share my card</button>':'')+
+      '</div>');
+    function drawQR(){ var q=document.getElementById('cardqr'); if(!q) return; q.innerHTML='';
+      try{ new QRCode(q,{text:vc,width:208,height:208,colorDark:'#0F2C4A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
+      catch(e){ q.innerHTML='<div class="ktiny kmuted" style="padding:1rem">'+esc(web||email)+'</div>'; } }
+    if(window.QRCode) drawQR(); else { var t=setInterval(function(){ if(window.QRCode){ clearInterval(t); drawQR(); } },120); setTimeout(function(){ clearInterval(t); drawQR(); },4000); }
+    var sb=document.getElementById('card-share');
+    if(sb) sb.onclick=function(){ navigator.share({title:name,text:name+' · Pastor, '+org+'\n'+phone+'\n'+email,url:'https://'+web}).catch(function(){}); };
+  }
+
+  [].forEach.call(document.querySelectorAll('.ktab'),function(b){ b.onclick=function(){ TAB=b.getAttribute('data-tab'); render(); }; });
+  var cardBtn=$('k-card-btn'); if(cardBtn) cardBtn.onclick=openContactCard;
+  boot();
+})();
+</script>

@@ -1,9 +1,9 @@
 <section class="section section--dark blog-post-hero" id="main">
   <div class="cta-glow" aria-hidden="true"></div>
   <div class="container">
-    <a class="blog-back-link reveal" href="/blog/">&larr; Back to The Rising</a>
+    <a class="blog-back-link reveal" href="/blog/">&larr; Back to Forever Jesus</a>
     <div class="stack">
-      <span class="eyebrow reveal">{{#if blog.category}}{{blog.category}}{{else}}The Rising{{/if}}</span>
+      <span class="eyebrow reveal">{{#if blog.category}}{{blog.category}}{{else}}Forever Jesus{{/if}}</span>
       <h1 class="reveal">{{blog.title}}</h1>
       <div class="blog-meta-top reveal">
         <time datetime="{{blog.published_at}}">{{blog.published_date_display}}</time>
@@ -16,8 +16,21 @@
 <section class="section blog-article">
   <div class="container">
     <div class="blog-content reveal">
-      {{{blog.content}}}
+      <div class="post-lang post-lang--en">{{{blog.content}}}</div>
+      {{#if blog.content_es}}<div class="post-lang post-lang--es" hidden>{{{blog.content_es}}}</div>{{/if}}
     </div>
+    {{#if blog.content_es}}<script>
+    /* Show the post body matching the reader's language; drop the other so the
+       translation engine never walks it. Falls back to English (ES body absent
+       → this script doesn't render). The header toggle stores + reloads, so
+       load-time selection is all that's needed. */
+    (function () {
+      var es = false; try { es = localStorage.getItem('c138_lang') === 'es'; } catch (e) {}
+      var en = document.querySelector('.post-lang--en'), esb = document.querySelector('.post-lang--es');
+      if (es && esb) { if (en) en.remove(); esb.hidden = false; }
+      else if (esb) { esb.remove(); }
+    })();
+    </script>{{/if}}
 
     <div class="blog-nav-bottom">
       <a class="btn btn--ghost" href="/blog/">&larr; All posts</a>

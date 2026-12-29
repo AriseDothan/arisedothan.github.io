@@ -1,0 +1,308 @@
+<!-- Family Discipleship + Kids' B.E.L.L.S. — a tract inside the Mission &
+     Discipleship house. Parent-led, home-based (no child accounts). Two rhythms
+     that mirror the rest of the app: the FAMILY TABLE (a mini three-thirds /
+     Discovery rhythm for the home, with a built-in library of short kid-friendly
+     devotions) and KIDS' B.E.L.L.S. (the five habits for the whole family, with
+     a weekly tracker). Self-contained; progress in localStorage (c138_family).
+     Divine pronouns lowercase per house style. ------------------------------->
+<style>
+  :root{ --f-navy:#1B4C81; --f-navy2:#17406e; --f-gold:#D7B448; --f-ink:#0F2C4A;
+    --f-cream:#fffdf8; --f-line:#e6ddcb; --f-muted:#6b6256; --f-warm:#CD7F2F; --f-yes:#3C9A5F; }
+  .fm{max-width:680px;margin:0 auto;padding:1.1rem .9rem 2.4rem;color:var(--f-ink);
+    font-family:var(--font-body)}
+  .fm *{box-sizing:border-box}
+  .fm__eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--f-navy)}
+  .fm h1{font-family:var(--font-heading);font-size:1.7rem;line-height:1.18;margin:.25rem 0 .35rem}
+  .fm__lede{color:var(--f-muted);font-size:.98rem;line-height:1.55;margin:0 0 1.2rem}
+  .fm__lede b{color:var(--f-ink)}
+  .fcard{background:var(--f-cream);border:1px solid var(--f-line);border-radius:16px;padding:1.05rem 1.1rem;margin:0 0 .95rem;box-shadow:0 2px 10px rgba(15,44,74,.05)}
+  .fcard h2{font-family:var(--font-heading);font-size:1.22rem;margin:.1rem 0 .4rem}
+  .fcard p{font-size:.93rem;line-height:1.55;margin:0 0 .6rem}
+  .fcard p:last-child{margin-bottom:0}
+  .sec-eyebrow{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--f-navy)}
+  .muted{color:var(--f-muted)} .tiny{font-size:.8rem} .center{text-align:center}
+  .vref{color:var(--f-navy);font-style:italic;font-weight:600}
+
+  /* three-thirds steps */
+  .thirds{list-style:none;margin:.3rem 0 0;padding:0}
+  .thirds li{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem 0;border-top:1px solid var(--f-line);font-size:.92rem;line-height:1.5}
+  .thirds li:first-child{border-top:none}
+  .thirds .tn{flex:0 0 auto;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#fff;background:var(--f-navy);border-radius:999px;padding:.28rem .5rem;margin-top:.1rem}
+  .thirds .tn.up{background:var(--f-gold);color:#3a2d00} .thirds .tn.fwd{background:var(--f-warm)}
+  .thirds b{color:var(--f-ink)}
+
+  /* family table session */
+  .table-wrap{border:1px dashed var(--f-line);border-radius:14px;padding:.9rem;margin:.7rem 0 0;background:#fff}
+  .table-wrap .ses-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.4rem}
+  .table-wrap .ses-n{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--f-warm)}
+  .table-wrap h3{font-family:var(--font-heading);font-size:1.1rem;margin:.1rem 0 .3rem}
+  .table-wrap .ref{font-size:.78rem;color:var(--f-navy);font-weight:700;margin-bottom:.35rem}
+  .table-wrap .retell{font-size:.92rem;line-height:1.55;margin:0 0 .6rem}
+  .qa{margin:.3rem 0}
+  .qa .ql{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--f-navy)}
+  .qa p{font-size:.9rem;line-height:1.45;margin:.1rem 0 .5rem}
+
+  /* kids bells */
+  .kb{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem 0;border-top:1px solid var(--f-line)}
+  .kb:first-child{border-top:none}
+  .kb .kbadge{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:1rem}
+  .kb .kbody{flex:1 1 auto;min-width:0}
+  .kb .kbody b{font-size:.98rem} .kb .kbody .kd{font-size:.86rem;color:var(--f-ink);line-height:1.45;margin:.1rem 0 .2rem}
+  .kb .kbody .ka{font-size:.82rem;color:var(--f-muted);line-height:1.4}
+  .kb .kchk{flex:0 0 auto;align-self:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--f-line);background:#fff;cursor:pointer;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1rem}
+  .kb.done .kchk{background:var(--f-yes);border-color:var(--f-yes)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:none;border-radius:999px;font-weight:800;font-size:.92rem;padding:.7rem 1.1rem;cursor:pointer;text-decoration:none;line-height:1;-webkit-tap-highlight-color:transparent}
+  .btn--gold{background:var(--f-gold);color:#3a2d00} .btn--navy{background:var(--f-navy);color:#fff}
+  .btn--ghost{background:#fff;color:var(--f-navy);border:1.5px solid var(--f-navy)}
+  .btn--sm{padding:.5rem .8rem;font-size:.84rem}
+  .brow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.75rem 0 0}
+  .prog{font-size:.8rem;color:var(--f-muted)}
+  .tips{list-style:none;margin:.2rem 0 0;padding:0}
+  .tips li{position:relative;padding:.4rem 0 .4rem 1.5rem;font-size:.9rem;line-height:1.5;border-top:1px solid var(--f-line)}
+  .tips li:first-child{border-top:none}
+  .tips li::before{content:"\2665";position:absolute;left:0;top:.5rem;color:var(--f-warm);font-size:.9rem}
+  .foot{text-align:center;color:var(--f-muted);font-size:.8rem;margin-top:1.4rem}
+</style>
+
+{{> app-topbar title="Family"}}
+<div class="fm" id="fm" data-api="{{integrations.dmc_endpoint}}">
+  <span class="fm__eyebrow">Family Discipleship</span>
+  <h1>Disciple your home</h1>
+  <p class="fm__lede">Your home is a little disciple-making community &mdash; and your kids’ <b>first pastors are you</b>. You don’t have to be an expert or do it perfectly. Just point them to Jesus, a little at a time, in the ordinary moments.</p>
+
+  <div id="fm-gate"></div>
+  <div id="fm-content">
+
+  <div class="fcard">
+    <span class="sec-eyebrow">The why</span>
+    <h2>Faith is handed down at home</h2>
+    <p>Long ago God told parents: his words “are to be on your hearts. Impress them on your children. Talk about them when you sit at home and when you walk along the road.” <span class="vref">(Deuteronomy 6:6&ndash;7)</span> Discipleship was always meant to happen around the table and through the day &mdash; not only on a Sunday.</p>
+    <p>So here are two simple rhythms for your family: a weekly <b>Family Table</b> and an everyday <b>Kids’ B.E.L.L.S.</b> Keep them short and joyful. More is caught than taught &mdash; your kids are watching you love Jesus.</p>
+  </div>
+
+  <div class="fcard">
+    <span class="sec-eyebrow">Rhythm 1 &middot; Weekly</span>
+    <h2>The Family Table</h2>
+    <p>It’s your home’s version of a Discovery Bible Study &mdash; the same three-part rhythm our Disciple Making Communities use, made simple enough for little ones. Gather around a meal (10&ndash;15 minutes is plenty) and walk through three steps:</p>
+    <ul class="thirds">
+      <li><span class="tn">Back</span><div><b>Look Back.</b> How did we do with the one thing we said we’d do last time, and the person we said we’d bless or tell? Celebrate the wins.</div></li>
+      <li><span class="tn up">Up</span><div><b>Look Up.</b> Hear this week’s story together, then talk about the two questions. Let the kids answer first &mdash; there are no wrong tries.</div></li>
+      <li><span class="tn fwd">Fwd</span><div><b>Look Forward.</b> Pick <i>one</i> thing your family will do to obey, and <i>one</i> person you’ll bless or tell about Jesus. Then pray together &mdash; let the kids pray too.</div></li>
+    </ul>
+
+    <div class="table-wrap" id="ft-session"></div>
+    <div class="brow">
+      <button class="btn btn--gold btn--sm" id="ft-did">We did this &mdash; next story</button>
+      <button class="btn btn--ghost btn--sm" id="ft-skip">Skip</button>
+      <span class="prog" id="ft-prog"></span>
+    </div>
+  </div>
+
+  <div class="fcard">
+    <span class="sec-eyebrow">Rhythm 2 &middot; Everyday</span>
+    <h2>Kids’ B.E.L.L.S.</h2>
+    <p>The same five everyday habits the whole church practices &mdash; <b>Bless, Eat, Listen, Learn, Sent</b> &mdash; made for your family to live together. Pick one or two a week and do them side by side. Tap each one your family does.</p>
+    <div id="kb-list"></div>
+    <p class="tiny muted" id="kb-week" style="margin:.7rem 0 0"></p>
+  </div>
+
+  <div class="fcard">
+    <span class="sec-eyebrow">For parents</span>
+    <h2>You’ve got this</h2>
+    <ul class="tips">
+      <li><b>Keep it short and joyful.</b> A few good minutes beat a long lecture. Laugh. Snack. Let it be fun.</li>
+      <li><b>Model it.</b> Let your kids catch you praying, forgiving, and loving people. It’s the loudest sermon they’ll hear.</li>
+      <li><b>Let them talk and pray.</b> Their simple answers and prayers are real. Draw them out; don’t correct every word.</li>
+      <li><b>Grace over perfection.</b> You’ll miss weeks. That’s okay &mdash; just start again. The Spirit is growing your family, not you alone.</li>
+    </ul>
+    <div class="brow"><a class="btn btn--navy btn--sm" href="/bells/">Your own Daily Mission &rarr;</a><a class="btn btn--ghost btn--sm" href="/connect/">Ask Pastor Brian</a></div>
+  </div>
+
+  </div><!-- /#fm-content -->
+
+  <p class="foot">Train up a child in the way they should go. (Proverbs 22:6) &middot; Follow &middot; Become &middot; Do</p>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('fm'); if(!root) return;
+  var KEY='c138_family';
+  var API=(root.getAttribute('data-api')||'').replace(/\/+$/,'');
+  var TOKEN=''; try{ TOKEN=localStorage.getItem('c138_bells_token')||''; }catch(e){}
+  function _L(en,es){ try{ return localStorage.getItem('c138_lang')==='es' ? es : en; }catch(e){ return en; } }
+  // account gate — family discipleship is part of the app, viewable only signed in
+  if(!TOKEN){
+    var c=document.getElementById('fm-content'); if(c) c.style.display='none';
+    var g=document.getElementById('fm-gate');
+    if(g) g.innerHTML='<div class="fcard"><span class="sec-eyebrow">'+_L('Create your account','Crea tu cuenta')+'</span>'
+      +'<h2>'+_L('Family discipleship is part of your Church 13:8 app','El discipulado familiar es parte de tu app de Church 13:8')+'</h2>'
+      +'<p>'+_L('Create your free account (or sign in) to use the Family Table and Kids&rsquo; B.E.L.L.S. &mdash; it&rsquo;s the same one account as your Daily Mission and your DMC, and it keeps your family&rsquo;s progress with you.','Crea tu cuenta gratis (o inicia sesión) para usar la Mesa Familiar y las B.E.L.L.S. para niños &mdash; es la misma cuenta de tu Misión diaria y tu DMC, y guarda contigo el progreso de tu familia.')+'</p>'
+      +'<div class="brow" style="margin-top:.6rem"><a class="btn btn--gold btn--sm" href="/dmc/">'+_L('Sign in or create an account &rarr;','Inicia sesión o crea una cuenta &rarr;')+'</a></div></div>';
+    return;
+  }
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } }
+  function pushServer(o){ if(!TOKEN||!API) return; try{ fetch(API+'/kv',{method:'POST',headers:{'Content-Type':'application/json','X-Bells-Token':TOKEN},keepalive:true,body:JSON.stringify({k:'family',value:o})}); }catch(e){} }
+  function save(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} pushServer(o); }
+  var state=load();
+
+  // ---- Family Table library (kid-friendly, reproducible three-thirds) ----
+  // retell = a short retelling in plain words (not a quoted translation).
+  var es=(function(){ try{ return localStorage.getItem('c138_lang')==='es'; }catch(e){ return false; } })();
+  var TABLE_EN=[
+    { id:'made', title:'God made you on purpose', ref:'Genesis 1; Psalm 139',
+      retell:'In the beginning God made everything — the light, the sky, the sea, the animals — and he said it was good. Then he made people, and he made you. You are not an accident; God knew you and loved you before you were born.',
+      qGod:'What does this show us about God? (He is powerful, creative, and good.)',
+      qUs:'What does this show us about us? (We are made on purpose and deeply loved.)',
+      forward:'Thank God for one thing he made. Tell one person this week, “God made you on purpose and loves you.”' },
+    { id:'loved', title:'God loves us so much he sent Jesus', ref:'John 3:16',
+      retell:'There was a problem: people turned away from God, and that breaks everything. But God loves us so much that he gave his only Son, Jesus, so that anyone who trusts in him would be forgiven and live with God forever.',
+      qGod:'What does this show us about God? (His love is huge; he gives his very best.)',
+      qUs:'What should we do with a gift like that? (Receive it — trust Jesus — and say thank you.)',
+      forward:'As a family, thank Jesus out loud for coming for us. Bless one neighbor this week to show them God’s love.' },
+    { id:'follow', title:'Jesus says, “Follow me”', ref:'Mark 1:16–20',
+      retell:'Jesus walked by some fishermen and said, “Come, follow me.” Right away they left their nets and went with him. Jesus still invites us today: follow me, learn from me, become like me.',
+      qGod:'What does this show us about Jesus? (He calls ordinary people to be close to him.)',
+      qUs:'What does it mean to follow Jesus? (To go where he leads and do what he says.)',
+      forward:'Pick one way your family will follow Jesus this week (kindness, honesty, prayer). Tell one friend you follow Jesus.' },
+    { id:'storm', title:'Jesus calms the storm', ref:'Mark 4:35–41',
+      retell:'Jesus and his friends were in a boat when a big storm blew up and the waves crashed in. The friends were scared, but Jesus stood up and said, “Quiet! Be still,” and the wind and waves obeyed him. We can trust Jesus even when we’re afraid.',
+      qGod:'What does this show us about Jesus? (Even the wind and waves obey him; he is with us.)',
+      qUs:'What can we do when we feel afraid? (Talk to Jesus; trust him instead of panicking.)',
+      forward:'Name one thing your family is afraid of and pray about it together. Encourage one scared or sad person this week.' },
+    { id:'feed', title:'Jesus feeds a huge crowd', ref:'John 6:1–13',
+      retell:'A giant crowd was hungry and there was no food — except one boy’s little lunch of five loaves and two fish. The boy shared it, Jesus blessed it, and it fed thousands with baskets left over. Jesus cares, Jesus provides, and he uses what we share — even a kid’s lunch.',
+      qGod:'What does this show us about Jesus? (He cares about everyday needs and does more than we can.)',
+      qUs:'What does the boy teach us? (Even kids matter; God uses what we offer.)',
+      forward:'Share something this week (a snack, a toy, your time) with someone. Eat a meal with someone outside your family.' },
+    { id:'neighbor', title:'Love your neighbor', ref:'Luke 10:25–37',
+      retell:'Jesus told about a hurt man lying on the road. Important people walked right past him. But one stranger stopped, bandaged him, and took care of him. Jesus said, “Go and do the same.” A neighbor is anyone who needs our love.',
+      qGod:'What does this show us about what God wants? (He wants mercy and love, not just religious talk.)',
+      qUs:'Who is our “neighbor”? (Anyone near us who needs help — even someone different from us.)',
+      forward:'As a family, bless one person who needs help this week — a kind act, a card, a helping hand.' },
+    { id:'zac', title:'Jesus changes Zacchaeus', ref:'Luke 19:1–10',
+      retell:'Zacchaeus was a small man who had cheated people out of money, and nobody liked him. But Jesus called him by name and went to his house. Jesus’ love changed Zacchaeus’ heart, and he gave back more than he took. Jesus loves everyone — and he makes us new.',
+      qGod:'What does this show us about Jesus? (He loves people others give up on, and he changes hearts.)',
+      qUs:'What does Jesus’ love do in us? (It changes us from the inside and makes us generous.)',
+      forward:'Pray for one person who feels left out, and find a way to include them. Tell someone, “Jesus loves you.”' },
+    { id:'alive', title:'Jesus is alive!', ref:'Luke 24:1–12',
+      retell:'Jesus died on the cross for us, and his friends were very sad. But on Sunday morning the tomb was empty — Jesus was alive again! Death could not keep him. This is the best news in the whole world, and it’s true: Jesus is alive, and because he lives, we can live with him forever.',
+      qGod:'What does this show us about Jesus? (He is stronger than death; his promises are true.)',
+      qUs:'What should we do with the best news ever? (Celebrate it — and tell somebody!)',
+      forward:'Celebrate together that Jesus is alive. As a family, tell one person this week the good news: “Jesus is alive!”' },
+  ];
+  var TABLE_ES=[
+    { id:'made', title:'Dios te hizo a propósito', ref:'Génesis 1; Salmo 139',
+      retell:'En el principio Dios hizo todo — la luz, el cielo, el mar, los animales — y dijo que era bueno. Luego hizo a las personas, y te hizo a ti. No eres un accidente; Dios te conoció y te amó antes de que nacieras.',
+      qGod:'¿Qué nos muestra esto acerca de Dios? (Es poderoso, creativo y bueno.)',
+      qUs:'¿Qué nos muestra esto acerca de nosotros? (Fuimos hechos a propósito y somos profundamente amados.)',
+      forward:'Dale gracias a Dios por una cosa que hizo. Dile a una persona esta semana: “Dios te hizo a propósito y te ama.”' },
+    { id:'loved', title:'Dios nos ama tanto que envió a Jesús', ref:'Juan 3:16',
+      retell:'Había un problema: las personas se apartaron de Dios, y eso rompe todo. Pero Dios nos ama tanto que dio a su único Hijo, Jesús, para que todo el que confíe en él sea perdonado y viva con Dios para siempre.',
+      qGod:'¿Qué nos muestra esto acerca de Dios? (Su amor es enorme; da lo mejor de sí.)',
+      qUs:'¿Qué debemos hacer con un regalo así? (Recibirlo — confiar en Jesús — y dar gracias.)',
+      forward:'En familia, denle gracias a Jesús en voz alta por venir por nosotros. Bendice a un vecino esta semana para mostrarle el amor de Dios.' },
+    { id:'follow', title:'Jesús dice: “Sígueme”', ref:'Marcos 1:16–20',
+      retell:'Jesús pasó junto a unos pescadores y dijo: “Vengan, síganme.” De inmediato dejaron sus redes y fueron con él. Jesús todavía nos invita hoy: sígueme, aprende de mí, transfórmate en mí.',
+      qGod:'¿Qué nos muestra esto acerca de Jesús? (Llama a personas comunes a estar cerca de él.)',
+      qUs:'¿Qué significa seguir a Jesús? (Ir a donde él guía y hacer lo que él dice.)',
+      forward:'Elijan una manera en que su familia seguirá a Jesús esta semana (amabilidad, honestidad, oración). Dile a un amigo que sigues a Jesús.' },
+    { id:'storm', title:'Jesús calma la tormenta', ref:'Marcos 4:35–41',
+      retell:'Jesús y sus amigos estaban en una barca cuando se levantó una gran tormenta y las olas entraban. Los amigos tenían miedo, pero Jesús se levantó y dijo: “¡Calla! Enmudece,” y el viento y las olas le obedecieron. Podemos confiar en Jesús aun cuando tenemos miedo.',
+      qGod:'¿Qué nos muestra esto acerca de Jesús? (Hasta el viento y las olas le obedecen; él está con nosotros.)',
+      qUs:'¿Qué podemos hacer cuando sentimos miedo? (Hablar con Jesús; confiar en él en vez de entrar en pánico.)',
+      forward:'Nombren una cosa que su familia teme y oren por ella juntos. Anima esta semana a una persona asustada o triste.' },
+    { id:'feed', title:'Jesús alimenta a una gran multitud', ref:'Juan 6:1–13',
+      retell:'Una enorme multitud tenía hambre y no había comida — excepto el pequeño almuerzo de un niño: cinco panes y dos peces. El niño lo compartió, Jesús lo bendijo, y alimentó a miles con canastas de sobra. A Jesús le importa, Jesús provee, y usa lo que compartimos — hasta el almuerzo de un niño.',
+      qGod:'¿Qué nos muestra esto acerca de Jesús? (Le importan las necesidades diarias y hace más de lo que podemos.)',
+      qUs:'¿Qué nos enseña el niño? (Hasta los niños importan; Dios usa lo que ofrecemos.)',
+      forward:'Comparte algo esta semana (una merienda, un juguete, tu tiempo) con alguien. Comparte una comida con alguien fuera de tu familia.' },
+    { id:'neighbor', title:'Ama a tu prójimo', ref:'Lucas 10:25–37',
+      retell:'Jesús contó de un hombre herido tirado en el camino. Personas importantes pasaron de largo. Pero un desconocido se detuvo, le vendó las heridas y lo cuidó. Jesús dijo: “Ve y haz tú lo mismo.” Un prójimo es cualquiera que necesita nuestro amor.',
+      qGod:'¿Qué nos muestra esto acerca de lo que Dios quiere? (Quiere misericordia y amor, no solo palabras religiosas.)',
+      qUs:'¿Quién es nuestro “prójimo”? (Cualquiera cerca de nosotros que necesita ayuda — aun alguien diferente a nosotros.)',
+      forward:'En familia, bendigan a una persona que necesita ayuda esta semana — un gesto amable, una tarjeta, una mano que ayuda.' },
+    { id:'zac', title:'Jesús cambia a Zaqueo', ref:'Lucas 19:1–10',
+      retell:'Zaqueo era un hombre pequeño que había estafado a la gente, y nadie lo quería. Pero Jesús lo llamó por su nombre y fue a su casa. El amor de Jesús cambió el corazón de Zaqueo, y devolvió más de lo que había tomado. Jesús ama a todos — y nos hace nuevos.',
+      qGod:'¿Qué nos muestra esto acerca de Jesús? (Ama a las personas que otros dan por perdidas, y cambia corazones.)',
+      qUs:'¿Qué hace en nosotros el amor de Jesús? (Nos cambia por dentro y nos hace generosos.)',
+      forward:'Ora por una persona que se siente excluida, y busca una manera de incluirla. Dile a alguien: “Jesús te ama.”' },
+    { id:'alive', title:'¡Jesús está vivo!', ref:'Lucas 24:1–12',
+      retell:'Jesús murió en la cruz por nosotros, y sus amigos estaban muy tristes. Pero el domingo por la mañana la tumba estaba vacía — ¡Jesús estaba vivo otra vez! La muerte no pudo retenerlo. Esta es la mejor noticia del mundo entero, y es verdad: Jesús está vivo, y porque él vive, nosotros podemos vivir con él para siempre.',
+      qGod:'¿Qué nos muestra esto acerca de Jesús? (Es más fuerte que la muerte; sus promesas son verdad.)',
+      qUs:'¿Qué debemos hacer con la mejor noticia de todas? (¡Celebrarla — y contársela a alguien!)',
+      forward:'Celebren juntos que Jesús está vivo. En familia, cuéntenle a una persona esta semana la buena noticia: “¡Jesús está vivo!”' },
+  ];
+  var TABLE=es?TABLE_ES:TABLE_EN;
+
+  function fIdx(){ var i=state.tableIndex||0; return ((i%TABLE.length)+TABLE.length)%TABLE.length; }
+  function renderTable(){
+    var s=TABLE[fIdx()];
+    document.getElementById('ft-session').innerHTML=
+      '<div class="ses-top"><span class="ses-n">'+(es?'La historia de esta semana':'This week’s story')+'</span></div>'
+      +'<h3>'+s.title+'</h3>'
+      +'<div class="ref">'+s.ref+'</div>'
+      +'<p class="retell">'+s.retell+'</p>'
+      +'<div class="qa"><span class="ql">'+(es?'Mira arriba &middot; Acerca de Dios':'Look Up &middot; About God')+'</span><p>'+s.qGod+'</p></div>'
+      +'<div class="qa"><span class="ql">'+(es?'Mira arriba &middot; Acerca de nosotros':'Look Up &middot; About us')+'</span><p>'+s.qUs+'</p></div>'
+      +'<div class="qa"><span class="ql">'+(es?'Mira adelante &middot; Yo haré &amp; yo le diré':'Look Forward &middot; I will &amp; I will tell')+'</span><p>'+s.forward+'</p></div>';
+    var done=(state.tableDone||[]).length;
+    document.getElementById('ft-prog').textContent=Math.min(done,TABLE.length)+(es?(' de '+TABLE.length+' hechas'):(' of '+TABLE.length+' done'));
+  }
+  function advance(markDone){
+    if(markDone){ var d=state.tableDone||[]; var id=TABLE[fIdx()].id; if(d.indexOf(id)<0) d.push(id); state.tableDone=d; }
+    state.tableIndex=fIdx()+1; save(state); renderTable();
+    try{ document.getElementById('ft-session').scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
+  }
+  document.getElementById('ft-did').onclick=function(){ advance(true); };
+  document.getElementById('ft-skip').onclick=function(){ advance(false); };
+
+  // ---- Kids' B.E.L.L.S. (family, weekly tracker) ----
+  var KB_EN=[
+    { k:'bless', L:'B', label:'Bless', color:'#D7A223', kid:'Do something kind for someone — no reason needed.', act:'Family idea: bake for a neighbor, write an encouraging note, or do a secret good deed together.' },
+    { k:'eat',   L:'E', label:'Eat',   color:'#CD7F2F', kid:'Share a meal or a snack with someone.', act:'Family idea: invite a friend or neighbor to dinner, or share a treat with someone new.' },
+    { k:'listen',L:'L', label:'Listen',color:'#2E8B8B', kid:'Be quiet and listen to God together.', act:'Family idea: pray and ask, “What do you think God is saying?” Thank him for what you hear.' },
+    { k:'learn', L:'L', label:'Learn', color:'#6A5ACD', kid:'Learn about Jesus together.', act:'Family idea: do a Family Table story, read a verse, or talk about Jesus in the car.' },
+    { k:'sent',  L:'S', label:'Sent',  color:'#3C9A5F', kid:'Point someone to Jesus — tell them or invite them.', act:'Family idea: pray for one friend, then tell them something true about Jesus or invite them along.' },
+  ];
+  var KB_ES=[
+    { k:'bless', L:'B', label:'Bendice', color:'#D7A223', kid:'Haz algo bueno por alguien — sin necesidad de razón.', act:'Idea en familia: horneen para un vecino, escriban una nota de ánimo, o hagan juntos una buena obra en secreto.' },
+    { k:'eat',   L:'E', label:'Come',    color:'#CD7F2F', kid:'Comparte una comida o una merienda con alguien.', act:'Idea en familia: inviten a un amigo o vecino a cenar, o compartan una golosina con alguien nuevo.' },
+    { k:'listen',L:'L', label:'Escucha', color:'#2E8B8B', kid:'Guarden silencio y escuchen a Dios juntos.', act:'Idea en familia: oren y pregunten: “¿Qué crees que Dios está diciendo?” Denle gracias por lo que escuchen.' },
+    { k:'learn', L:'L', label:'Aprende', color:'#6A5ACD', kid:'Aprendan juntos acerca de Jesús.', act:'Idea en familia: hagan una historia de la Mesa Familiar, lean un versículo, o hablen de Jesús en el auto.' },
+    { k:'sent',  L:'S', label:'Enviado', color:'#3C9A5F', kid:'Señálale Jesús a alguien — cuéntale o invítalo.', act:'Idea en familia: oren por un amigo, luego cuéntenle algo verdadero acerca de Jesús o invítenlo.' },
+  ];
+  var KB=es?KB_ES:KB_EN;
+  function weekKey(){ var d=new Date(); d.setDate(d.getDate()-d.getDay()); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); } // week runs Sun -> Sat
+  function kbState(){
+    var wk=weekKey();
+    if(!state.kb || state.kb.week!==wk){ state.kb={ week:wk, done:{} }; save(state); }
+    return state.kb;
+  }
+  function renderKB(){
+    var ks=kbState();
+    document.getElementById('kb-list').innerHTML=KB.map(function(h){
+      var on=!!ks.done[h.k];
+      return '<div class="kb'+(on?' done':'')+'" data-kb="'+h.k+'">'
+        +'<span class="kbadge" style="background:'+h.color+'">'+h.L+'</span>'
+        +'<div class="kbody"><b>'+h.label+'</b><div class="kd">'+h.kid+'</div><div class="ka">'+h.act+'</div></div>'
+        +'<button class="kchk" aria-label="'+(es?'Lo hicimos':'We did this')+'">'+(on?'✓':'')+'</button></div>';
+    }).join('');
+    var n=KB.filter(function(h){return ks.done[h.k];}).length;
+    document.getElementById('kb-week').innerHTML = n===5
+      ? (es?'✓ Las cinco esta semana &mdash; qué regalo es criar pequeños discípulos. Se reinicia la próxima semana.':'✓ All five this week &mdash; what a gift to raise little disciples. Resets next week.')
+      : (n>0 ? (es?('<b>'+n+'</b> de 5 esta semana. No es una tabla de puntaje &mdash; solo vivir enviados, juntos. Se reinicia la próxima semana.'):('<b>'+n+'</b> of 5 this week. It’s not a scorecard &mdash; just living sent, together. Resets next week.'))
+             : (es?'Elige una para empezar esta semana. No es una tabla de puntaje &mdash; solo vivir enviados, juntos.':'Pick one to start this week. It’s not a scorecard &mdash; just living sent, together.'));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kb]'),function(row){
+      row.querySelector('.kchk').onclick=function(){ var k=row.getAttribute('data-kb'); var ks=kbState(); ks.done[k]=!ks.done[k]; save(state); renderKB(); };
+    });
+  }
+
+  renderTable();
+  renderKB();
+  // cross-device sync: a signed-in family's progress follows them to any device
+  if(TOKEN&&API){ fetch(API+'/kv?k=family',{headers:{'X-Bells-Token':TOKEN}}).then(function(r){return r.json();}).then(function(d){
+    if(d&&d.ok){ if(d.value&&typeof d.value==='object'){ state=d.value; save(state); renderTable(); renderKB(); } else { pushServer(state); } }
+  }).catch(function(){}); }
+})();
+</script>

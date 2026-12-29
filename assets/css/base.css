@@ -1,5 +1,5 @@
 /* ============================================================
-   Arise Dothan — base.css
+   Church 13:8 — base.css
    Editorial foundation: Fraunces + Jost, reveal system, atmosphere.
    Brand tokens (--accent cobalt, --gold sunrise, --dark navy, --card2
    cream, --black ink…) come from /css/variables.css (generateVariablesCSS).
@@ -13,10 +13,10 @@
   --ease-out-quart: cubic-bezier(.25, 1, .5, 1);
 
   /* dawn atmosphere (derived from brand) */
-  --dawn-amber: 224, 166, 78;      /* --gold as rgb */
-  --dawn-cobalt: 27, 79, 200;      /* --accent as rgb */
-  --dawn-rose: 233, 150, 122;
-  --glow-gold: rgba(224, 166, 78, .5);
+  --dawn-amber: 215, 180, 72;      /* --gold as rgb (Foursquare gold #D7B448) */
+  --dawn-cobalt: 27, 76, 129;      /* --accent as rgb (Foursquare blue #1B4C81) */
+  --dawn-rose: 110, 134, 160;
+  --glow-gold: rgba(215, 180, 72, .5);
 
   /* fluid type scale */
   --fs-hero: clamp(2.75rem, 6.4vw, 5.25rem);
@@ -127,6 +127,9 @@ ul, ol { padding-left: 1.15rem; }
 
 .skip-link { position: absolute; left: -999px; }
 .skip-link:focus { left: 1rem; top: 1rem; background: var(--accent); color: #fff; padding: .6rem 1rem; border-radius: 8px; z-index: 2000; }
+
+/* Visually hidden, still read by screen readers (page h1s, extra labels). */
+.vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---- Keyframes ---- */
 @keyframes sunSpin { to { transform: rotate(360deg); } }

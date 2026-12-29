@@ -6,6 +6,8 @@ draft: false
 author: "Pastor Brian"
 category: "Spiritual Life"
 excerpt: "The last candle of Advent is love, and it's the reason for all the rest. Here's the love that came down at Christmas, God with us, for us, exactly as we are."
+email_ps: |
+  <b>P.S.</b> If you caught our note on Monday &mdash; yes, something new is on the way. Nothing about our mission, our people, or our love for this city is changing; if anything, we&rsquo;re planting our feet deeper in the ground we&rsquo;ve always stood on. We&rsquo;ll share all of it on <b>January 1</b>. Thank you for being part of this.
 ---
 
 Three days before Christmas, we light the last candle of Advent: love. And in a way, it's the candle the others were always pointing to. We have hope because God loves us. We have peace because God loves us. We have joy because God loves us. Love is the reason for all of it.
