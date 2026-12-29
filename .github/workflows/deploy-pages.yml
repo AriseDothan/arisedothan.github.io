@@ -42,7 +42,7 @@ jobs:
         run: node build.js arise-dothan
 
       - name: Add custom domain CNAME
-        run: echo "arisedothan.com" > dist/arise-dothan/CNAME
+        run: echo "church138.com" > dist/arise-dothan/CNAME
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
