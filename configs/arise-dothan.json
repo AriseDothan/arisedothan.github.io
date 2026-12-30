@@ -218,7 +218,7 @@
   "_youtube_note": "WATCH page AUTO-FEED. When auto_feed is true, build.js pulls the channel's latest uploads from its public RSS feed at build time (the daily rebuild keeps it current) and lists them under 'Latest from YouTube'. channel_id is the Church 13:8 channel. feed_limit caps how many show. A video that's also in the featured list above is skipped from the feed so it never doubles up. Fetch is best-effort: if YouTube is unreachable the feed is just empty that build, never an error. channel_url powers the 'Subscribe on YouTube' button.",
   "youtube": {
     "channel_id": "UCLjrke7bXqR1TL2_dk01rIQ",
-    "channel_url": "https://www.youtube.com/@arisedothan",
+    "channel_url": "https://www.youtube.com/@church138",
     "auto_feed": true,
     "feed_limit": 12
   },
