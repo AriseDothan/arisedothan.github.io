@@ -343,7 +343,7 @@
           <button type="button" class="btn btn--ghost" id="ah-share-qr-btn" aria-expanded="false">Show a QR code &rarr;</button>
         </div>
         <div class="ah-share__qrwrap" id="ah-share-qrwrap" hidden>
-          <div class="ah-share__qr"><div id="ah-share-qr" aria-hidden="true"></div></div>
+          <div class="ah-share__qr"><img src="/qr-app-home.svg" width="176" height="176" alt="QR code to open the Church 13:8 app at church138.com/app-home" decoding="async"></div>
           <p class="ah-share__scan">Have them scan this to open the app</p>
           <div class="ah-share__link">
             <span id="ah-share-url">church138.com/app-home</span>
@@ -882,7 +882,7 @@
   .ah-share__qrwrap{margin-top:1rem;display:flex;flex-direction:column;align-items:center}
   .ah-share__qrwrap[hidden]{display:none}
   .ah-share__qr{background:#fff;border:1px solid var(--line,#e6ddcb);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(15,44,74,.08)}
-  .ah-share__qr #ah-share-qr img,.ah-share__qr #ah-share-qr canvas{display:block;border-radius:6px}
+  .ah-share__qr img{display:block;border-radius:6px;width:176px;height:176px}
   .ah-share__scan{font-size:.85rem;color:var(--muted,#5b6a7a);margin:.6rem 0 .5rem;text-align:center}
   .ah-share__link{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid var(--line,#d9cfb8);border-radius:999px;padding:.35rem .4rem .35rem .9rem;max-width:320px;width:100%}
   .ah-share__link span#ah-share-url{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem;color:var(--navy,#1B4C81);text-align:left}
@@ -905,10 +905,10 @@
   .ah-invite__alt a{color:var(--accent,#1B4C81);font-weight:700}
   .ah-invite__status{font-size:.9rem;color:var(--gold-deep,#A8822A);font-weight:700;min-height:1.1em;margin:.55rem 0 0}
 </style>
-<script src="/qrcode.min.js"></script>
 <script>
   // Share the app — native share sheet, plus an inline QR you can reveal in-app.
-  // The QR is built here (not linked out) so it works even inside the installed
+  // The QR is a static, pre-rendered SVG (/qr-app-home.svg) so it always shows —
+  // online, offline, any device — with no runtime library or canvas to fail. It
   // app, and it encodes the app's Welcome front door (/app-home/).
   (function () {
     var btn = document.getElementById('ah-share-btn'); if (!btn) return;
@@ -944,10 +944,10 @@
       if (navigator.share) { navigator.share(data).catch(function () {}); }
       else { copyLink(es ? 'Enlace copiado \u2014 pégalo donde quieras' : 'Link copied \u2014 paste it anywhere'); }
     });
-    // Inline QR reveal
+    // Inline QR reveal — the QR itself is the static /qr-app-home.svg image in
+    // the markup, so revealing it is just a show/hide toggle (nothing to build).
     var qrBtn = document.getElementById('ah-share-qr-btn');
     var wrap = document.getElementById('ah-share-qrwrap');
-    var built = false;
     var urlEl = document.getElementById('ah-share-url');
     if (urlEl) urlEl.textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     if (qrBtn && wrap) qrBtn.addEventListener('click', function () {
@@ -956,9 +956,6 @@
         wrap.removeAttribute('hidden');
         qrBtn.setAttribute('aria-expanded', 'true');
         qrBtn.innerHTML = es ? 'Ocultar el código QR' : 'Hide QR code';
-        if (!built) {
-          try { new QRCode(document.getElementById('ah-share-qr'), { text: url, width: 168, height: 168, colorDark: '#1B4C81', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); built = true; } catch (e) {}
-        }
       } else {
         wrap.setAttribute('hidden', '');
         qrBtn.setAttribute('aria-expanded', 'false');
