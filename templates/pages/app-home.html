@@ -327,7 +327,8 @@
       </div>
 
       <!-- Share the app — hand someone the app itself. The Share button opens the
-           phone's native share sheet with the install link; /app/ has the full QR. -->
+           phone's native share sheet, and the QR + copy link both point to the
+           app's Welcome front door (/app-home/). -->
       <div class="ah-card ah-share">
         <span class="ah-card__eyebrow">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1rem;height:1rem"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3M20 14v3M14 20h3M20 18v3"/></svg>
@@ -345,7 +346,7 @@
           <div class="ah-share__qr"><div id="ah-share-qr" aria-hidden="true"></div></div>
           <p class="ah-share__scan">Have them scan this to open the app</p>
           <div class="ah-share__link">
-            <span id="ah-share-url">church138.com/app</span>
+            <span id="ah-share-url">church138.com/app-home</span>
             <button type="button" id="ah-share-copy" aria-label="Copy link">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
               <span>Copy</span>
@@ -906,19 +907,22 @@
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-  // Share the app — native share sheet, plus an inline QR you can reveal in-app
-  // (the /app/ page redirects to the app home when opened inside the installed app,
-  // so the QR must live here rather than linking out to /app/).
+  // Share the app — native share sheet, plus an inline QR you can reveal in-app.
+  // The QR is built here (not linked out) so it works even inside the installed
+  // app, and it encodes the app's Welcome front door (/app-home/).
   (function () {
     var btn = document.getElementById('ah-share-btn'); if (!btn) return;
     var st = document.getElementById('ah-share-status');
-    // Always share the clean public /app/ link. Each Cloudflare Pages deploy is
-    // its own hashed origin (e.g. 0a4f6bf5.church138-apptest.pages.dev); if the
-    // app was opened/installed from one of those, location.origin would leak the
-    // hash into the shared link — so collapse any hashed apptest host back to the
-    // stable alias. No-op on church138.com (and localhost) at launch.
+    // Share a link to the app's Welcome front door (/app-home/): whoever scans
+    // the QR or taps the link lands in the app and — if they're new and not
+    // signed in — is greeted by the first-run "Welcome" screen automatically.
+    // Each Cloudflare Pages deploy is its own hashed origin (e.g.
+    // 0a4f6bf5.church138-apptest.pages.dev); if the app was opened/installed from
+    // one of those, location.origin would leak the hash into the shared link — so
+    // collapse any hashed apptest host back to the stable alias. No-op on
+    // church138.com (and localhost) at launch.
     var _h = location.host; if (/\.church138-apptest\.pages\.dev$/i.test(_h)) _h = 'church138-apptest.pages.dev';
-    var url = location.protocol + '//' + _h + '/app/';
+    var url = location.protocol + '//' + _h + '/app-home/';
     function flash(m) { if (st) { st.textContent = m; setTimeout(function () { if (st.textContent === m) st.textContent = ''; }, 2600); } }
     function copyLink(ok) {
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function () { flash(ok); }).catch(fb); }
