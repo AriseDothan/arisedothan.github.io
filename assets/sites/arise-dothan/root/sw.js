@@ -9,7 +9,7 @@
  *     with a cached/offline fallback.
  *   - Static assets (CSS/JS/images) = stale-while-revalidate.
  * Bump VERSION to invalidate caches. */
-var VERSION = 'c138-v194';
+var VERSION = 'c138-v195';
 var CACHE = 'church138-' + VERSION;
 var OFFLINE_URL = '/offline.html';
 // Precache the shell + the top app destinations so their first open is instant
@@ -22,6 +22,9 @@ var PRECACHE = ['/', '/app-home/', '/mission/', '/bells/', '/dmc/', '/gospel/', 
   '/js/autodraft.js',
   // Language engine + Spanish dictionary (so the toggle works offline).
   '/i18n.js', '/i18n-es.js',
+  // Self-hosted QR library for the in-app "Share the app" QR — works offline
+  // and isn't a third-party CDN that a device or network could block.
+  '/qrcode.min.js',
   '/favicon-32x32.png', '/apple-touch-icon.png', '/android-chrome-192x192.png',
   // Self-hosted primary Latin faces so first paint has the real fonts ready.
   '/fonts/fraunces-latin.woff2', '/fonts/jost-latin.woff2'];
