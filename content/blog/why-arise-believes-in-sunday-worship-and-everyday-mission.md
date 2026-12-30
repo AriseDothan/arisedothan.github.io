@@ -1,6 +1,6 @@
 ---
 title: "Why Church 13:8 Believes in Both Gathered Worship and Everyday Mission"
-slug: why-arise-believes-in-sunday-worship-and-everyday-mission
+slug: why-church-13-8-believes-in-sunday-worship-and-everyday-mission
 published_at: "2026-07-15"
 draft: false
 author: "Pastor Brian"

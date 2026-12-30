@@ -61,6 +61,12 @@
     "youtube": "https://www.youtube.com/@church138"
   },
 
+  "_redirects_note": "Old-brand blog URLs → their Church 13:8 slugs. build.js writes a _redirects file (for Cloudflare) AND a meta-refresh HTML stub at each old path (for GitHub Pages, which ignores _redirects). Keys and values are site-root paths with trailing slashes.",
+  "redirects": {
+    "/blog/why-we-are-planting-arise-dothan/": "/blog/why-we-are-planting-church-13-8/",
+    "/blog/why-arise-believes-in-sunday-worship-and-everyday-mission/": "/blog/why-church-13-8-believes-in-sunday-worship-and-everyday-mission/"
+  },
+
   "_blog_label_note": "Display name for the blog across this site (nav, blog index <title>, back-links, llms.txt). URLs stay /blog/. nav_links is overridden here so 'Forever Jesus' is scoped to Church 13:8 and doesn't affect other sites that share _base.json.",
   "blog_label": "Forever Jesus",
   "nav_links": [

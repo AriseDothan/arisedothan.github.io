@@ -2018,20 +2018,53 @@ async function buildSite(siteId) {
   // functions/_middleware.js Pages Function (shared across all sites), which
   // reads the per-page .md companions emitted into this dist above.
 
-  // Generate _redirects file (Cloudflare Pages native redirects)
+  // Generate redirects from the single config.redirects map, two ways:
+  //   1. a _redirects file — honored by Cloudflare Pages (where this builder
+  //      originated) but NOT by GitHub Pages, the current host.
+  //   2. a meta-refresh HTML stub at each "from" path — works on any static
+  //      host, GitHub Pages included. The stub is noindex + rel=canonical to
+  //      the target so search engines consolidate on the new URL.
   {
     const lines = [];
+    let stubCount = 0;
 
-    // Config-based redirects
     if (config.redirects) {
       for (const [from, to] of Object.entries(config.redirects)) {
         lines.push(`${from} ${to} 301`);
+
+        // Emit a static stub only for internal, root-relative "from" paths.
+        if (from.startsWith('/')) {
+          const absTo = /^https?:\/\//.test(to) ? to : `https://${config.domain}${to}`;
+          const rel = from.replace(/^\/+/, '');
+          // "/blog/old/" → blog/old/index.html ; "/blog/old" → blog/old.html
+          const stubPath = from.endsWith('/')
+            ? path.join(outputDir, rel, 'index.html')
+            : path.join(outputDir, `${rel}.html`);
+          const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, follow">
+<meta http-equiv="refresh" content="0; url=${absTo}">
+<link rel="canonical" href="${absTo}">
+<title>Redirecting…</title>
+<script>location.replace(${JSON.stringify(absTo)});</script>
+</head>
+<body>
+<p>This page has moved. <a href="${absTo}">Continue to the new page</a>.</p>
+</body>
+</html>
+`;
+          fs.mkdirSync(path.dirname(stubPath), { recursive: true });
+          fs.writeFileSync(stubPath, html);
+          stubCount++;
+        }
       }
     }
 
     if (lines.length > 0) {
       fs.writeFileSync(path.join(outputDir, '_redirects'), lines.join('\n') + '\n');
-      console.log(`  OK: _redirects (${lines.length} rules)`);
+      console.log(`  OK: _redirects (${lines.length} rules${stubCount ? `, ${stubCount} HTML stub${stubCount === 1 ? '' : 's'}` : ''})`);
     }
   }
 

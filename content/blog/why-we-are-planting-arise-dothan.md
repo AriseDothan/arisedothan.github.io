@@ -1,6 +1,6 @@
 ---
 title: "Why We Are Planting Church 13:8"
-slug: why-we-are-planting-arise-dothan
+slug: why-we-are-planting-church-13-8
 published_at: "2026-07-01"
 draft: false
 author: "Pastor Brian"
