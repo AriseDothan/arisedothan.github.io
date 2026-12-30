@@ -17,7 +17,6 @@
            reused window (target) so the website stays open behind it. Hidden in
            app view (you're already in the app). -->
       <a class="nav__link nav__openapp" href="/app-home/" target="church138-app" rel="noopener">Open the app &#8599;</a>
-      <a class="nav__link nav__account" href="/mission/" data-c138-account>Sign in</a>
       <span class="nav__cta"><a class="btn btn--gold" href="/connect/">Text Pastor Brian</a></span>
 
       <!-- App view ONLY: the app's own menu (mirrors the home Explore grid),
@@ -59,10 +58,6 @@
   </div>
 </header>
 <style>
-  /* The account link highlights the shared app sign-in. Hidden inside the
-     installed app (you're already in it; the bottom tab bar is the nav). */
-  .nav__account{font-weight:700}
-  html.in-app .nav__account{display:none}
   /* "Open the app" — the website's door into the app experience; gold so it
      reads as the primary app action (web view only; hidden in app view with the
      other website links). */
@@ -124,19 +119,11 @@
   html.in-app .nav__signout{color:var(--muted2,#6b6256); font-weight:600}
 </style>
 <script>
-  /* ONE app door for everyone: the gold "Open the app ↗" link opens /app-home/
-     in a reused new window (target), exactly like the button on the /app/ page.
-     /app-home/ then routes itself — the first-run "Welcome, we're so glad
-     you're here" screen for a newcomer, the app home for a signed-in member.
-     "Sign in" is only useful while signed out, so once a Church 13:8 session is
-     saved on this device we hide it — leaving the single door, no duplicate. */
-  (function(){
-    try{
-      var el=document.querySelector('[data-c138-account]'); if(!el) return;
-      var t=''; try{ t=localStorage.getItem('c138_bells_token')||''; }catch(e){}
-      if(t){ el.style.display='none'; }
-    }catch(e){}
-  })();
+  /* The gold "Open the app ↗" link opens /app-home/ in a reused new window
+     (target), exactly like the button on the /app/ page. /app-home/ then routes
+     itself — the first-run "Welcome, we're so glad you're here" screen for a
+     newcomer, the app home for a signed-in member; sign-in happens inside the
+     app, so the header needs no separate "Sign in" link. */
 
   /* Reveal the header search button for people actually using the app —
      inside the installed app, or when a saved sign-in exists — and open the
