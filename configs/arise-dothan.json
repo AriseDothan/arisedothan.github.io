@@ -57,7 +57,8 @@
   "social": {
     "facebook": "https://facebook.com/arisedothan",
     "instagram": "https://instagram.com/arisedothan",
-    "x": "https://x.com/arisedothan"
+    "x": "https://x.com/arisedothan",
+    "youtube": "https://www.youtube.com/@church138"
   },
 
   "_blog_label_note": "Display name for the blog across this site (nav, blog index <title>, back-links, llms.txt). URLs stay /blog/. nav_links is overridden here so 'Forever Jesus' is scoped to Church 13:8 and doesn't affect other sites that share _base.json.",
