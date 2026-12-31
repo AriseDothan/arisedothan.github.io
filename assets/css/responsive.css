@@ -26,7 +26,11 @@
    menu controls. */
 @media (max-width: 1200px) {
   .brand-group { flex-direction: column; align-items: flex-start; gap: .25rem; }
-  .header-fsq { display: inline-flex; margin-left: calc(44px + .65rem); }
+  /* Stretch the symbol row across the wordmark's span (its left edge pushed past
+     the logo + gap, its right edge reaching the lockup's right = the wordmark's
+     right) and center the symbols within it, so they sit centered beneath the
+     "Church 13:8" text rather than left-aligned under it. */
+  .header-fsq { display: flex; align-self: stretch; justify-content: center; margin-left: calc(44px + .65rem); }
   .header-fsq img { height: 14px; opacity: .92; }
 }
 @media (max-width: 480px) {
