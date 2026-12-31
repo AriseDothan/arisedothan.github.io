@@ -9,7 +9,7 @@
  *     with a cached/offline fallback.
  *   - Static assets (CSS/JS/images) = stale-while-revalidate.
  * Bump VERSION to invalidate caches. */
-var VERSION = 'c138-v200';
+var VERSION = 'c138-v201';
 var CACHE = 'church138-' + VERSION;
 var OFFLINE_URL = '/offline.html';
 // Precache the shell + the top app destinations so their first open is instant

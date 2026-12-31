@@ -31,10 +31,10 @@
      right) and center the symbols within it, so they sit centered beneath the
      "Church 13:8" text rather than left-aligned under it. */
   .header-fsq { display: flex; align-self: stretch; justify-content: center; margin-left: calc(44px + .65rem); }
-  .header-fsq img { height: 14px; opacity: .92; }
+  .header-fsq img { height: 20px; opacity: .92; }
 }
 @media (max-width: 480px) {
-  .header-fsq img { height: 13px; }
+  .header-fsq img { height: 18px; }
 }
 
 @media (max-width: 900px) {
