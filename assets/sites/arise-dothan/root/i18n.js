@@ -86,6 +86,10 @@
     // span and each phrase keys alone — no year baked into a dict key, and robust
     // if the tagline or name changes.
     if (el.classList && (el.classList.contains('footer__bottom') || el.classList.contains('footer__copyr'))) return false;
+    // Home page DMC card CTA: a lone <a> in a .dmc-cta wrapper. All-inline, so it
+    // would be keyed as the whole anchor's markup; recurse so the link's own text
+    // translates on its own.
+    if (el.classList && el.classList.contains('dmc-cta')) return false;
     // If it wraps an icon/media, recurse so the key is the text alone (no SVG
     // markup) — keeps icon+label rows translatable by their words.
     if (el.querySelector && el.querySelector('svg,img,picture,video,canvas,iframe')) return false;
