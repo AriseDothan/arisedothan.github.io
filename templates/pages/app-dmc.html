@@ -77,6 +77,11 @@
   .d-sched{display:flex;gap:.6rem;flex-wrap:wrap}
   .d-sched > div{min-width:0}
   .d-sched__col{flex:1 1 7rem}
+  .d-pub{margin:.95rem 0 0;padding:.8rem .85rem;border:1px solid var(--d-line);border-radius:12px;background:#fff}
+  .d-pub__tog{display:flex;gap:.55rem;align-items:flex-start;font-weight:700;font-size:.9rem;color:var(--d-ink);cursor:pointer;line-height:1.35}
+  .d-pub__tog input{margin-top:.15rem;width:18px;height:18px;flex:0 0 auto;accent-color:var(--d-gold,#B88A1E)}
+  .d-pub .hint{margin:.4rem 0 0}
+  .d-pub #e-pubwrap .dl{margin-top:.6rem}
   .d-sched__time{flex:0 0 7.5rem}
   /* On phones, don't cram all three across — How often + Day share the top row
      and Time gets its own full-width row below, so it never hugs the edge. */
@@ -740,6 +745,11 @@
         '<div class="d-sched__col"><label class="dl" for="e-day">Day</label><select class="di" id="e-day">'+dayOpts+'</select></div>'+
         '<div class="d-sched__time"><label class="dl" for="e-time">Time</label><input class="di" id="e-time" type="time" value="'+esc(d.meet_time||'')+'"></div></div>'+
         '<label class="dl" for="e-loc">Where</label><input class="di" id="e-loc" maxlength="120" value="'+esc(d.location_note||'')+'">'+
+        '<div class="d-pub">'+
+          '<label class="d-pub__tog"><input type="checkbox" id="e-public"'+(d.public?' checked':'')+'><span>'+_L('List this group on our public Gatherings page','Mostrar este grupo en la página pública de Reuniones')+'</span></label>'+
+          '<p class="hint">'+_L('Helps newcomers find a group and ask to join. We show the name, when it meets, a general area, your first name, and the number of people — never a home address, and joining is always a request.','Ayuda a que quienes llegan encuentren un grupo y pidan unirse. Mostramos el nombre, cuándo se reúne, una zona general, tu nombre de pila y cuántas personas hay, nunca una dirección, y unirse siempre es por solicitud.')+'</p>'+
+          '<div id="e-pubwrap"'+(d.public?'':' hidden')+'><label class="dl" for="e-area">'+_L('Area shown publicly','Zona que se muestra')+'</label><input class="di" id="e-area" maxlength="80" placeholder="'+_L('e.g. Dothan / Pinckard area','p. ej. zona de Dothan / Pinckard')+'" value="'+esc(d.public_area||'')+'"></div>'+
+        '</div>'+
         '<div class="derr" id="e-err"></div>'+
         '<button class="btn btn--gold btn--block" id="e-save" style="margin-top:.7rem">Save changes</button>'+
       '</div>'+
@@ -759,8 +769,9 @@
           : '<p class="tiny muted" style="margin:.2rem 0 .5rem">Ending archives it — hidden from active lists, but kept, so history and the multiplication map stay intact. Reversible.</p><button class="btn btn--ghost btn--block" id="e-archive">End (archive) this DMC</button>')+
         (d.can_delete?'<button class="btn btn--block" id="e-delete" style="margin-top:.6rem;background:#b3261e;color:#fff">Delete permanently</button><p class="tiny muted" style="margin-top:.35rem">Pastor only. Wipes the group and all its gatherings for good — can’t be undone.</p>':'')+
       '</div>';
+    if($('e-public')) $('e-public').onchange=function(){ var w=$('e-pubwrap'); if(!w)return; if(this.checked){ w.removeAttribute('hidden'); if($('e-area'))$('e-area').focus(); } else w.setAttribute('hidden',''); };
     $('e-save').onclick=function(){ $('e-save').innerHTML='<span class="spin"></span>';
-      api('/dmc/update',{method:'POST',body:{dmc_id:d.id,name:$('e-name').value,track:$('e-track').value,cadence:$('e-cadence').value,meet_day:$('e-day').value,meet_time:$('e-time').value,location_note:$('e-loc').value}}).then(function(r){
+      api('/dmc/update',{method:'POST',body:{dmc_id:d.id,name:$('e-name').value,track:$('e-track').value,cadence:$('e-cadence').value,meet_day:$('e-day').value,meet_time:$('e-time').value,location_note:$('e-loc').value,public:($('e-public')&&$('e-public').checked)?1:0,public_area:$('e-area')?$('e-area').value:''}}).then(function(r){
         if(!r.ok){ $('e-err').textContent=r.error||'Could not save.'; $('e-save').textContent='Save changes'; return; }
         reloadManage();
       }); };
