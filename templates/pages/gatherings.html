@@ -76,6 +76,28 @@
   .dmc-empty{color:var(--muted2,#5a5346);font-size:.93rem;line-height:1.55;margin:.2rem 0 0}
   @media (prefers-reduced-motion:reduce){.rhythm__eyebrow--now::before{animation:none}.dmc-item{transition:none}}
   @media (max-width:560px){ .rhythm{padding:1.2rem 1.15rem;gap:.9rem} .rhythm__icon{width:44px;height:44px} .dmc-item__join{width:100%} }
+  /* Join-request modal */
+  .dmcq-ov{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.1rem;background:rgba(14,23,38,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .dmcq-ov[hidden]{display:none}
+  .dmcq-modal{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:1.6rem 1.5rem 1.4rem;box-shadow:0 24px 60px rgba(14,23,38,.3);position:relative;max-height:92vh;overflow:auto}
+  .dmcq-close{position:absolute;top:.55rem;right:.6rem;width:38px;height:38px;border:0;background:transparent;font-size:1.6rem;line-height:1;color:var(--muted2,#5a5346);cursor:pointer;border-radius:9px}
+  .dmcq-close:hover{background:rgba(0,0,0,.05)}
+  .dmcq-modal h3{font-family:var(--font-heading,Georgia,serif);font-size:1.35rem;line-height:1.18;margin:.1rem 2rem .3rem 0;color:var(--black,#1a1a1a)}
+  .dmcq-sub{margin:0 0 1.1rem;color:var(--muted2,#5a5346);font-size:.92rem;line-height:1.55}
+  .dmcq-form{display:flex;flex-direction:column;gap:.7rem}
+  .dmcq-field{display:flex;flex-direction:column;gap:.25rem}
+  .dmcq-field label{font-size:.82rem;font-weight:700;color:var(--black,#1a1a1a)}
+  .dmcq-field input{border:1.5px solid var(--border,#ddd6c9);border-radius:10px;padding:.62rem .8rem;font:inherit;font-size:.95rem;background:#fff;color:var(--black,#1a1a1a)}
+  .dmcq-field input:focus{outline:none;border-color:var(--gold,#D7B448);box-shadow:0 0 0 3px rgba(215,180,72,.18)}
+  .dmcq-form .btn{margin-top:.35rem;width:100%}
+  .dmcq-err{color:#b3261e;font-size:.86rem;margin:.1rem 0 0;line-height:1.45}
+  .dmcq-err[hidden]{display:none}
+  .dmcq-done{text-align:center;padding:.5rem 0 .2rem}
+  .dmcq-done[hidden]{display:none}
+  .dmcq-done__mark{width:56px;height:56px;border-radius:50%;background:rgba(46,158,91,.14);color:#2e9e5b;display:flex;align-items:center;justify-content:center;margin:.3rem auto 1rem}
+  .dmcq-done h3{margin:0 0 .3rem}
+  .dmcq-done p{color:var(--muted2,#5a5346);font-size:.95rem;line-height:1.6;margin:0 0 1.1rem}
+  .dmc-item__join[disabled]{opacity:.6;cursor:default}
 </style>
 <section class="section" id="when-we-gather">
   <div class="container">
@@ -110,13 +132,8 @@
           <h3>Disciple Making Communities</h3>
           <p>A DMC is a handful of friends who meet each week to follow Jesus together — a little Scripture, honest prayer, and helping one another actually live it out. It's our core rhythm, and the simplest way to belong. Find a group below and ask to join.</p>
 
-          <div id="dmc-live" class="dmc-live" data-api="https://church138-bells.church138-chat.workers.dev" data-sms="+13342161587">
+          <div id="dmc-live" class="dmc-live" data-api="https://church138-bells.church138-chat.workers.dev">
             <div class="dmc-live__state"><span class="spin" aria-hidden="true"></span> <span>Loading groups…</span></div>
-          </div>
-
-          <div class="rhythm__actions">
-            <a class="btn btn--ghost btn--sm" href="/dmc/">How DMCs work</a>
-            <a class="btn btn--ghost btn--sm" href="/connect/">Start a new one</a>
           </div>
         </div>
       </article>
@@ -148,7 +165,6 @@
 (function(){
   var box=document.getElementById('dmc-live'); if(!box) return;
   var API=(box.getAttribute('data-api')||'').replace(/\/+$/,'');
-  var SMS=box.getAttribute('data-sms')||'';
   var DAYS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var DAYS_ES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   function es(){ return !!(window.C138I18N && C138I18N.lang && C138I18N.lang()==='es'); }
@@ -161,19 +177,13 @@
     if(es()) return (every?'cada dos ':'los ')+day+(t?(' a las '+t):'');
     return (every?'Every other ':'')+day+'s'+(t?(' at '+t):'');
   }
-  function joinHref(name){
-    var body=L('Hi Pastor Brian! I\u2019d love to join the '+name+' DMC. Could you tell me more?','\u00a1Hola Pastor Brian! Me encantar\u00eda unirme al DMC '+name+'. \u00bfMe cuentas m\u00e1s?');
-    return 'sms:'+SMS+'?&body='+encodeURIComponent(body);
-  }
   function rowHtml(d){
     var meta=[]; var w=when(d); if(w) meta.push('<b>'+esc(w)+'</b>'); if(d.area) meta.push(esc(d.area));
-    var who=[]; if(d.leader_first) who.push(L('Led by ','Con ')+esc(d.leader_first));
-    if(d.member_count) who.push(d.member_count+' '+(d.member_count==1?L('person','persona'):L('people','personas')));
-    if(who.length) meta.push(who.join(' \u00b7 '));
+    if(d.leader_first) meta.push(L('Led by ','Con ')+esc(d.leader_first));
     return '<div class="dmc-item" data-s="'+esc(((d.name||'')+' '+(d.area||'')).toLowerCase())+'">'+
       '<div class="dmc-item__main"><div class="dmc-item__name">'+esc(d.name)+'</div>'+
       (meta.length?'<div class="dmc-item__meta">'+meta.join('<span aria-hidden="true">\u00b7</span>')+'</div>':'')+'</div>'+
-      '<a class="btn btn--gold btn--sm dmc-item__join" href="'+joinHref(d.name||'')+'">'+L('Request to join','Pedir unirme')+'</a></div>';
+      '<button type="button" class="btn btn--gold btn--sm dmc-item__join" data-id="'+esc(d.id==null?'':d.id)+'" data-name="'+esc(d.name||'')+'">'+L('Request to join','Pedir unirme')+'</button></div>';
   }
   function render(dmcs){
     if(!dmcs||!dmcs.length){
@@ -197,6 +207,87 @@
   function fail(){
     box.innerHTML='<p class="dmc-empty">'+L('We couldn\u2019t load the groups just now \u2014 ','No pudimos cargar los grupos ahora mismo \u2014 ')+'<a href="/connect/">'+L('text Pastor Brian','escr\u00edbele al Pastor Brian')+'</a>'+L(' and we\u2019ll connect you with one.',' y te conectamos con uno.')+'</p>';
   }
+
+  /* ---- "Request to join" modal: name/email/phone -> /dmc/join-request, which
+     forwards the request to Pastor Brian (hello@church138.com) so the group
+     leader can follow up. Bilingual; keyboard + screen-reader friendly. ---- */
+  var ov, lastFocus, curId='';
+  function buildModal(){
+    if(ov) return ov;
+    ov=document.createElement('div'); ov.className='dmcq-ov'; ov.hidden=true;
+    ov.innerHTML=
+      '<div class="dmcq-modal" role="dialog" aria-modal="true" aria-labelledby="dmcq-title">'+
+        '<button type="button" class="dmcq-close" aria-label="'+L('Close','Cerrar')+'">\u00d7</button>'+
+        '<div class="dmcq-view--form">'+
+          '<h3 id="dmcq-title">'+L('Request to join','Pedir unirme')+' <span class="dmcq-name"></span></h3>'+
+          '<p class="dmcq-sub">'+L('Share your details and we\u2019ll pass your request to the group leader, who\u2019ll reach out to welcome you in.','Comparte tus datos y le pasaremos tu solicitud al l\u00edder del grupo, quien se comunicar\u00e1 contigo para darte la bienvenida.')+'</p>'+
+          '<form class="dmcq-form" novalidate>'+
+            '<div class="dmcq-field"><label for="dmcq-first">'+L('First name','Nombre')+'</label><input id="dmcq-first" name="first" autocomplete="given-name" required></div>'+
+            '<div class="dmcq-field"><label for="dmcq-last">'+L('Last name','Apellido')+'</label><input id="dmcq-last" name="last" autocomplete="family-name" required></div>'+
+            '<div class="dmcq-field"><label for="dmcq-email">'+L('Email','Correo electr\u00f3nico')+'</label><input id="dmcq-email" name="email" type="email" autocomplete="email" required></div>'+
+            '<div class="dmcq-field"><label for="dmcq-phone">'+L('Phone','Tel\u00e9fono')+'</label><input id="dmcq-phone" name="phone" type="tel" autocomplete="tel" required></div>'+
+            '<p class="dmcq-err" hidden role="alert"></p>'+
+            '<button type="submit" class="btn btn--gold">'+L('Send request','Enviar solicitud')+'</button>'+
+          '</form>'+
+        '</div>'+
+        '<div class="dmcq-done" hidden>'+
+          '<div class="dmcq-done__mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>'+
+          '<h3>'+L('Request sent!','\u00a1Solicitud enviada!')+'</h3>'+
+          '<p>'+L('Thanks \u2014 your request has been sent. The group leader will reach out to you soon to welcome you in.','Gracias, tu solicitud ha sido enviada. El l\u00edder del grupo se comunicar\u00e1 contigo pronto para darte la bienvenida.')+'</p>'+
+          '<button type="button" class="btn btn--gold dmcq-okbtn">'+L('Done','Listo')+'</button>'+
+        '</div>'+
+      '</div>';
+    document.body.appendChild(ov);
+    var modal=ov.querySelector('.dmcq-modal');
+    ov.addEventListener('click',function(e){ if(e.target===ov) closeJoin(); });
+    ov.querySelector('.dmcq-close').addEventListener('click',closeJoin);
+    ov.querySelector('.dmcq-okbtn').addEventListener('click',closeJoin);
+    ov.querySelector('.dmcq-form').addEventListener('submit',submitJoin);
+    document.addEventListener('keydown',function(e){ if(ov.hidden)return; if(e.key==='Escape'){closeJoin();} else if(e.key==='Tab'){
+      var f=[].filter.call(modal.querySelectorAll('button,input,a[href]'),function(el){return !el.disabled && el.offsetParent!==null;});
+      if(!f.length)return; var a=f[0],z=f[f.length-1];
+      if(e.shiftKey && document.activeElement===a){e.preventDefault();z.focus();}
+      else if(!e.shiftKey && document.activeElement===z){e.preventDefault();a.focus();}
+    } });
+    return ov;
+  }
+  function openJoin(id,name,trigger){
+    buildModal(); lastFocus=trigger||null; curId=id;
+    ov.querySelector('.dmcq-name').textContent=name||'';
+    ov.querySelector('.dmcq-view--form').hidden=false;
+    ov.querySelector('.dmcq-done').hidden=true;
+    var form=ov.querySelector('.dmcq-form'); form.reset();
+    var err=ov.querySelector('.dmcq-err'); err.hidden=true; err.textContent='';
+    var btn=form.querySelector('button[type=submit]'); btn.disabled=false; btn.textContent=L('Send request','Enviar solicitud');
+    ov.hidden=false; document.documentElement.style.overflow='hidden';
+    setTimeout(function(){ var fi=ov.querySelector('#dmcq-first'); if(fi)fi.focus(); },30);
+  }
+  function closeJoin(){ if(!ov)return; ov.hidden=true; document.documentElement.style.overflow=''; if(lastFocus&&lastFocus.focus){try{lastFocus.focus();}catch(_){}} }
+  function submitJoin(e){
+    e.preventDefault();
+    var form=ov.querySelector('.dmcq-form');
+    var first=form.first.value.trim(), last=form.last.value.trim(), email=form.email.value.trim(), phone=form.phone.value.trim();
+    var err=ov.querySelector('.dmcq-err');
+    function showErr(m){ err.textContent=m; err.hidden=false; }
+    if(!first||!last) return showErr(L('Please enter your first and last name.','Por favor ingresa tu nombre y apellido.'));
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showErr(L('Please enter a valid email address.','Por favor ingresa un correo v\u00e1lido.'));
+    if(!phone) return showErr(L('Please enter a phone number.','Por favor ingresa un n\u00famero de tel\u00e9fono.'));
+    err.hidden=true;
+    var btn=form.querySelector('button[type=submit]'); btn.disabled=true; btn.textContent=L('Sending\u2026','Enviando\u2026');
+    function done(){ ov.querySelector('.dmcq-view--form').hidden=true; ov.querySelector('.dmcq-done').hidden=false; var ok=ov.querySelector('.dmcq-okbtn'); if(ok)setTimeout(function(){try{ok.focus();}catch(_){}},30); }
+    function back(m){ btn.disabled=false; btn.textContent=L('Send request','Enviar solicitud'); showErr(m||L('Something went wrong. Please try again, or text Pastor Brian.','Algo sali\u00f3 mal. Int\u00e9ntalo de nuevo o escr\u00edbele al Pastor Brian.')); }
+    if(box.getAttribute('data-demo')){ setTimeout(done,500); return; } // preview only
+    fetch(API+'/dmc/join-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dmc_id:curId,first:first,last:last,email:email,phone:phone})})
+      .then(function(r){return r.json().catch(function(){return{ok:false};});})
+      .then(function(r){ if(r&&r.ok)done(); else back(r&&r.error?r.error:null); })
+      .catch(function(){ back(); });
+  }
+  // Delegated so it keeps working through re-render + search filtering.
+  box.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('.dmc-item__join'); if(!b)return;
+    e.preventDefault(); openJoin(b.getAttribute('data-id')||'', b.getAttribute('data-name')||'', b);
+  });
+
   function start(){
   // Preview-only: ?dmcdemo=N renders N sample groups so the layout (and the
   // search, when N>4) can be reviewed before any real group is marked public.
@@ -204,13 +295,14 @@
   var dm=location.search.match(/[?&]dmcdemo=(\d+)/);
   if(dm){
     var SAMPLE=[
-      {name:'Turner Household',meet_day:2,meet_time:'18:30',cadence:'weekly',area:'Dothan \u00b7 Pinckard area',leader_first:'Brian',member_count:6},
-      {name:'Westgate Young Adults',meet_day:4,meet_time:'19:00',cadence:'weekly',area:'Westgate, Dothan',leader_first:'Jaclyn',member_count:5},
-      {name:'Sunday Table',meet_day:0,meet_time:'17:00',cadence:'biweekly',area:'Downtown Dothan',leader_first:'Marcus',member_count:4},
-      {name:'Northside Families',meet_day:3,meet_time:'18:00',cadence:'weekly',area:'Northview area',leader_first:'Dana',member_count:7},
-      {name:'Early Risers',meet_day:6,meet_time:'07:30',cadence:'weekly',area:'Downtown Dothan',leader_first:'Caleb',member_count:3},
-      {name:'Wiregrass West',meet_day:1,meet_time:'18:30',cadence:'biweekly',area:'Taylor / Wiregrass',leader_first:'Priya',member_count:5}
+      {id:'s1',name:'Turner Household',meet_day:2,meet_time:'18:30',cadence:'weekly',area:'Dothan \u00b7 Pinckard area',leader_first:'Brian'},
+      {id:'s2',name:'Westgate Young Adults',meet_day:4,meet_time:'19:00',cadence:'weekly',area:'Westgate, Dothan',leader_first:'Jaclyn'},
+      {id:'s3',name:'Sunday Table',meet_day:0,meet_time:'17:00',cadence:'biweekly',area:'Downtown Dothan',leader_first:'Marcus'},
+      {id:'s4',name:'Northside Families',meet_day:3,meet_time:'18:00',cadence:'weekly',area:'Northview area',leader_first:'Dana'},
+      {id:'s5',name:'Early Risers',meet_day:6,meet_time:'07:30',cadence:'weekly',area:'Downtown Dothan',leader_first:'Caleb'},
+      {id:'s6',name:'Wiregrass West',meet_day:1,meet_time:'18:30',cadence:'biweekly',area:'Taylor / Wiregrass',leader_first:'Priya'}
     ];
+    box.setAttribute('data-demo','1');
     render(SAMPLE.slice(0, Math.max(1, Math.min(6, parseInt(dm[1],10)||1)))); return;
   }
   fetch(API+'/dmc/public').then(function(r){return r.json();}).then(function(r){ if(r&&r.ok){ render(r.dmcs||[]); } else { fail(); } }).catch(fail);
