@@ -67,22 +67,8 @@
   .dmc-seeall{margin:.9rem 0 0;font-size:.92rem}
   .dmc-seeall a{color:var(--accent,#1B4C81);font-weight:700;text-decoration:none;cursor:pointer}
   .dmc-seeall a:hover{text-decoration:underline}
-  /* Interest Night inline RSVP form (Gatherings) */
-  .interest-form[hidden],.interest-done[hidden]{display:none}
-  .interest-form{margin-top:1rem;border-top:1px dashed rgba(27,76,129,.4);padding-top:1rem;animation:dmcFade .2s ease}
-  .interest-form h4{margin:0 0 .65rem;font-size:.98rem;color:var(--black,#1a1a1a);font-family:var(--font-heading,Georgia,serif)}
-  @keyframes dmcFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
-  .interest-field{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.55rem}
-  .interest-field label{font-size:.82rem;font-weight:700;color:var(--black,#1a1a1a)}
-  .interest-field input{border:1.5px solid var(--border,#ddd6c9);border-radius:10px;padding:.6rem .8rem;font:inherit;font-size:.95rem;background:#fff;color:var(--black,#1a1a1a)}
-  .interest-field input:focus{outline:none;border-color:var(--gold,#D7B448);box-shadow:0 0 0 3px rgba(215,180,72,.18)}
-  .interest-form .btn{margin-top:.35rem;width:100%}
-  .interest-err{color:#b3261e;font-size:.86rem;margin:.1rem 0 0;line-height:1.45}
-  .interest-err[hidden]{display:none}
-  .interest-done{margin-top:1rem;text-align:center;animation:dmcFade .2s ease}
-  .interest-done__mark{width:52px;height:52px;border-radius:50%;background:rgba(46,158,91,.14);color:#2e9e5b;display:flex;align-items:center;justify-content:center;margin:.2rem auto .7rem}
-  .interest-done h4{margin:0 0 .3rem;font-family:var(--font-heading,Georgia,serif);font-size:1.15rem;color:var(--black,#1a1a1a)}
-  .interest-done p{margin:0;color:var(--muted2,#5a5346);font-size:.93rem;line-height:1.55}
+  /* Interest Night RSVP reuses the DMC "Request to join" modal chrome
+     (.dmcq-* above) so the two on-ramps look and behave identically. */
 {{/if}}
   @media (prefers-reduced-motion:reduce){.rhythm__eyebrow--now::before{animation:none}.dmc-item{transition:none}}
   /* Interest Night card (shown on Home + Gatherings) */
@@ -180,7 +166,6 @@
       <div class="interest-cta">
         <button type="button" class="btn btn--gold" id="interest-rsvp-btn">Save my spot →</button>
       </div>
-      <div class="interest-slot" id="interest-slot"></div>
 {{else}}
       <div class="interest-cta">
         <a class="btn btn--gold" href="/gatherings/#interest">Save my spot →</a>
@@ -446,57 +431,90 @@
   (function ready(n){ if(window.C138I18N || n<=0) return start(); setTimeout(function(){ ready(n-1); }, 50); })(40);
 })();
 
-/* Interest Night RSVP — "Save my spot" opens a short form (first/last/email/
-   phone) that posts to church138-bells /interest/rsvp, which forwards to the
-   dedicated GoHighLevel workflow so Pastor Brian gets each RSVP and can send the
-   location + a reminder. Bilingual; the date/time shown on the card rides along
-   in the notification so it's clear which night. */
+/* Interest Night RSVP — "Save my spot" opens the SAME centered modal as the DMC
+   "Request to join" (focus-trapped, Escape/backdrop to close) and, on submit,
+   swaps to a success view — so the two on-ramps feel identical. Posts first/last/
+   email/phone to church138-bells /interest/rsvp, which forwards to the dedicated
+   GoHighLevel workflow so Pastor Brian gets each RSVP and can send the location +
+   a reminder. Bilingual; the date/time shown on the card rides along in the
+   notification so it's clear which night. */
 (function(){
-  var card=document.getElementById('interest'), btn=document.getElementById('interest-rsvp-btn'), slot=document.getElementById('interest-slot');
-  if(!card||!btn||!slot) return;
+  var card=document.getElementById('interest'), btn=document.getElementById('interest-rsvp-btn');
+  if(!card||!btn) return;
   var API='https://church138-bells.church138-chat.workers.dev';
   var when=card.getAttribute('data-when')||'';
   function ES(){ return !!(window.C138I18N && C138I18N.lang && C138I18N.lang()==='es'); }
   function L(en,sp){ return ES()?sp:en; }
-  var open=false;
-  btn.addEventListener('click', function(){
-    if(open) return; open=true; btn.style.display='none';
-    slot.innerHTML=
-      '<div class="interest-form" id="interest-form">'+
-        '<h4>'+L('Save your spot for Interest Night','Aparta tu lugar para la Interest Night')+'</h4>'+
-        '<div class="interest-field"><label for="int-first">'+L('First name','Nombre')+'</label><input id="int-first" autocomplete="given-name"></div>'+
-        '<div class="interest-field"><label for="int-last">'+L('Last name','Apellido')+'</label><input id="int-last" autocomplete="family-name"></div>'+
-        '<div class="interest-field"><label for="int-email">'+L('Email','Correo electr\u00f3nico')+'</label><input id="int-email" type="email" autocomplete="email"></div>'+
-        '<div class="interest-field"><label for="int-phone">'+L('Phone','Tel\u00e9fono')+'</label><input id="int-phone" type="tel" autocomplete="tel"></div>'+
-        '<p class="interest-err" id="int-err" hidden role="alert"></p>'+
-        '<button type="button" class="btn btn--gold" id="int-send">'+L('Save my spot','Aparta mi lugar')+'</button>'+
-      '</div>'+
-      '<div class="interest-done" id="interest-done" hidden>'+
-        '<div class="interest-done__mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>'+
-        '<h4>'+L('You\u2019re on the list!','\u00a1Est\u00e1s en la lista!')+'</h4>'+
-        '<p>'+L('We\u2019ll text you the location and a reminder before Interest Night.','Te enviaremos por mensaje la ubicaci\u00f3n y un recordatorio antes de la Interest Night.')+'</p>'+
+  var ov, lastFocus;
+  function buildModal(){
+    if(ov) return ov;
+    ov=document.createElement('div'); ov.className='dmcq-ov'; ov.hidden=true;
+    ov.innerHTML=
+      '<div class="dmcq-modal" role="dialog" aria-modal="true" aria-labelledby="intq-title">'+
+        '<button type="button" class="dmcq-close" aria-label="'+L('Close','Cerrar')+'">\u00d7</button>'+
+        '<div class="dmcq-view--form">'+
+          '<h3 id="intq-title">'+L('Save your spot for Interest Night','Aparta tu lugar para la Interest Night')+'</h3>'+
+          '<p class="dmcq-sub">'+L('Share your details and we\u2019ll text you the location and a reminder before Interest Night.','Comparte tus datos y te enviaremos por mensaje la ubicaci\u00f3n y un recordatorio antes de la Interest Night.')+'</p>'+
+          '<form class="dmcq-form" novalidate>'+
+            '<div class="dmcq-field"><label for="intq-first">'+L('First name','Nombre')+'</label><input id="intq-first" name="first" autocomplete="given-name" required></div>'+
+            '<div class="dmcq-field"><label for="intq-last">'+L('Last name','Apellido')+'</label><input id="intq-last" name="last" autocomplete="family-name" required></div>'+
+            '<div class="dmcq-field"><label for="intq-email">'+L('Email','Correo electr\u00f3nico')+'</label><input id="intq-email" name="email" type="email" autocomplete="email" required></div>'+
+            '<div class="dmcq-field"><label for="intq-phone">'+L('Phone','Tel\u00e9fono')+'</label><input id="intq-phone" name="phone" type="tel" autocomplete="tel" required></div>'+
+            '<p class="dmcq-err" hidden role="alert"></p>'+
+            '<button type="submit" class="btn btn--gold">'+L('Save my spot','Aparta mi lugar')+'</button>'+
+          '</form>'+
+        '</div>'+
+        '<div class="dmcq-done" hidden>'+
+          '<div class="dmcq-done__mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>'+
+          '<h3>'+L('You\u2019re on the list!','\u00a1Est\u00e1s en la lista!')+'</h3>'+
+          '<p>'+L('Thanks \u2014 your spot is saved. We\u2019ll text you the location and a reminder before Interest Night.','Gracias, tu lugar est\u00e1 apartado. Te enviaremos por mensaje la ubicaci\u00f3n y un recordatorio antes de la Interest Night.')+'</p>'+
+          '<button type="button" class="btn btn--gold dmcq-okbtn">'+L('Done','Listo')+'</button>'+
+        '</div>'+
       '</div>';
-    var err=document.getElementById('int-err');
-    function showErr(msg){ err.textContent=msg; err.hidden=false; }
-    try{ document.getElementById('int-first').focus(); }catch(_){}
-    document.getElementById('int-send').addEventListener('click', function(){
-      var send=document.getElementById('int-send');
-      var first=document.getElementById('int-first').value.trim();
-      var last=document.getElementById('int-last').value.trim();
-      var email=document.getElementById('int-email').value.trim();
-      var phone=document.getElementById('int-phone').value.trim();
-      if(!first||!last) return showErr(L('Please enter your first and last name.','Por favor ingresa tu nombre y apellido.'));
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showErr(L('Please enter a valid email address.','Por favor ingresa un correo v\u00e1lido.'));
-      if(!phone) return showErr(L('Please enter a phone number.','Por favor ingresa un n\u00famero de tel\u00e9fono.'));
-      err.hidden=true; send.disabled=true; send.textContent=L('Saving\u2026','Guardando\u2026');
-      function done(){ document.getElementById('interest-form').hidden=true; document.getElementById('interest-done').hidden=false; }
-      function back(msg){ send.disabled=false; send.textContent=L('Save my spot','Aparta mi lugar'); showErr(msg||L('Something went wrong. Please try again, or text Pastor Brian.','Algo sali\u00f3 mal. Int\u00e9ntalo de nuevo o escr\u00edbele al Pastor Brian.')); }
-      fetch(API+'/interest/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({first:first,last:last,email:email,phone:phone,when:when})})
-        .then(function(r){return r.json().catch(function(){return{ok:false};});})
-        .then(function(r){ if(r&&r.ok) done(); else back(r&&r.error?r.error:null); })
-        .catch(function(){ back(); });
-    });
-  });
+    document.body.appendChild(ov);
+    var modal=ov.querySelector('.dmcq-modal');
+    ov.addEventListener('click',function(e){ if(e.target===ov) closeM(); });
+    ov.querySelector('.dmcq-close').addEventListener('click',closeM);
+    ov.querySelector('.dmcq-okbtn').addEventListener('click',closeM);
+    ov.querySelector('.dmcq-form').addEventListener('submit',submitM);
+    document.addEventListener('keydown',function(e){ if(ov.hidden)return; if(e.key==='Escape'){closeM();} else if(e.key==='Tab'){
+      var f=[].filter.call(modal.querySelectorAll('button,input,a[href]'),function(el){return !el.disabled && el.offsetParent!==null;});
+      if(!f.length)return; var a=f[0],z=f[f.length-1];
+      if(e.shiftKey && document.activeElement===a){e.preventDefault();z.focus();}
+      else if(!e.shiftKey && document.activeElement===z){e.preventDefault();a.focus();}
+    } });
+    return ov;
+  }
+  function openM(){
+    buildModal(); lastFocus=btn;
+    ov.querySelector('.dmcq-view--form').hidden=false;
+    ov.querySelector('.dmcq-done').hidden=true;
+    var form=ov.querySelector('.dmcq-form'); form.reset();
+    var err=ov.querySelector('.dmcq-err'); err.hidden=true; err.textContent='';
+    var sb=form.querySelector('button[type=submit]'); sb.disabled=false; sb.textContent=L('Save my spot','Aparta mi lugar');
+    ov.hidden=false; document.documentElement.style.overflow='hidden';
+    setTimeout(function(){ var fi=ov.querySelector('#intq-first'); if(fi)fi.focus(); },30);
+  }
+  function closeM(){ if(!ov)return; ov.hidden=true; document.documentElement.style.overflow=''; if(lastFocus&&lastFocus.focus){try{lastFocus.focus();}catch(_){}} }
+  function submitM(e){
+    e.preventDefault();
+    var form=ov.querySelector('.dmcq-form');
+    var first=form.first.value.trim(), last=form.last.value.trim(), email=form.email.value.trim(), phone=form.phone.value.trim();
+    var err=ov.querySelector('.dmcq-err');
+    function showErr(m){ err.textContent=m; err.hidden=false; }
+    if(!first||!last) return showErr(L('Please enter your first and last name.','Por favor ingresa tu nombre y apellido.'));
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showErr(L('Please enter a valid email address.','Por favor ingresa un correo v\u00e1lido.'));
+    if(!phone) return showErr(L('Please enter a phone number.','Por favor ingresa un n\u00famero de tel\u00e9fono.'));
+    err.hidden=true;
+    var sb=form.querySelector('button[type=submit]'); sb.disabled=true; sb.textContent=L('Saving\u2026','Guardando\u2026');
+    function done(){ ov.querySelector('.dmcq-view--form').hidden=true; ov.querySelector('.dmcq-done').hidden=false; var ok=ov.querySelector('.dmcq-okbtn'); if(ok)setTimeout(function(){try{ok.focus();}catch(_){}},30); }
+    function back(m){ sb.disabled=false; sb.textContent=L('Save my spot','Aparta mi lugar'); showErr(m||L('Something went wrong. Please try again, or text Pastor Brian.','Algo sali\u00f3 mal. Int\u00e9ntalo de nuevo o escr\u00edbele al Pastor Brian.')); }
+    fetch(API+'/interest/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({first:first,last:last,email:email,phone:phone,when:when})})
+      .then(function(r){return r.json().catch(function(){return{ok:false};});})
+      .then(function(r){ if(r&&r.ok) done(); else back(r&&r.error?r.error:null); })
+      .catch(function(){ back(); });
+  }
+  btn.addEventListener('click', openM);
 })();
 </script>
 {{/if}}
