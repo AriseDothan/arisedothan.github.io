@@ -983,10 +983,19 @@ function applyMonthlyEventDates(config) {
     if (evt.date_override) {
       const bd = new Date(buildDateUTC);
       const curYM = `${bd.getUTCFullYear()}-${String(bd.getUTCMonth() + 1).padStart(2, '0')}`;
-      if (!evt.date_override_month || evt.date_override_month === curYM) { evt.date_label = evt.date_override; return; }
+      if (!evt.date_override_month || evt.date_override_month === curYM) {
+        evt.date_label = evt.date_override;
+        // date_display = the bare date (prefix stripped) for cards that show the
+        // date on its own line; the Spanish engine's weekday/month word-map only
+        // translates pure date-like strings, so keeping it prefix-free matters.
+        evt.date_display = evt.date_override.replace(/^[^·]*·\s*/, '');
+        return;
+      }
     }
     const prefix = evt.label_prefix || defPrefix;
-    evt.date_label = `${prefix} · ${fmtEventDate(nextMonthlyEvent(buildDateUTC, weekday, n))}`;
+    const dateStr = fmtEventDate(nextMonthlyEvent(buildDateUTC, weekday, n));
+    evt.date_label = `${prefix} · ${dateStr}`;
+    evt.date_display = dateStr;
   };
   set(config.this_saturday, 6, 2, 'Next Serve');    // Serve = 2nd Saturday
   set(config.this_interest, 0, 4, 'Interest Night'); // Interest Night = 4th Sunday

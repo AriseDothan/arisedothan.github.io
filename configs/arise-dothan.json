@@ -188,29 +188,31 @@
     ]
   },
 
-  "_this_saturday_note": "AUTO-DATED. The 2nd-Saturday 'Serve the City' / Move Out card. The DATE now advances automatically each month at build time (2nd Saturday of the month, rolling to next month once it passes) — no monthly edit needed. Only edit the stable details: label_prefix, location_name, time, note, first_time_note, map_url. To pin a one-off different date, add a 'date_override' with a full label (e.g. 'Next Serve · Saturday, September 5'); remove it to resume auto-dating.",
+  "_this_saturday_note": "AUTO-DATED. The 2nd-Saturday 'Serve the City' / Move Out card. The DATE now advances automatically each month at build time (2nd Saturday of the month, rolling to next month once it passes) — no monthly edit needed. Only edit the stable details: label_prefix, location_name, address, time, note, first_time_note, map_url. We serve at Love in Action (279 W Main St., Dothan) every month; the `address` field shows that line on the card and `map_url` points directions at it. To pin a one-off different date, add a 'date_override' with a full label (e.g. 'Next Serve · Saturday, September 5'); remove it to resume auto-dating.",
   "this_saturday": {
     "label_prefix": "Next Serve",
     "location_name": "Love in Action",
+    "address": "279 W Main St., Dothan",
     "time": "9:00 AM",
-    "note": "We'll meet at Love in Action and serve from there.",
+    "note": "We meet here each month to serve Dothan and the Wiregrass together.",
     "first_time_note": "First time serving with us? Text Pastor Brian and he'll tell you exactly where and when we're meeting.",
-    "map_url": "https://www.google.com/maps/search/?api=1&query=Love+in+Action+Dothan+AL"
+    "map_url": "https://www.google.com/maps/search/?api=1&query=279+W+Main+St,+Dothan,+AL"
   },
 
-  "_this_interest_note": "AUTO-DATED. Monthly Interest Night on-ramp for newcomers. The DATE now advances automatically each month at build time (4th Sunday of the month, rolling to next month once it passes) — no monthly edit needed. Only edit the stable details: label_prefix, location_name, time, note, confirm_note, map_url. To pin a one-off different date, add a 'date_override' with a full label (e.g. 'Interest Night · Sunday, September 27'); remove it to resume auto-dating.",
+  "_this_interest_note": "AUTO-DATED. Monthly Interest Night on-ramp for newcomers. The DATE advances automatically each month at build time (4th Sunday of the month, rolling to next month once it passes) — no monthly edit needed. `date_display` (bare date, no prefix) + `time` drive the Gatherings/Home rhythm card; `date_label` (with prefix) is kept for the legacy this-interest.html partial. LOCATION IS INTENTIONALLY NOT PUBLISHED yet (Brian's call, 2027-01-01): the public card announces the date/time only and says the location is shared when you save your spot. When the venue is locked in, set `location_name`/`map_url` and update the card copy. Only edit the stable details: label_prefix, time, note. To pin a one-off different date, add a 'date_override' with a full label (e.g. 'Interest Night · Sunday, September 27'); remove it to resume auto-dating.",
   "this_interest": {
     "label_prefix": "Interest Night",
     "start": "2027-01-01",
-    "_start_note": "Interest Nights don't begin until January 2027. The card is hidden (show_interest=false in build.js) on any build before this date, so it never shows a December date. The first one auto-dates to the 4th Sunday of Jan 2027 (Jan 24).",
+    "_start_note": "Interest Nights begin January 2027. The card is hidden (show_interest=false in build.js) on any build before this date, so it never shows a stale date. The first one auto-dates to the 4th Sunday of Jan 2027 (Jan 24).",
     "date_override": "Interest Night · Sunday, March 21",
     "date_override_month": "2027-03",
-    "_date_override_note": "March 2027 only: the 4th Sunday (Mar 28) is Easter, so Interest Night moves to Mar 21. date_override_month scopes this to the 2027-03 build month; it auto-reverts to 4th-Sunday auto-dating every other month. The public card is included again on Home + Gatherings (re-enabled 2026-11-29).",
-    "location_name": "Mural City Coffee",
-    "time": "4:00-5:30 PM",
-    "note": "Upstairs in the gathering area with the couches. A relaxed afternoon to meet the Church 13:8 family, hear our story, and ask anything. Come as you are.",
-    "confirm_note": "Confirming your attendance by texting Pastor Brian is optional. It helps us prepare, but it is never required. If you would rather just show up, please do, and we will be glad you came.",
-    "map_url": "https://www.google.com/maps/search/?api=1&query=Mural+City+Coffee+Dothan+AL"
+    "_date_override_note": "March 2027 only: the 4th Sunday (Mar 28) is Easter, so Interest Night moves to Mar 21. date_override_month scopes this to the 2027-03 build month; it auto-reverts to 4th-Sunday auto-dating every other month.",
+    "location_name": "Location to be announced",
+    "time": "5:00 PM",
+    "note": "A relaxed evening to meet the Church 13:8 family, hear our story, and ask anything. Come as you are.",
+    "confirm_note": "Save your spot below and we'll text you the location and a reminder before Interest Night. No pressure — if you'd rather just show up once it's announced, that's always welcome too.",
+    "map_url": "",
+    "_rsvp_note": "The 'Save my spot' button on the Gatherings Interest Night card POSTs to the church138-bells Worker /interest/rsvp (first/last/email/phone). The worker forwards to GoHighLevel's dedicated 'Website — Interest Night RSVP' workflow (worker var GHL_INTEREST_WEBHOOK; workflow id 06e0b987-c5a9-4214-9cc7-6543029d9c5b), which creates/updates the contact, tags it 'interest night', and emails hello@church138.com the RSVP detail. If GHL_INTEREST_WEBHOOK is ever unset the worker falls back to GHL_CONTACT_WEBHOOK so a spot is never lost. Wired + published 2027-01-01."
   },
 
   "_videos_note": "WATCH page (/watch/) FEATURED row — hand-picked videos. Add an entry to 'videos' with a YouTube link (bare URL string, or {url,title,description}); any youtube.com/watch, youtu.be, /live, or /shorts link works. These always show first, above the auto-feed. Order here is the order shown. An unrecognized URL is skipped, never breaks the build. Leave empty to show only the auto-feed (see 'youtube' below). If BOTH featured and feed are empty, the /watch/ page and its nav link are hidden automatically.",

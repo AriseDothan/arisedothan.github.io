@@ -311,6 +311,9 @@
 .this-week__body { flex: 1 1 320px; min-width: 220px; }
 .this-week__body h3 { margin: .3rem 0 .35rem; font-size: 1.45rem; }
 .this-week__body p { color: var(--muted); font-size: .95rem; }
+.this-week__addr { display: inline-flex; align-items: center; gap: .35rem; margin: 0 0 .45rem !important;
+  font-size: .9rem !important; font-weight: 600; color: var(--accent) !important; }
+.this-week__addr svg { flex: 0 0 auto; opacity: .85; }
 .this-week__actions { display: flex; gap: .8rem; flex-wrap: wrap; }
 .section--dark .this-week { background: linear-gradient(135deg, rgba(var(--dawn-amber), .24), rgba(255,255,255,.06)); }
 

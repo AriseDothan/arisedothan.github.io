@@ -904,6 +904,20 @@
   .ah-invite__alt{margin:.85rem 0 0;font-size:.85rem}
   .ah-invite__alt a{color:var(--accent,#1B4C81);font-weight:700}
   .ah-invite__status{font-size:.9rem;color:var(--gold-deep,#A8822A);font-weight:700;min-height:1.1em;margin:.55rem 0 0}
+  /* DMC invite card is a div[role=button] so its inline ⓘ nests validly; match the button reset. */
+  .ah-invite__opt--dmc{-webkit-appearance:none;appearance:none}
+  .ah-invite__opt--dmc .gloss{margin-left:.3em}
+  .ah-invite__picker{margin:.2rem 0 .1rem;border:1.5px dashed var(--gold,#D7B448);border-radius:12px;background:#fffdf5;padding:.85rem .9rem}
+  .ah-invite__picker[hidden]{display:none}
+  .ah-invite__picker h4{margin:.05rem 0 .15rem;font-size:.95rem;color:var(--ink,#0A1E33)}
+  .ah-invite__picker .s{margin:0 0 .6rem;font-size:.8rem;color:var(--muted2,#6b6256);line-height:1.45}
+  .ah-pick{display:flex;align-items:flex-start;gap:.6rem;padding:.6rem .65rem;border:1px solid var(--border);border-radius:10px;background:#fff;margin-bottom:.45rem;cursor:pointer;font-size:.9rem}
+  .ah-pick input{accent-color:var(--accent,#1B4C81);width:1.05rem;height:1.05rem;margin-top:.12rem;flex:0 0 auto}
+  .ah-pick b{color:var(--ink,#0A1E33)}
+  .ah-pick .m{display:block;color:var(--muted2,#6b6256);font-size:.78rem;margin-top:.12rem}
+  .ah-pick--sel{border-color:var(--gold,#D7B448);box-shadow:0 0 0 2px rgba(215,180,72,.25)}
+  .ah-lead-pill{display:inline-block;font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#eef2f8;color:var(--accent,#1B4C81);border-radius:999px;padding:.08rem .4rem;margin-left:.35rem;vertical-align:1px}
+  .ah-invite__picker .btn{width:100%;margin-top:.25rem}
 </style>
 <script>
   // Share the app — native share sheet, plus an inline QR you can reveal in-app.
@@ -992,34 +1006,34 @@
 
     /* -------- Invite a friend -------- */
     var INV = [
-      { id: 'dmc', ic: '👥',
+      { id: 'dmc', ic: '👥', gloss: 'dmc',
         label: es ? 'A un DMC' : 'To a DMC',
         sub:   es ? 'Unos amigos creciendo en la fe juntos' : 'A few friends growing in faith together',
         title: es ? 'Ven conmigo a un grupo' : 'Come with me to a group',
         text:  es ? 'Formo parte de un grupo pequeño de Church 13:8 — unos cuantos nos juntamos para hablar de la vida, la fe y seguir a Jesús. No necesitas experiencia en la iglesia. Me encantaría que vinieras conmigo.'
                   : 'I’m part of a little group from Church 13:8 — a few of us get together to talk about life, faith, and following Jesus. No church background needed. I’d love for you to come with me sometime.',
-        url: GATHER },
+        url: GATHER + '?invite=dmc' },
       { id: 'serve', ic: '🤝',
         label: es ? 'A Servir a la ciudad' : 'To Serve the City',
         sub:   es ? 'Amar a nuestros vecinos juntos, una vez al mes' : 'Love our neighbors together, once a month',
         title: es ? 'Sirve a la ciudad conmigo' : 'Serve the City with me',
         text:  es ? 'Church 13:8 ama a nuestra ciudad con un día de servicio cada mes. Ven a servir conmigo — aquí está la información:'
                   : 'Church 13:8 loves our city with a serve day once a month. Come serve alongside me — here’s the info:',
-        url: GATHER },
+        url: GATHER + '?invite=serve' },
       { id: 'worship', ic: '🎵',
         label: es ? 'A una Noche de Adoración' : 'To a Worship Night',
         sub:   es ? 'Una noche para adorar a Jesús juntos' : 'An evening to worship Jesus together',
         title: es ? 'Ven a adorar conmigo' : 'Come worship with me',
         text:  es ? 'Me encantaría que vinieras a una Noche de Adoración con Church 13:8 — una noche para adorar a Jesús juntos. Aquí puedes ver cuándo es la próxima:'
                   : 'I’d love for you to come to a Worship Night with Church 13:8 — an evening to worship Jesus together. Here’s where to find the next one:',
-        url: GATHER },
+        url: GATHER + '?invite=worship' },
       { id: 'interest', ic: '☕',
         label: es ? 'A conocer a la familia' : 'To meet the family',
         sub:   es ? 'Una Interest Night relajada para los que llegan' : 'A relaxed Interest Night for newcomers',
         title: es ? 'Ven a conocer a la familia' : 'Come meet the family',
         text:  es ? 'Hay una noche relajada para conocer a la familia de Church 13:8 — sin presión, solo buena gente. ¿Vienes conmigo? Los detalles aquí:'
                   : 'There’s a relaxed night to meet the Church 13:8 family — no pressure, just good people. Come with me? Details here:',
-        url: GATHER }
+        url: GATHER + '?invite=interest' }
     ];
     // DMC invite worded for someone ALREADY part of the church (the "alt" link).
     var DMC_CONNECTED = {
@@ -1034,21 +1048,102 @@
     var titleEl = document.getElementById('ah-invite-title'); if (titleEl) titleEl.textContent = es ? 'Invita a un amigo' : 'Invite a friend';
     var ledeEl = document.getElementById('ah-invite-lede'); if (ledeEl) ledeEl.textContent = es ? '¿Alguien en tu corazón? Invítalo a caminar contigo — elige lo que encaje y tu teléfono te ayuda a enviarlo.' : 'Someone on your heart? Invite them to come alongside you — pick what fits, and your phone will help you send it.';
     var listEl = document.getElementById('ah-invite-list');
+
+    // The member's own DMC group(s) power the "invite to a specific group"
+    // picker, so a friend's share link can land right on that group. Loaded
+    // quietly; if it's empty or unavailable, DMC invites just go to the full
+    // list (?invite=dmc) with no picker shown.
+    var myGroups = [];
+    (function loadMine() {
+      var tok = ''; try { tok = localStorage.getItem('c138_bells_token') || ''; } catch (e) {}
+      var h = {}; if (tok) h['X-Bells-Token'] = tok;
+      fetch(BASE + '/dmc/mine', { headers: h }).then(function (r) { return r.json(); }).then(function (r) {
+        if (r && r.ok && r.dmcs) myGroups = r.dmcs.filter(function (g) { return g && g.id; });
+      }).catch(function () {});
+    })();
+    var DAYS = es ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+                  : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    function fmtWhen(g) {
+      if (g.meet_day == null || g.meet_day === '') return '';
+      var day = DAYS[g.meet_day]; if (!day) return '';
+      var t = '', p = String(g.meet_time || '').split(':');
+      if (p.length >= 2) { var hh = parseInt(p[0], 10); if (!isNaN(hh)) { var ap = hh >= 12 ? 'pm' : 'am', h12 = hh % 12 || 12; t = h12 + ':' + p[1] + ap; } }
+      return es ? (day + (t ? (' a las ' + t) : '')) : (day + 's' + (t ? (' at ' + t) : ''));
+    }
+    function dmcUrl(id) { return id ? (GATHER + '?dmc=' + encodeURIComponent(id)) : (GATHER + '?invite=dmc'); }
+
+    // Open the "which group?" picker. With no group of their own (or none
+    // loaded), share straight to the full DMC list instead.
+    function openDmcPicker(data) {
+      var pick = document.getElementById('ah-dmc-picker');
+      if (!pick || !myGroups.length) { shareText({ title: data.title, text: data.text, url: dmcUrl('') }, 'ah-invite-status'); return; }
+      if (!pick.hidden) { pick.hidden = true; return; } // toggle closed
+      var rows = myGroups.map(function (g, i) {
+        var w = fmtWhen(g);
+        var lead = g.is_facilitator ? '<span class="ah-lead-pill">' + (es ? 'Tú diriges' : 'You lead') + '</span>' : '';
+        return '<label class="ah-pick' + (i === 0 ? ' ah-pick--sel' : '') + '" data-gid="' + String(g.id) + '">' +
+          '<input type="radio" name="ahpk"' + (i === 0 ? ' checked' : '') + '>' +
+          '<span><b>' + (g.name || '') + '</b>' + lead + (w ? '<span class="m">' + w + '</span>' : '') + '</span></label>';
+      }).join('');
+      rows += '<label class="ah-pick" data-gid=""><input type="radio" name="ahpk"><span><b>' + (es ? 'Que vean todos los grupos' : 'Let them browse all groups') + '</b><span class="m">' + (es ? 'Abre la lista completa en Reuniones' : 'Opens the full list on Gatherings') + '</span></span></label>';
+      pick.innerHTML = '<h4>' + (es ? '¿A qué grupo los invitas?' : 'Which group are you inviting them to?') + '</h4>' +
+        '<p class="s">' + (es ? 'Tu enlace puede llevarlos justo a tu grupo.' : 'Your link can drop them right on your group.') + '</p>' +
+        rows +
+        '<button type="button" class="btn btn--gold" id="ah-pick-share">' + (es ? 'Compartir invitación →' : 'Share invite →') + '</button>';
+      pick.hidden = false;
+      pick.querySelectorAll('.ah-pick').forEach(function (lab) {
+        lab.addEventListener('click', function () {
+          pick.querySelectorAll('.ah-pick').forEach(function (x) { x.classList.remove('ah-pick--sel'); });
+          lab.classList.add('ah-pick--sel'); var r = lab.querySelector('input'); if (r) r.checked = true;
+        });
+      });
+      pick.querySelector('#ah-pick-share').addEventListener('click', function () {
+        var chosen = pick.querySelector('.ah-pick--sel'); var gid = chosen ? chosen.getAttribute('data-gid') : '';
+        pick.hidden = true;
+        shareText({ title: data.title, text: data.text, url: dmcUrl(gid) }, 'ah-invite-status');
+      });
+    }
+
     if (listEl) {
       listEl.innerHTML = INV.map(function (o) {
+        if (o.gloss) {
+          // DMC: the ⓘ sits inline right after the "DMC" label, INSIDE the card —
+          // the same inline pattern as every other glossed term in the app. The card
+          // is a div[role=button] (not a <button>) so the ⓘ button nests validly
+          // beside the text instead of hanging off the card's right edge.
+          return '<div class="ah-invite__opt ah-invite__opt--dmc" data-invite="' + o.id + '" role="button" tabindex="0">'
+            + '<span class="ah-invite__ic" aria-hidden="true">' + o.ic + '</span>'
+            + '<span class="ah-invite__tx"><b>' + o.label + '<button type="button" class="gloss" data-gloss="' + o.gloss + '" aria-label="' + (es ? '¿Qué es un DMC?' : 'What\u2019s a DMC?') + '"></button></b><span>' + o.sub + '</span></span>'
+            + '</div>'
+            + '<div class="ah-invite__picker" id="ah-dmc-picker" hidden></div>';
+        }
         return '<button type="button" class="ah-invite__opt" data-invite="' + o.id + '"><span class="ah-invite__ic" aria-hidden="true">' + o.ic + '</span><span class="ah-invite__tx"><b>' + o.label + '</b><span>' + o.sub + '</span></span></button>';
       }).join('');
       listEl.querySelectorAll('.ah-invite__opt').forEach(function (b) {
-        b.addEventListener('click', function () {
+        function activate() {
           var o = INV.filter(function (x) { return x.id === b.getAttribute('data-invite'); })[0];
-          if (o) shareText({ title: o.title, text: o.text, url: o.url }, 'ah-invite-status');
+          if (!o) return;
+          if (o.id === 'dmc') { openDmcPicker({ title: o.title, text: o.text }); }
+          else { shareText({ title: o.title, text: o.text, url: o.url }, 'ah-invite-status'); }
+        }
+        b.addEventListener('click', function (ev) {
+          if (ev.target.closest && ev.target.closest('.gloss')) return; // ⓘ opens its own popover
+          activate();
         });
+        if (b.getAttribute('role') === 'button') {
+          b.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+              if (ev.target.closest && ev.target.closest('.gloss')) return;
+              ev.preventDefault(); activate();
+            }
+          });
+        }
       });
     }
     var altEl = document.getElementById('ah-invite-alt');
     if (altEl) {
       altEl.textContent = es ? '¿Invitas a alguien que ya es parte de la iglesia? →' : 'Inviting someone already part of the church? →';
-      altEl.addEventListener('click', function (ev) { ev.preventDefault(); shareText(DMC_CONNECTED, 'ah-invite-status'); });
+      altEl.addEventListener('click', function (ev) { ev.preventDefault(); openDmcPicker({ title: DMC_CONNECTED.title, text: DMC_CONNECTED.text }); });
     }
 
     /* -------- Share today's Word (verse card) -------- */

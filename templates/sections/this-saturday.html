@@ -8,6 +8,7 @@
   <div class="this-week__body">
     <span class="eyebrow">{{this_saturday.date_label}}</span>
     <h3>{{this_saturday.location_name}}</h3>
+    {{#if this_saturday.address}}<p class="this-week__addr"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.1-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.9 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg>{{this_saturday.address}}</p>{{/if}}
     <p><strong>{{this_saturday.time}}</strong> · {{this_saturday.note}}</p>
     {{#if this_saturday.first_time_note}}<p class="this-week__firsttime">{{this_saturday.first_time_note}}</p>{{/if}}
   </div>
